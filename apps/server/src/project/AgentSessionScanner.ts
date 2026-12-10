@@ -2214,8 +2214,8 @@ export const make = Effect.gen(function* () {
     };
   });
 
-  const SUMMARY_READ_BYTES = 64 * 1024;
-  const SUMMARY_MAX_RECORDS = 40;
+  const SUMMARY_READ_BYTES = 128 * 1024;
+  const SUMMARY_MAX_RECORDS = 80;
 
   const readTranscriptSummary = Effect.fn("AgentSessionScanner.readTranscriptSummary")(function* (
     source: AgentSessionSource,
@@ -2305,7 +2305,19 @@ export const make = Effect.gen(function* () {
       0,
     );
     const resolvedParsed = parsed !== null && parsed !== "empty" ? parsed : null;
-    const title = resolvedParsed?.title ?? (fallbackSessionId.slice(0, 12) || "Session");
+    let fallbackTitle: string | undefined = claudeFields.title ?? undefined;
+    if (!fallbackTitle) {
+      for (const rec of records) {
+        if (rec.type === "user" && rec.message?.role === "user") {
+          const text = extractText(rec.message.content).replace(/\s+/g, " ").trim();
+          if (text.length > 0 && !text.startsWith("<")) {
+            fallbackTitle = text.length > 60 ? `${text.slice(0, 57)}...` : text;
+            break;
+          }
+        }
+      }
+    }
+    const title = resolvedParsed?.title ?? fallbackTitle ?? (fallbackSessionId.slice(0, 12) || "Session");
     return {
       providerSessionId: TrimmedNonEmptyString.make(
         resolvedParsed?.providerSessionId ?? fallbackSessionId,

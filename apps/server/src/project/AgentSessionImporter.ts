@@ -695,15 +695,12 @@ const make = Effect.gen(function* () {
 
     const createdAt = dateTime(thread.createdAt);
     const updatedAt = dateTime(thread.updatedAt);
-    const providerThreadId = yield* idAllocator.allocate
-      .providerThread({ threadId })
-      .pipe(
-        Effect.mapError((cause) => new AgentSessionScanError({ operation: "read-projects", cause })),
-      );
-    const model =
-      thread.modelSelection.model ??
-      DEFAULT_MODEL_BY_PROVIDER[driver] ??
-      DEFAULT_MODEL;
+    const providerThreadId = idAllocator.derive.providerThread({
+      driver,
+      providerInstanceId: thread.providerInstanceId,
+      nativeThreadId,
+    });
+    const model = thread.model ?? DEFAULT_MODEL_BY_PROVIDER[driver] ?? DEFAULT_MODEL;
     const initialProviderThread: OrchestrationV2ProviderThread = {
       id: providerThreadId,
       driver,
