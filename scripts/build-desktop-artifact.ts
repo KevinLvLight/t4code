@@ -1566,9 +1566,11 @@ const stageClerkPasskeyNativeBinaries = Effect.fn("stageClerkPasskeyNativeBinari
 ) {
   const fs = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
-  const packageEntryPath = yield* fs.realPath(
-    path.join(stageAppDir, "node_modules", "@clerk", "electron-passkeys", "index.js"),
-  );
+  const entryCandidate = path.join(stageAppDir, "node_modules", "@clerk", "electron-passkeys", "index.js");
+  if (!(yield* fs.exists(entryCandidate))) {
+    return;
+  }
+  const packageEntryPath = yield* fs.realPath(entryCandidate);
   const packageDir = path.dirname(packageEntryPath);
   const packageRequire = NodeModule.createRequire(packageEntryPath);
 
@@ -1980,9 +1982,12 @@ export const preflightMacDesktopBuild = Effect.fn("preflightMacDesktopBuild")(fu
   const reuseResourceMonitor = yield* Config.Boolean("T3CODE_DESKTOP_REUSE_RESOURCE_MONITOR").pipe(
     Config.withDefault(false),
   );
+  const skipResourceMonitor = yield* Config.Boolean("T3CODE_DESKTOP_SKIP_RESOURCE_MONITOR").pipe(
+    Config.withDefault(false),
+  );
   const checks = yield* Effect.all(
     {
-      rust: reuseResourceMonitor
+      rust: reuseResourceMonitor || skipResourceMonitor
         ? Effect.succeed(true)
         : Effect.all([
             desktopBuildProbeSucceeds(ChildProcess.make("cargo", ["--version"]), "cargo"),
@@ -2386,6 +2391,15 @@ export const stageResourceMonitor = Effect.fn("stageResourceMonitor")(function* 
   const reuseResourceMonitor = yield* Config.Boolean("T3CODE_DESKTOP_REUSE_RESOURCE_MONITOR").pipe(
     Config.withDefault(false),
   );
+  const skipResourceMonitor = yield* Config.Boolean("T3CODE_DESKTOP_SKIP_RESOURCE_MONITOR").pipe(
+    Config.withDefault(false),
+  );
+  if (skipResourceMonitor) {
+    yield* Effect.log(
+      "[desktop-artifact] Skipping resource monitor build (T3CODE_DESKTOP_SKIP_RESOURCE_MONITOR=1).",
+    );
+    return;
+  }
   const builtBinaries: string[] = [];
 
   for (const rustTarget of rustTargets) {
@@ -2808,8 +2822,8 @@ export function resolvePackageManagerUserAgent(packageManager: string): string {
 
 export function resolveDesktopProductName(version: string): string {
   return resolveDesktopUpdateChannel(version) === "nightly"
-    ? "T3 Code (Nightly)"
-    : (desktopPackageJson.productName ?? "T3 Code");
+    ? "T4 Code (Nightly)"
+    : (desktopPackageJson.productName ?? "T4 Code");
 }
 
 export const createBuildConfig = Effect.fn("createBuildConfig")(function* (
@@ -2832,7 +2846,7 @@ export const createBuildConfig = Effect.fn("createBuildConfig")(function* (
     afterPack: (yield* Path.Path).join(yield* RepoRoot, "scripts/prepare-server-compile-cache.cjs"),
     appId: DESKTOP_APP_ID,
     productName: resolveDesktopProductName(version),
-    artifactName: "T3-Code-${version}-${arch}.${ext}",
+    artifactName: "T4-Code-${version}-${arch}.${ext}",
     electronLanguages: [...DESKTOP_ELECTRON_LANGUAGES],
     // runAsNode stays on: the app starts its server, helpers and the `t3` shim by running this
     // binary as Node, and that mode still accepts inspector flags.
@@ -2931,7 +2945,7 @@ export const createBuildConfig = Effect.fn("createBuildConfig")(function* (
       },
       protocols: [
         {
-          name: "T3 Code",
+          name: "T4 Code",
           schemes: ["t3code", "t3code-dev"],
         },
         {
@@ -2984,7 +2998,7 @@ export const createBuildConfig = Effect.fn("createBuildConfig")(function* (
       maintainer: "T3 Tools <hello@t3.codes>",
       protocols: [
         {
-          name: "T3 Code",
+          name: "T4 Code",
           schemes: ["t3code", "t3code-dev"],
         },
       ],
