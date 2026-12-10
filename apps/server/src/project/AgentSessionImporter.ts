@@ -6,6 +6,7 @@ import {
   isRuntimeModeAbove,
   AgentSessionImportProjectChangedError,
   AgentSessionImportProjectNotFoundError,
+  AgentSessionNotFoundError,
   AgentSessionScanError,
   AgentSessionSource,
   EventId,
@@ -13,8 +14,12 @@ import {
   ProviderDriverKind,
   ThreadId,
   TurnItemId,
+  type AgentSessionDismissSessionInput,
+  type AgentSessionDismissSessionResult,
   type AgentSessionImportInput,
   type AgentSessionImportResult,
+  type AgentSessionImportSessionInput,
+  type AgentSessionImportSessionResult,
   type OrchestrationV2AppThread,
   type OrchestrationV2DomainEvent,
   type OrchestrationV2ProviderThread,
@@ -586,7 +591,305 @@ const make = Effect.gen(function* () {
     return yield* commit(messages);
   });
 
-  return { importRecentAgentThreads, importNativeHistory };
+  const importSingleSession = Effect.fn("importSingleSessionV2")(function* (
+    input: AgentSessionImportSessionInput,
+  ) {
+    const { project } = yield* projects
+      .bootstrap({ workspaceRoot: input.projectPath })
+      .pipe(
+        Effect.mapError((cause) => new AgentSessionScanError({ operation: "read-projects", cause })),
+      );
+    const threadId = ThreadId.make(
+      `import:${input.providerInstanceId}:${input.providerSessionId}`,
+    );
+    const existing = yield* Effect.option(orchestrator.getThreadRecords(threadId, []));
+    if (Option.isSome(existing) && existing.value.thread.deletedAt === null) {
+      yield* runtimes
+        .undismissNativeSession({
+          provider: input.provider,
+          providerInstanceId: input.providerInstanceId,
+          providerSessionId: input.providerSessionId,
+        })
+        .pipe(Effect.ignore);
+      return {
+        projectId: existing.value.thread.projectId,
+        threadId,
+        alreadyExisted: true,
+      } satisfies AgentSessionImportSessionResult;
+    }
+
+    const runtimeMode =
+      ceiling === undefined
+        ? DEFAULT_RUNTIME_MODE
+        : yield* settingsService.getSettings.pipe(
+            Effect.mapError(
+              (cause) => new AgentSessionScanError({ operation: "read-settings", cause }),
+            ),
+            Effect.map((settings) => {
+              const mode = resolveProjectSettings(settings, project.id, project).settings
+                .defaultRuntimeMode;
+              return isRuntimeModeAbove(mode, ceiling) ? ceiling : mode;
+            }),
+          );
+
+    const outcomes = scanner.recentThreads(project.workspaceRoot, [], {
+      includeOlder: true,
+      targetSessionId: input.providerSessionId,
+    });
+
+    let matched: Extract<
+      AgentSessionScanner.AgentSessionRecentThread,
+      { readonly _tag: "Importable" }
+    > | null = null;
+    yield* Stream.runForEach(outcomes, (outcome) =>
+      Effect.sync(() => {
+        if (
+          matched === null &&
+          outcome._tag === "Importable" &&
+          outcome.thread.source === input.provider &&
+          outcome.thread.providerInstanceId === input.providerInstanceId &&
+          outcome.thread.providerSessionId === input.providerSessionId
+        ) {
+          matched = outcome;
+        }
+      }),
+    );
+
+    if (matched === null) {
+      return yield* new AgentSessionNotFoundError({
+        provider: input.provider,
+        providerSessionId: input.providerSessionId,
+      });
+    }
+
+    const outcome: Extract<
+      AgentSessionScanner.AgentSessionRecentThread,
+      { readonly _tag: "Importable" }
+    > = matched;
+    const thread = outcome.thread;
+    const source = outcome.source;
+    const driver = ProviderDriverKind.make(thread.source);
+    const nativeThreadId = thread.source === "pi" ? source.filePath : thread.providerSessionId;
+
+    yield* runtimes
+      .upsert(
+        {
+          threadId,
+          providerName: driver,
+          providerInstanceId: thread.providerInstanceId,
+          adapterKey: driver,
+          runtimeMode,
+          status: "stopped",
+          lastSeenAt: thread.updatedAt,
+          resumeCursor:
+            thread.source === "claudeAgent"
+              ? { threadId, resume: thread.providerSessionId }
+              : { threadId: nativeThreadId },
+          runtimePayload: { cwd: outcome.worktree?.path ?? input.worktreePath ?? project.workspaceRoot },
+        },
+        { onConflict: "ignore" },
+      )
+      .pipe(
+        Effect.mapError((cause) => new AgentSessionScanError({ operation: "read-projects", cause })),
+      );
+
+    const createdAt = dateTime(thread.createdAt);
+    const updatedAt = dateTime(thread.updatedAt);
+    const providerThreadId = yield* idAllocator.allocate
+      .providerThread({ threadId })
+      .pipe(
+        Effect.mapError((cause) => new AgentSessionScanError({ operation: "read-projects", cause })),
+      );
+    const model =
+      thread.modelSelection.model ??
+      DEFAULT_MODEL_BY_PROVIDER[driver] ??
+      DEFAULT_MODEL;
+    const initialProviderThread: OrchestrationV2ProviderThread = {
+      id: providerThreadId,
+      driver,
+      providerInstanceId: thread.providerInstanceId,
+      providerSessionId: null,
+      appThreadId: threadId,
+      ownerNodeId: null,
+      nativeThreadRef: {
+        driver,
+        nativeId: nativeThreadId,
+        strength: "strong",
+      },
+      nativeConversationHeadRef: null,
+      status: "idle",
+      firstRunOrdinal: null,
+      lastRunOrdinal: null,
+      handoffIds: [],
+      forkedFrom: null,
+      pendingBackgroundTasks: [],
+      createdAt,
+      updatedAt,
+    };
+    const initialThread: OrchestrationV2AppThread = {
+      createdBy: "system",
+      creationSource: "server",
+      id: threadId,
+      projectId: project.id,
+      title: thread.title.trim() === "" ? "Untitled thread" : thread.title,
+      providerInstanceId: thread.providerInstanceId,
+      modelSelection: { instanceId: thread.providerInstanceId, model },
+      runtimeMode,
+      interactionMode: DEFAULT_PROVIDER_INTERACTION_MODE,
+      branch: outcome.worktree?.branch ?? input.branch ?? null,
+      worktreePath: outcome.worktree?.path ?? input.worktreePath ?? null,
+      linkedPullRequest: null,
+      branchPullRequest: null,
+      activeProviderThreadId: providerThreadId,
+      historyOrigin: "v1_import",
+      lineage: {
+        parentThreadId: null,
+        relationshipToParent: null,
+        rootThreadId: threadId,
+      },
+      forkedFrom: null,
+      createdAt,
+      updatedAt,
+      archivedAt: null,
+      settledOverride: "settled",
+      settledAt: updatedAt,
+      unsettledAt: null,
+      snoozedUntil: null,
+      snoozedAt: null,
+      pinnedAt: null,
+      pinOrderKey: null,
+      activeOrderKey: null,
+      lastVisitedAt: null,
+      deletedAt: null,
+    };
+    const events: Array<Omit<OrchestrationV2DomainEvent, "id">> = [
+      {
+        type: "thread.created",
+        threadId,
+        providerInstanceId: thread.providerInstanceId,
+        occurredAt: createdAt,
+        payload: initialThread,
+      },
+      ...(thread.omittedMessageCount > 0
+        ? [
+            historyTruncatedEvent({
+              threadId,
+              at: createdAt,
+              omittedMessageCount: thread.omittedMessageCount,
+            }),
+          ]
+        : []),
+      ...thread.messages.flatMap((message, index) => messageEvents({ threadId, index, message })),
+      {
+        type: "provider-thread.updated",
+        threadId,
+        driver,
+        providerInstanceId: thread.providerInstanceId,
+        occurredAt: updatedAt,
+        payload: initialProviderThread,
+      },
+    ];
+
+    yield* threadCommands
+      .withLock(
+        threadId,
+        Effect.gen(function* () {
+          const current = yield* Effect.option(orchestrator.getThreadRecords(threadId, []));
+          if (Option.isSome(current)) {
+            if (current.value.thread.deletedAt === null) {
+              return;
+            }
+            yield* maintenance.purgeDeletedThread(threadId);
+          }
+          const allocated = yield* Effect.forEach(events, (event) =>
+            Effect.map(idAllocator.allocate.event({ threadId }), (id) => ({
+              ...event,
+              id,
+            })),
+          );
+          yield* eventSink.write({
+            unlessNativeThreadOwned: initialProviderThread,
+            events: allocated,
+          });
+        }),
+      )
+      .pipe(
+        Effect.mapError((cause) => new AgentSessionScanError({ operation: "read-projects", cause })),
+      );
+
+    yield* runtimes
+      .recordImportedTranscript({ threadId, source })
+      .pipe(Effect.ignore);
+    yield* runtimes
+      .undismissNativeSession({
+        provider: input.provider,
+        providerInstanceId: input.providerInstanceId,
+        providerSessionId: input.providerSessionId,
+      })
+      .pipe(Effect.ignore);
+
+    return {
+      projectId: project.id,
+      threadId,
+      alreadyExisted: false,
+    } satisfies AgentSessionImportSessionResult;
+  });
+
+  const dismissSession = Effect.fn("dismissSession")(function* (
+    input: AgentSessionDismissSessionInput,
+  ) {
+    const shouldDismiss = input.dismissed !== false;
+    if (shouldDismiss) {
+      const now = yield* DateTime.now;
+      yield* runtimes
+        .dismissNativeSession({
+          provider: input.provider,
+          providerInstanceId: input.providerInstanceId,
+          providerSessionId: input.providerSessionId,
+          dismissedAt: DateTime.formatIso(now),
+        })
+        .pipe(Effect.ignore);
+    } else {
+      yield* runtimes
+        .undismissNativeSession({
+          provider: input.provider,
+          providerInstanceId: input.providerInstanceId,
+          providerSessionId: input.providerSessionId,
+        })
+        .pipe(Effect.ignore);
+    }
+    return { dismissed: shouldDismiss } satisfies AgentSessionDismissSessionResult;
+  });
+
+  const dismissThreadNativeSession = Effect.fn("dismissThreadNativeSession")(function* (
+    threadId: ThreadId,
+  ) {
+    const runtime = yield* runtimes.getByThreadId({ threadId }).pipe(Effect.orElseSucceed(() => Option.none()));
+    if (Option.isNone(runtime)) return;
+    const imported = AgentSessionScanner.decodeImportedTranscriptPayload(
+      runtime.value.runtimePayload,
+    ).pipe(Option.flatMapNullishOr((payload) => payload.importedTranscripts));
+    if (Option.isNone(imported) || imported.value.length === 0) return;
+    const now = DateTime.formatIso(yield* DateTime.now);
+    for (const source of imported.value) {
+      yield* runtimes
+        .dismissNativeSession({
+          provider: source.provider,
+          providerInstanceId: source.providerInstanceId,
+          providerSessionId: source.providerSessionId,
+          dismissedAt: now,
+        })
+        .pipe(Effect.ignore);
+    }
+  });
+
+  return {
+    importRecentAgentThreads,
+    importSingleSession,
+    importNativeHistory,
+    dismissSession,
+    dismissThreadNativeSession,
+  };
 });
 
 type AgentSessionImporterShape = Effect.Success<typeof make>;

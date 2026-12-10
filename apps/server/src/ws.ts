@@ -2729,7 +2729,12 @@ export const layerWsRpc = (
                 )
                 .pipe(
                   Effect.tap((result) =>
-                    result.replayed ? Effect.void : recordClientCommandAnalytics(command),
+                    Effect.all([
+                      result.replayed ? Effect.void : recordClientCommandAnalytics(command),
+                      command.type === "thread.delete"
+                        ? agentSessionImporter.dismissThreadNativeSession(command.threadId)
+                        : Effect.void,
+                    ]),
                   ),
                   Effect.map((result) => ({ sequence: result.sequence })),
                   Effect.mapError((cause) => {
@@ -4071,6 +4076,12 @@ export const layerWsRpc = (
         [WS_METHODS.agentSessionsScan]: () => agentSessionScanner.scan,
         [WS_METHODS.agentSessionsImport]: (input) =>
           agentSessionImporter.importRecentAgentThreads(input),
+        [WS_METHODS.agentSessionsListTree]: (input) =>
+          agentSessionScanner.listWorkspaceTree(input),
+        [WS_METHODS.agentSessionsImportSession]: (input) =>
+          agentSessionImporter.importSingleSession(input),
+        [WS_METHODS.agentSessionsDismissSession]: (input) =>
+          agentSessionImporter.dismissSession(input),
         [WS_METHODS.assetsCreateUrl]:
           /* Request instrumentation already owns the span; keep this helper in that context. */
           Effect.fnUntraced(function* (input) {

@@ -1,5 +1,11 @@
 import * as Schema from "effect/Schema";
-import { IsoDateTime, NonNegativeInt, ProjectId, TrimmedNonEmptyString } from "./baseSchemas.ts";
+import {
+  IsoDateTime,
+  NonNegativeInt,
+  ProjectId,
+  ThreadId,
+  TrimmedNonEmptyString,
+} from "./baseSchemas.ts";
 import { ProviderInstanceId } from "./providerInstance.ts";
 
 export const AgentSessionSource = Schema.Literals(["claudeAgent", "codex", "pi"]);
@@ -89,3 +95,86 @@ export class AgentSessionScanError extends Schema.TaggedError<AgentSessionScanEr
     return `Failed to scan agent sessions during ${this.operation}.`;
   }
 }
+
+export const AgentSessionNativeThreadSummary = Schema.Struct({
+  provider: AgentSessionSource,
+  providerInstanceId: ProviderInstanceId,
+  providerSessionId: TrimmedNonEmptyString,
+  title: TrimmedNonEmptyString,
+  lastActiveAt: Schema.NullOr(IsoDateTime),
+  messageCount: NonNegativeInt,
+  importedThreadId: Schema.NullOr(ThreadId),
+  dismissed: Schema.Boolean,
+});
+export type AgentSessionNativeThreadSummary = typeof AgentSessionNativeThreadSummary.Type;
+
+export const AgentSessionWorktreeGroup = Schema.Struct({
+  path: TrimmedNonEmptyString,
+  isMain: Schema.Boolean,
+  branch: Schema.NullOr(Schema.String),
+  sessions: Schema.Array(AgentSessionNativeThreadSummary),
+});
+export type AgentSessionWorktreeGroup = typeof AgentSessionWorktreeGroup.Type;
+
+export const AgentSessionWorkspaceProject = Schema.Struct({
+  path: TrimmedNonEmptyString,
+  title: TrimmedNonEmptyString,
+  projectId: Schema.optional(ProjectId),
+  git: Schema.optionalKey(Schema.NullOr(AgentSessionProjectGit)),
+  worktrees: Schema.Array(AgentSessionWorktreeGroup),
+});
+export type AgentSessionWorkspaceProject = typeof AgentSessionWorkspaceProject.Type;
+
+export const AgentSessionListTreeInput = Schema.Struct({
+  includeDismissed: Schema.optional(Schema.Boolean),
+});
+export type AgentSessionListTreeInput = typeof AgentSessionListTreeInput.Type;
+
+export const AgentSessionListTreeResult = Schema.Struct({
+  projects: Schema.Array(AgentSessionWorkspaceProject),
+  scannedAt: IsoDateTime,
+  truncated: Schema.optional(Schema.Boolean),
+});
+export type AgentSessionListTreeResult = typeof AgentSessionListTreeResult.Type;
+
+export const AgentSessionImportSessionInput = Schema.Struct({
+  projectPath: TrimmedNonEmptyString,
+  worktreePath: Schema.optional(Schema.NullOr(TrimmedNonEmptyString)),
+  branch: Schema.optional(Schema.NullOr(Schema.String)),
+  provider: AgentSessionSource,
+  providerInstanceId: ProviderInstanceId,
+  providerSessionId: TrimmedNonEmptyString,
+});
+export type AgentSessionImportSessionInput = typeof AgentSessionImportSessionInput.Type;
+
+export const AgentSessionImportSessionResult = Schema.Struct({
+  projectId: ProjectId,
+  threadId: ThreadId,
+  alreadyExisted: Schema.Boolean,
+});
+export type AgentSessionImportSessionResult = typeof AgentSessionImportSessionResult.Type;
+
+export class AgentSessionNotFoundError extends Schema.TaggedError<AgentSessionNotFoundError>()(
+  "AgentSessionNotFoundError",
+  {
+    provider: AgentSessionSource,
+    providerSessionId: TrimmedNonEmptyString,
+  },
+) {
+  override get message(): string {
+    return `Session '${this.providerSessionId}' from '${this.provider}' could not be found.`;
+  }
+}
+
+export const AgentSessionDismissSessionInput = Schema.Struct({
+  provider: AgentSessionSource,
+  providerInstanceId: ProviderInstanceId,
+  providerSessionId: TrimmedNonEmptyString,
+  dismissed: Schema.optional(Schema.Boolean),
+});
+export type AgentSessionDismissSessionInput = typeof AgentSessionDismissSessionInput.Type;
+
+export const AgentSessionDismissSessionResult = Schema.Struct({
+  dismissed: Schema.Boolean,
+});
+export type AgentSessionDismissSessionResult = typeof AgentSessionDismissSessionResult.Type;

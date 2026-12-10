@@ -131,10 +131,17 @@ import {
   WorkspaceTaskFolderResult,
 } from "./workspaceFolders.ts";
 import {
+  AgentSessionDismissSessionInput,
+  AgentSessionDismissSessionResult,
   AgentSessionImportInput,
   AgentSessionImportProjectChangedError,
   AgentSessionImportProjectNotFoundError,
   AgentSessionImportResult,
+  AgentSessionImportSessionInput,
+  AgentSessionImportSessionResult,
+  AgentSessionListTreeInput,
+  AgentSessionListTreeResult,
+  AgentSessionNotFoundError,
   AgentSessionScanInput,
   AgentSessionScanResult,
   AgentSessionScanError,
@@ -541,6 +548,9 @@ export const WS_METHODS = {
   filesystemGetMetadata: "filesystem.getMetadata",
   agentSessionsScan: "agentSessions.scan",
   agentSessionsImport: "agentSessions.import",
+  agentSessionsListTree: "agentSessions.listTree",
+  agentSessionsImportSession: "agentSessions.importSession",
+  agentSessionsDismissSession: "agentSessions.dismissSession",
   assetsCreateUrl: "assets.createUrl",
   assetsPersistChatAttachments: "assets.persistChatAttachments",
   attachmentsCreateUploadUrl: "attachments.createUploadUrl",
@@ -1913,6 +1923,28 @@ const WsAgentSessionsImportRpc = Rpc.make(WS_METHODS.agentSessionsImport, {
   ]),
 });
 
+const WsAgentSessionsListTreeRpc = Rpc.make(WS_METHODS.agentSessionsListTree, {
+  payload: AgentSessionListTreeInput,
+  success: AgentSessionListTreeResult,
+  error: Schema.Union([AgentSessionScanError, EnvironmentAuthorizationError]),
+});
+
+const WsAgentSessionsImportSessionRpc = Rpc.make(WS_METHODS.agentSessionsImportSession, {
+  payload: AgentSessionImportSessionInput,
+  success: AgentSessionImportSessionResult,
+  error: Schema.Union([
+    AgentSessionNotFoundError,
+    AgentSessionScanError,
+    EnvironmentAuthorizationError,
+  ]),
+});
+
+const WsAgentSessionsDismissSessionRpc = Rpc.make(WS_METHODS.agentSessionsDismissSession, {
+  payload: AgentSessionDismissSessionInput,
+  success: AgentSessionDismissSessionResult,
+  error: EnvironmentAuthorizationError,
+});
+
 const WsAssetsCreateUrlRpc = Rpc.make(WS_METHODS.assetsCreateUrl, {
   payload: AssetCreateUrlInput,
   success: AssetCreateUrlResult,
@@ -2877,6 +2909,9 @@ export const WsRpcGroup = RpcGroup.make(
   WsFilesystemGetMetadataRpc,
   WsAgentSessionsScanRpc,
   WsAgentSessionsImportRpc,
+  WsAgentSessionsListTreeRpc,
+  WsAgentSessionsImportSessionRpc,
+  WsAgentSessionsDismissSessionRpc,
   WsAssetsCreateUrlRpc,
   WsAssetsPersistChatAttachmentsRpc,
   WsAttachmentsCreateUploadUrlRpc,

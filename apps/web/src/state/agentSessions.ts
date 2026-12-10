@@ -17,3 +17,20 @@ export const agentSessionImport = createEnvironmentRpcCommand(connectionAtomRunt
   label: "environment-data:agent-sessions:import",
   tag: WS_METHODS.agentSessionsImport,
 });
+
+export const agentSessionListTree = createEnvironmentRpcQueryAtomFamily(connectionAtomRuntime, {
+  label: "environment-data:agent-sessions:list-tree",
+  tag: WS_METHODS.agentSessionsListTree,
+  staleTimeMs: 15_000,
+  idleTtlMs: 5 * 60_000,
+});
+
+export const agentSessionImportSession = createEnvironmentRpcCommand(connectionAtomRuntime, {
+  label: "environment-data:agent-sessions:import-session",
+  tag: WS_METHODS.agentSessionsImportSession,
+});
+
+export const agentSessionDismissSession = createEnvironmentRpcCommand(connectionAtomRuntime, {
+  label: "environment-data:agent-sessions:dismiss-session",
+  tag: WS_METHODS.agentSessionsDismissSession,
+});

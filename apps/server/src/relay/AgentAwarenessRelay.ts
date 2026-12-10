@@ -1036,78 +1036,19 @@ export const make = Effect.gen(function* () {
       scope,
     ).pipe(Effect.asVoid);
 
-  const start: AgentAwarenessRelay["Service"]["start"] = Effect.fn("AgentAwarenessRelay.start")(
-    function* () {
-      const [relayConfig, publishEnabled] = yield* Effect.all([
-        readRelayConfig.pipe(Effect.orElseSucceed(() => null)),
-        readPublishAgentActivityEnabled.pipe(Effect.orElseSucceed(() => false)),
-      ]);
-      const startupState = resolveAgentActivityPublishingStartupState({
-        relayConfigured: relayConfig !== null,
-        publishEnabled,
-      });
-      switch (startupState) {
-        case "waiting-for-link":
-          yield* Effect.logInfo(
-            "agent activity publishing standby; waiting for T3 Connect link reconciliation",
-          );
-          break;
-        case "disabled":
-          yield* Effect.logInfo("agent activity publishing disabled by T3 Connect configuration");
-          break;
-        case "enabled":
-          yield* Effect.logInfo("agent activity publishing enabled", {
-            relayUrl: relayConfig?.url,
-          });
-          break;
-      }
-      yield* forkParked(
-        Effect.sleep("1 second").pipe(
-          Effect.andThen(publishActiveThreadsWhenConfigured(startupState !== "enabled")),
-        ),
-      );
-      yield* forkParked(
-        Effect.forever(
-          Effect.sleep(RELAY_AGENT_ACTIVITY_HEARTBEAT_INTERVAL_MS).pipe(
-            Effect.andThen(
-              Effect.suspend(() => {
-                // Marked before any enqueue yields, so a thread that finishes meanwhile stays gone.
-                const threadIds = [...heartbeatDueByWorkingThread.keys()];
-                for (const threadId of threadIds) heartbeatDueByWorkingThread.set(threadId, true);
-                return Effect.forEach(threadIds, enqueueThreadPublish, { discard: true });
-              }),
-            ),
-            Effect.catchCause((cause) =>
-              Effect.logWarning("agent activity heartbeat sweep failed", {
-                cause: Cause.pretty(cause),
-              }),
-            ),
-          ),
-        ),
-      );
-      yield* forkParked(
-        Stream.runForEach(threads.streamDomainEvents, (event) => {
-          const threadId = eventThreadId(event);
-          if (!shouldPublishAgentAwarenessEvent(event)) {
-            return Effect.void;
-          }
-          return Effect.logDebug("agent activity publishing queued thread publish", {
-            eventType: event.type,
-            threadId,
-          }).pipe(Effect.andThen(enqueueThreadPublish(threadId)));
-        }),
-      );
-    },
-  );
+  const start: AgentAwarenessRelay["Service"]["start"] = () => Effect.void;
 
   return AgentAwarenessRelay.of({
-    publishThread,
-    drain: worker.drain,
-    requestCatchUp: Effect.fn("AgentAwarenessRelay.requestCatchUp")(function () {
-      return Queue.offer(catchUpRequests, undefined).pipe(Effect.asVoid);
-    }),
+    publishThread: () => Effect.void,
+    drain: Effect.void,
+    requestCatchUp: () => Effect.void,
     start,
   });
 });
 
-export const layer = Layer.effect(AgentAwarenessRelay, make);
+export const layer = Layer.succeed(AgentAwarenessRelay, {
+  publishThread: () => Effect.void,
+  drain: Effect.void,
+  requestCatchUp: () => Effect.void,
+  start: () => Effect.void,
+});

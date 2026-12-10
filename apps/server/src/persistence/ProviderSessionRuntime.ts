@@ -12,6 +12,7 @@ import * as SqlSchema from "effect/sql/SqlSchema";
 
 import {
   AgentSessionImportSource,
+  AgentSessionSource,
   IsoDateTime,
   ProviderInstanceId,
   RuntimeMode,
@@ -52,6 +53,29 @@ export const RecordImportedTranscriptInput = Schema.Struct({
 });
 export type RecordImportedTranscriptInput = typeof RecordImportedTranscriptInput.Type;
 
+export const DismissNativeSessionInput = Schema.Struct({
+  provider: AgentSessionSource,
+  providerInstanceId: ProviderInstanceId,
+  providerSessionId: Schema.String,
+  dismissedAt: IsoDateTime,
+});
+export type DismissNativeSessionInput = typeof DismissNativeSessionInput.Type;
+
+export const UndismissNativeSessionInput = Schema.Struct({
+  provider: AgentSessionSource,
+  providerInstanceId: ProviderInstanceId,
+  providerSessionId: Schema.String,
+});
+export type UndismissNativeSessionInput = typeof UndismissNativeSessionInput.Type;
+
+export const DismissedNativeSession = Schema.Struct({
+  provider: AgentSessionSource,
+  providerInstanceId: ProviderInstanceId,
+  providerSessionId: Schema.String,
+  dismissedAt: IsoDateTime,
+});
+export type DismissedNativeSession = typeof DismissedNativeSession.Type;
+
 export interface ProviderSessionRuntimeUpsertOptions {
   readonly onConflict?: "update" | "ignore";
 }
@@ -85,6 +109,19 @@ export class ProviderSessionRuntimeRepository extends Context.Service<
     readonly deleteByThreadId: (
       input: DeleteProviderSessionRuntimeInput,
     ) => Effect.Effect<void, ProviderSessionRuntimeRepositoryError>;
+
+    readonly dismissNativeSession: (
+      input: DismissNativeSessionInput,
+    ) => Effect.Effect<void, ProviderSessionRuntimeRepositoryError>;
+
+    readonly undismissNativeSession: (
+      input: UndismissNativeSessionInput,
+    ) => Effect.Effect<void, ProviderSessionRuntimeRepositoryError>;
+
+    readonly listDismissedNativeSessions: () => Effect.Effect<
+      ReadonlyArray<DismissedNativeSession>,
+      ProviderSessionRuntimeRepositoryError
+    >;
   }
 >()("t3/persistence/ProviderSessionRuntime/ProviderSessionRuntimeRepository") {}
 
@@ -282,6 +319,47 @@ export const make = Effect.gen(function* () {
       `,
   });
 
+  const dismissNativeSessionRow = SqlSchema.void({
+    Request: DismissNativeSessionInput,
+    execute: ({ provider, providerInstanceId, providerSessionId, dismissedAt }) =>
+      sql`
+        INSERT INTO dismissed_native_sessions (
+          provider,
+          provider_instance_id,
+          provider_session_id,
+          dismissed_at
+        )
+        VALUES (${provider}, ${providerInstanceId}, ${providerSessionId}, ${dismissedAt})
+        ON CONFLICT (provider, provider_instance_id, provider_session_id)
+        DO UPDATE SET dismissed_at = excluded.dismissed_at
+      `,
+  });
+
+  const undismissNativeSessionRow = SqlSchema.void({
+    Request: UndismissNativeSessionInput,
+    execute: ({ provider, providerInstanceId, providerSessionId }) =>
+      sql`
+        DELETE FROM dismissed_native_sessions
+        WHERE provider = ${provider}
+          AND provider_instance_id = ${providerInstanceId}
+          AND provider_session_id = ${providerSessionId}
+      `,
+  });
+
+  const listDismissedNativeSessionRows = SqlSchema.findAll({
+    Request: Schema.Void,
+    Result: DismissedNativeSession,
+    execute: () =>
+      sql`
+        SELECT
+          provider,
+          provider_instance_id AS "providerInstanceId",
+          provider_session_id AS "providerSessionId",
+          dismissed_at AS "dismissedAt"
+        FROM dismissed_native_sessions
+      `,
+  });
+
   const getRuntimeRowByThreadId = SqlSchema.findOneOption({
     Request: GetRuntimeRequestSchema,
     Result: ProviderSessionRuntimeRawDbRowSchema,
@@ -430,12 +508,50 @@ export const make = Effect.gen(function* () {
       ),
     );
 
+  const dismissNativeSession: ProviderSessionRuntimeRepository["Service"]["dismissNativeSession"] = (
+    input,
+  ) =>
+    dismissNativeSessionRow(input).pipe(
+      Effect.mapError(
+        toPersistenceSqlOrDecodeError(
+          "ProviderSessionRuntimeRepository.dismissNativeSession:query",
+          "ProviderSessionRuntimeRepository.dismissNativeSession:encodeRequest",
+        ),
+      ),
+    );
+
+  const undismissNativeSession: ProviderSessionRuntimeRepository["Service"]["undismissNativeSession"] =
+    (input) =>
+      undismissNativeSessionRow(input).pipe(
+        Effect.mapError(
+          toPersistenceSqlOrDecodeError(
+            "ProviderSessionRuntimeRepository.undismissNativeSession:query",
+            "ProviderSessionRuntimeRepository.undismissNativeSession:encodeRequest",
+          ),
+        ),
+      );
+
+  const listDismissedNativeSessions: ProviderSessionRuntimeRepository["Service"]["listDismissedNativeSessions"] =
+    () =>
+      listDismissedNativeSessionRows().pipe(
+        NodeSqliteClient.readOnly,
+        Effect.mapError(
+          toPersistenceSqlOrDecodeError(
+            "ProviderSessionRuntimeRepository.listDismissedNativeSessions:query",
+            "ProviderSessionRuntimeRepository.listDismissedNativeSessions:decodeRows",
+          ),
+        ),
+      );
+
   return {
     upsert,
     recordImportedTranscript,
     getByThreadId,
     list,
     deleteByThreadId,
+    dismissNativeSession,
+    undismissNativeSession,
+    listDismissedNativeSessions,
   } satisfies ProviderSessionRuntimeRepository["Service"];
 });
 

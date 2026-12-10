@@ -64,10 +64,14 @@ interface ScannerTestInput {
     readonly cwd: string;
     readonly sources: ReadonlyArray<AgentSessionImportSource>;
   };
+  readonly dismissedSessions?: ReadonlyArray<ProviderSessionRuntime.DismissedNativeSession>;
   readonly processRunner?: Layer.Layer<ProcessRunner.ProcessRunner>;
 }
 
-const layerRuntimeRepository = (imported: ScannerTestInput["importedTranscripts"]) =>
+const layerRuntimeRepository = (
+  imported: ScannerTestInput["importedTranscripts"],
+  dismissed?: ScannerTestInput["dismissedSessions"],
+) =>
   Layer.mock(ProviderSessionRuntime.ProviderSessionRuntimeRepository)({
     list: () =>
       Effect.sync(() =>
@@ -85,6 +89,7 @@ const layerRuntimeRepository = (imported: ScannerTestInput["importedTranscripts"
           runtimePayload: { cwd: imported?.cwd, importedTranscripts: [source] },
         })),
       ),
+    listDismissedNativeSessions: () => Effect.succeed(dismissed ?? []),
   });
 
 const layerScannerTest = (input: ScannerTestInput) =>
@@ -128,7 +133,7 @@ const layerScannerTest = (input: ScannerTestInput) =>
           input.configBaseDir ?? { prefix: "t3code-scanner-config-" },
         ),
         layerProjectStore(input.importedWorkspaceRoots ?? []),
-        layerRuntimeRepository(input.importedTranscripts),
+        layerRuntimeRepository(input.importedTranscripts, input.dismissedSessions),
       ),
     ),
   );
@@ -758,6 +763,117 @@ it.layer(NodeServices.layer)("AgentSessionScanner", (it) => {
             git: { remoteKey: "github.com/pingdotgg/t3code", repository: "pingdotgg/t3code" },
             threadCount: 2,
           },
+        ]);
+      }),
+    );
+
+    it.effect("lists workspace tree grouped by Project -> Worktree -> Session and respects dismissed sessions", () =>
+      Effect.gen(function* () {
+        const path = yield* Path.Path;
+        const fileSystem = yield* FileSystem.FileSystem;
+        const claudeHomePath = yield* makeTempDir("t3code-claude-tree-home-");
+        const codexHomePath = yield* makeTempDir("t3code-codex-tree-home-");
+        const repo = yield* makeTempDir("t3code-tree-repo-");
+        const worktree = path.join(repo, ".claude", "worktrees", "feat-tree");
+
+        yield* Effect.sync(() => {
+          const git = (...args: string[]) =>
+            NodeChildProcess.execFileSync("git", ["-C", repo, ...args], { stdio: "ignore" });
+          git("init");
+          git("config", "user.email", "test@example.com");
+          git("config", "user.name", "Test");
+          git("commit", "--allow-empty", "-m", "init");
+          git("worktree", "add", "-b", "feat/tree", worktree);
+        });
+
+        const mainSessionId = "11111111-1111-4111-8111-111111111111";
+        const wtSessionId = "22222222-2222-4222-8222-222222222222";
+        const dismissedSessionId = "33333333-3333-4333-8333-333333333333";
+
+        const claudeProjectDir = path.join(claudeHomePath, "projects", "tree-proj");
+        yield* fileSystem.makeDirectory(claudeProjectDir, { recursive: true });
+        yield* fileSystem.writeFileString(
+          path.join(claudeProjectDir, `${mainSessionId}.jsonl`),
+          [
+            JSON.stringify({
+              type: "user",
+              sessionId: mainSessionId,
+              cwd: repo,
+              message: { content: "Main repo task" },
+            }),
+            JSON.stringify({
+              type: "assistant",
+              sessionId: mainSessionId,
+              cwd: repo,
+              message: { content: "Done in main" },
+            }),
+          ].join("\n"),
+        );
+        yield* fileSystem.writeFileString(
+          path.join(claudeProjectDir, `${wtSessionId}.jsonl`),
+          [
+            JSON.stringify({
+              type: "user",
+              sessionId: wtSessionId,
+              cwd: worktree,
+              message: { content: "Worktree task" },
+            }),
+            JSON.stringify({
+              type: "assistant",
+              sessionId: wtSessionId,
+              cwd: worktree,
+              message: { content: "Done in worktree" },
+            }),
+          ].join("\n"),
+        );
+        yield* fileSystem.writeFileString(
+          path.join(claudeProjectDir, `${dismissedSessionId}.jsonl`),
+          [
+            JSON.stringify({
+              type: "user",
+              sessionId: dismissedSessionId,
+              cwd: repo,
+              message: { content: "Hidden task" },
+            }),
+            JSON.stringify({
+              type: "assistant",
+              sessionId: dismissedSessionId,
+              cwd: repo,
+              message: { content: "Should stay hidden" },
+            }),
+          ].join("\n"),
+        );
+
+        const tree = yield* Effect.gen(function* () {
+          const scanner = yield* AgentSessionScanner.AgentSessionScanner;
+          return yield* scanner.listWorkspaceTree();
+        }).pipe(
+          Effect.provide(
+            layerScannerTest({
+              claudeHomePath,
+              codexHomePath,
+              dismissedSessions: [
+                {
+                  provider: "claudeAgent",
+                  providerInstanceId: ProviderInstanceId.make("claudeAgent"),
+                  providerSessionId: dismissedSessionId,
+                  dismissedAt: "2026-12-10T00:00:00.000Z",
+                },
+              ],
+            }),
+          ),
+        );
+        const project = tree.projects.find((p) => p.path === repo);
+        expect(project).toBeDefined();
+        expect(project!.worktrees).toHaveLength(2);
+        expect(project!.worktrees[0]!.isMain).toBe(true);
+        expect(project!.worktrees[0]!.sessions.map((s) => s.providerSessionId)).toEqual([
+          mainSessionId,
+        ]);
+        expect(project!.worktrees[1]!.isMain).toBe(false);
+        expect(project!.worktrees[1]!.branch).toBe("feat/tree");
+        expect(project!.worktrees[1]!.sessions.map((s) => s.providerSessionId)).toEqual([
+          wtSessionId,
         ]);
       }),
     );

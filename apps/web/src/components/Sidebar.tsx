@@ -3,7 +3,7 @@ import { msg, T, useGT, useMessages, plural, part } from "gt-react";
 import { m } from "../i18n/messages";
 import { useSearchQueryHistoryStore } from "../searchQueryHistoryStore";
 import { attachSidebarTree } from "../lib/sidebarTree";
-import { type EnvironmentId, type ScopedProjectRef } from "@t3tools/contracts";
+import { ProjectId, type EnvironmentId, type ScopedProjectRef } from "@t3tools/contracts";
 import type { EnvironmentServerConfig } from "@t3tools/client-runtime/connection";
 import {
   dropThreadContext,
@@ -298,6 +298,7 @@ import {
   SidebarProjectFolderHeader,
   sidebarFolderRowId,
 } from "./sidebar/SidebarProjectFolderHeader";
+import { SidebarWorkspaceTree } from "./sidebar/SidebarWorkspaceTree";
 import {
   SidebarDragBoundary,
   SidebarSectionHeader,
@@ -2240,6 +2241,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
     // Boring mode keeps a pinned open project or one the user filtered to, so it can start a thread.
     if (
       !hasProjectFolders &&
+      !primaryEnvironmentId &&
       pinnedThreads.length +
         activeThreads.length +
         workingThreads.length +
@@ -3950,63 +3952,10 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
                         continue;
                       }
                       if (item.kind === "thread") {
-                        // Folders draw active rows in their own place below.
-                        if (projectFolders !== null && item.section === "active") continue;
+                        // Active threads are rendered inside the 3-level SidebarWorkspaceTree below.
+                        if (item.section === "active") continue;
                         if (!item.hidden)
                           items.push(renderThreadRow(threadByKey.get(item.key)!, item.section));
-                        continue;
-                      }
-                      if (projectFolders !== null && item.marker === "active-placeholder") {
-                        for (const folder of projectFolders) {
-                          const folderRow = sidebarFolderRowId(folder.group.projectKey);
-                          const showMore = !folder.collapsed && folder.hiddenThreads.length > 0;
-                          items.push(
-                            <SidebarProjectFolderHeader
-                              key={`project-folder:${folder.group.projectKey}`}
-                              group={folder.group}
-                              collapsed={folder.collapsed}
-                              hiddenThreads={folder.hiddenThreads}
-                              onToggle={toggleProjectFolder}
-                              onNewThread={startThreadInProjectFolder}
-                              onContextMenu={handleProjectFolderContextMenu}
-                            />,
-                          );
-                          for (const thread of folder.threads) {
-                            items.push(renderThreadRow(thread, "active", folderRow));
-                          }
-                          if (showMore || folder.canShowLess) {
-                            items.push(
-                              <li
-                                key={`project-folder-more:${folder.group.projectKey}`}
-                                className="list-none"
-                              >
-                                <button
-                                  type="button"
-                                  data-sidebar-row={`${folderRow}:more`}
-                                  data-sidebar-parent={folderRow}
-                                  onClick={() =>
-                                    toggleProjectFolderShowAll(folder.group.projectKey)
-                                  }
-                                  className={REVEAL_ROW_CLASS_NAME}
-                                >
-                                  <ChevronDownIcon
-                                    aria-hidden
-                                    className={cn("size-4 shrink-0", !showMore && "rotate-180")}
-                                  />
-                                  {showMore
-                                    ? gt`${plural(
-                                        { count: folder.hiddenThreads.length },
-                                        {
-                                          one: part`Show ${{ count: folder.hiddenThreads.length }} more`,
-                                          other: part`Show ${{ count: folder.hiddenThreads.length }} more`,
-                                        },
-                                      )}`
-                                    : gt`Show less`}
-                                </button>
-                              </li>,
-                            );
-                          }
-                        }
                         continue;
                       }
                       switch (item.marker) {
@@ -4034,19 +3983,38 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
                           break;
                         case "active-placeholder":
                           items.push(
-                            <SidebarSectionPlaceholder
-                              key="active-placeholder"
-                              marker="active-placeholder"
-                              label={gt({ context: "sidebar section" })`Active`}
-                              showHint={
-                                from !== null &&
-                                (activeThreads.length === 0 ||
-                                  (from === "active" &&
-                                    activeThreads.length === 1 &&
-                                    dragTargetSection !== null &&
-                                    dragTargetSection !== "active"))
+                            <SidebarWorkspaceTree
+                              key="workspace-tree"
+                              environmentId={primaryEnvironmentId}
+                              projectGroups={
+                                scopedProjectGroups.length === 0
+                                  ? projectGroups
+                                  : scopedProjectGroups
                               }
-                              isDropTarget={dragTargetSection === "active"}
+                              threads={activeThreads}
+                              searchQuery={threadSearchQuery}
+                              renderT3ThreadRow={(thread, parentRowId) =>
+                                renderThreadRow(thread, "active", parentRowId)
+                              }
+                              onNavigateToThread={(envId, tid) => {
+                                if (isMobile) setOpenMobile(false);
+                                void router.navigate({
+                                  to: "/$environmentId/$threadId",
+                                  params: buildThreadRouteParams(scopeThreadRef(envId, tid)),
+                                });
+                              }}
+                              onNewThreadInWorktree={(project) => {
+                                if (project.snapshot) {
+                                  startThreadInProjectFolder(project.snapshot);
+                                } else if (primaryEnvironmentId && project.projectId) {
+                                  void handleNewThread(
+                                    scopeProjectRef(
+                                      primaryEnvironmentId,
+                                      ProjectId.make(project.projectId),
+                                    ),
+                                  );
+                                }
+                              }}
                             />,
                           );
                           break;

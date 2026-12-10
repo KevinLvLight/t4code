@@ -9,11 +9,18 @@ import {
   CodexSettings,
   ProviderDriverKind,
   ProviderInstanceId,
+  ThreadId,
+  TrimmedNonEmptyString,
   resolveProviderInstanceEnabled,
   trimAsciiWhitespace,
+  type AgentSessionListTreeInput,
+  type AgentSessionListTreeResult,
+  type AgentSessionNativeThreadSummary,
   type AgentSessionProjectCandidate,
   type AgentSessionProjectGit,
   type AgentSessionScanResult,
+  type AgentSessionWorkspaceProject,
+  type AgentSessionWorktreeGroup,
   type ProviderInstanceConfig,
 } from "@t3tools/contracts";
 import * as Clock from "effect/Clock";
@@ -247,9 +254,16 @@ export class AgentSessionScanner extends Context.Service<
   AgentSessionScanner,
   {
     readonly scan: Effect.Effect<AgentSessionScanResult, AgentSessionScanError>;
+    readonly listWorkspaceTree: (
+      input?: AgentSessionListTreeInput,
+    ) => Effect.Effect<AgentSessionListTreeResult, AgentSessionScanError>;
     readonly recentThreads: (
       workspaceRoot: string,
       completedSources?: ReadonlyArray<AgentSessionImportSource>,
+      options?: {
+        readonly includeOlder?: boolean;
+        readonly targetSessionId?: string;
+      },
     ) => Stream.Stream<AgentSessionRecentThread, AgentSessionScanError>;
   }
 >()("t3/project/AgentSessionScanner") {}
@@ -2200,9 +2214,329 @@ export const make = Effect.gen(function* () {
     };
   });
 
+  const SUMMARY_READ_BYTES = 64 * 1024;
+  const SUMMARY_MAX_RECORDS = 40;
+
+  const readTranscriptSummary = Effect.fn("AgentSessionScanner.readTranscriptSummary")(function* (
+    source: AgentSessionSource,
+    transcript: {
+      readonly filePath: string;
+      readonly mtimeMs: number | null;
+      readonly providerInstanceId: ProviderInstanceId;
+    },
+  ) {
+    const fallbackSessionId = path.basename(
+      transcript.filePath,
+      isCompressedTranscript(transcript.filePath) ? COMPRESSED_TRANSCRIPT_SUFFIX : ".jsonl",
+    );
+    const records: Array<TranscriptRecord> = [];
+    yield* Effect.scoped(
+      fileSystem.open(transcript.filePath, { flag: "r" }).pipe(
+        Effect.flatMap((file) =>
+          Effect.gen(function* () {
+            const readChunk = yield* transcriptChunkReader(file, transcript.filePath);
+            let bytesRead = 0;
+            let selectedBytes = 0;
+            const reserveSelected = (bytes: number) => {
+              selectedBytes += bytes;
+              if (selectedBytes > MAX_TRANSCRIPT_SCAN_BYTES) {
+                throw new TranscriptJsonLimitError({
+                  message: "Transcript summary fields exceed the scan limit",
+                });
+              }
+            };
+            let reader = createTranscriptJsonReader(reserveSelected, selectTranscriptPath);
+            let decoder = new TextDecoder();
+            let recordStarted = false;
+            const finishRecord = () => {
+              reader.write(decoder.decode());
+              const value = reader.finish();
+              reader = createTranscriptJsonReader(reserveSelected, selectTranscriptPath);
+              decoder = new TextDecoder();
+              recordStarted = false;
+              selectedBytes = 0;
+              const decoded = decodeTranscriptRecord(value);
+              if (Option.isSome(decoded)) {
+                records.push(decoded.value);
+              }
+            };
+
+            while (bytesRead < SUMMARY_READ_BYTES && records.length < SUMMARY_MAX_RECORDS) {
+              const chunk = yield* readChunk(
+                Math.min(METADATA_READ_BYTES, SUMMARY_READ_BYTES - bytesRead),
+              );
+              if (chunk === null) {
+                if (recordStarted) finishRecord();
+                break;
+              }
+              bytesRead += chunk.byteLength;
+              let start = 0;
+              while (start < chunk.byteLength && records.length < SUMMARY_MAX_RECORDS) {
+                const newline = chunk.indexOf(10, start);
+                const end = newline === -1 ? chunk.byteLength : newline;
+                if (end > start) {
+                  recordStarted = true;
+                  reader.write(decoder.decode(chunk.subarray(start, end), { stream: true }));
+                }
+                if (newline === -1) break;
+                if (recordStarted) finishRecord();
+                start = newline + 1;
+              }
+            }
+          }),
+        ),
+        Effect.catch(() => Effect.void),
+      ),
+    );
+
+    const claudeFields =
+      source === "claudeAgent"
+        ? records.reduce(foldClaudeFields, emptyClaudeFields)
+        : emptyClaudeFields;
+    const parsed = parseAgentSessionRecords(
+      {
+        source,
+        providerInstanceId: transcript.providerInstanceId,
+        fallbackSessionId,
+        lastActiveAtMs: transcript.mtimeMs ?? Date.now(),
+      },
+      records,
+      claudeFields,
+      0,
+    );
+    const resolvedParsed = parsed !== null && parsed !== "empty" ? parsed : null;
+    const title = resolvedParsed?.title ?? (fallbackSessionId.slice(0, 12) || "Session");
+    return {
+      providerSessionId: TrimmedNonEmptyString.make(
+        resolvedParsed?.providerSessionId ?? fallbackSessionId,
+      ),
+      title: TrimmedNonEmptyString.make(title),
+      messageCount: resolvedParsed?.messages.length ?? 0,
+    };
+  });
+
+  const listWorkspaceTree: AgentSessionScanner["Service"]["listWorkspaceTree"] = Effect.fn(
+    "AgentSessionScanner.listWorkspaceTree",
+  )(function* (input) {
+    const includeDismissed = input?.includeDismissed === true;
+    cachedCandidates = yield* collectCandidates();
+    const { candidates: raw, truncated } = cachedCandidates;
+
+    const resolvedDirs = raw.flatMap((candidate) => {
+      const expanded = expandHomePath(candidate.cwd.trim(), homeDir);
+      return path.isAbsolute(expanded) ? [path.resolve(expanded)] : [];
+    });
+    const directoryProjects = yield* resolveDirectoryProjects(resolvedDirs);
+
+    const [importedProjects, runtimeRows, dismissedRows] = yield* Effect.all([
+      projectStore
+        .listShells()
+        .pipe(
+          Effect.mapError(
+            (cause) => new AgentSessionScanError({ operation: "read-projects", cause }),
+          ),
+        ),
+      runtimes
+        .list()
+        .pipe(
+          Effect.mapError(
+            (cause) => new AgentSessionScanError({ operation: "read-projects", cause }),
+          ),
+        ),
+      runtimes
+        .listDismissedNativeSessions()
+        .pipe(
+          Effect.mapError(
+            (cause) => new AgentSessionScanError({ operation: "read-projects", cause }),
+          ),
+        ),
+    ]);
+
+    const importedProjectsByRoot = new Map<string, (typeof importedProjects)[number]>();
+    for (const project of importedProjects) {
+      const projectRoot = path.resolve(expandHomePath(project.workspaceRoot, homeDir));
+      importedProjectsByRoot.set(normalizeProjectPathForComparison(projectRoot), project);
+      importedProjectsByRoot.set(yield* directoryIdentity(projectRoot), project);
+    }
+
+    const importedThreadBySessionKey = new Map<string, ThreadId>();
+    for (const runtime of runtimeRows) {
+      const payload = decodeImportedTranscriptPayload(runtime.runtimePayload);
+      if (Option.isNone(payload)) continue;
+      for (const source of payload.value.importedTranscripts ?? []) {
+        importedThreadBySessionKey.set(
+          `${source.provider}\0${source.providerInstanceId}\0${source.providerSessionId}`,
+          runtime.threadId,
+        );
+      }
+    }
+
+    const dismissedSet = new Set(
+      dismissedRows.map(
+        (row) => `${row.provider}\0${row.providerInstanceId}\0${row.providerSessionId}`,
+      ),
+    );
+
+    const projectBuckets = new Map<
+      string,
+      {
+        path: string;
+        projectId: (typeof importedProjects)[number]["id"] | undefined;
+        git: AgentSessionProjectGit | null;
+        worktrees: Map<
+          string,
+          {
+            path: string;
+            isMain: boolean;
+            branch: string | null;
+            sessions: Array<AgentSessionNativeThreadSummary>;
+            lastActiveAtMs: number;
+          }
+        >;
+      }
+    >();
+
+    for (const candidate of raw) {
+      const expanded = expandHomePath(candidate.cwd.trim(), homeDir);
+      if (!path.isAbsolute(expanded)) continue;
+      const resolvedCwd = path.resolve(expanded);
+      const project = directoryProjects.get(resolvedCwd);
+      if (project === undefined || project === null) continue;
+
+      const importedProject =
+        importedProjectsByRoot.get(normalizeProjectPathForComparison(project.path)) ??
+        importedProjectsByRoot.get(project.key);
+      const projectPath = importedProject?.workspaceRoot ?? project.path;
+
+      let bucket = projectBuckets.get(project.key);
+      if (!bucket) {
+        bucket = {
+          path: projectPath,
+          projectId: importedProject?.id,
+          git: project.git,
+          worktrees: new Map(),
+        };
+        projectBuckets.set(project.key, bucket);
+      }
+
+      const isMainWorktree = project.worktreeGitDir === null;
+      const worktreePath = isMainWorktree ? projectPath : resolvedCwd;
+      const worktreeKey = normalizeProjectPathForComparison(worktreePath);
+
+      let worktreeBucket = bucket.worktrees.get(worktreeKey);
+      if (!worktreeBucket) {
+        const gitHeadDir = project.worktreeGitDir ?? (project.git !== null ? path.join(projectPath, ".git") : null);
+        let branch: string | null = null;
+        if (gitHeadDir !== null) {
+          const headPath = path.join(gitHeadDir, "HEAD");
+          const headText = (yield* readGitFiles([headPath])).get(headPath) ?? "";
+          const parsed = /^ref: refs\/heads\/(.+)$/.exec(trimAsciiWhitespace(headText))?.[1] ?? null;
+          branch = parsed === ".invalid" ? null : parsed;
+        }
+        worktreeBucket = {
+          path: worktreePath,
+          isMain: isMainWorktree,
+          branch,
+          sessions: [],
+          lastActiveAtMs: 0,
+        };
+        bucket.worktrees.set(worktreeKey, worktreeBucket);
+      }
+
+      for (const transcript of candidate.transcripts) {
+        const summary = yield* readTranscriptSummary(candidate.source, {
+          filePath: transcript.filePath,
+          mtimeMs: transcript.mtimeMs,
+          providerInstanceId: candidate.providerInstanceId,
+        });
+        const sessionKey = `${candidate.source}\0${candidate.providerInstanceId}\0${summary.providerSessionId}`;
+        const isDismissed = dismissedSet.has(sessionKey);
+        if (isDismissed && !includeDismissed) continue;
+
+        const importedThreadId = importedThreadBySessionKey.get(sessionKey) ?? null;
+        const mtimeMs = transcript.mtimeMs ?? 0;
+        if (mtimeMs > worktreeBucket.lastActiveAtMs) {
+          worktreeBucket.lastActiveAtMs = mtimeMs;
+        }
+        // Deduplicate same sessionId within the worktree bucket
+        const existingIndex = worktreeBucket.sessions.findIndex(
+          (item) =>
+            item.provider === candidate.source &&
+            item.providerInstanceId === candidate.providerInstanceId &&
+            item.providerSessionId === summary.providerSessionId,
+        );
+        const item: AgentSessionNativeThreadSummary = {
+          provider: candidate.source,
+          providerInstanceId: candidate.providerInstanceId,
+          providerSessionId: summary.providerSessionId,
+          title: summary.title,
+          lastActiveAt:
+            transcript.mtimeMs === null
+              ? null
+              : DateTime.formatIso(DateTime.makeUnsafe(transcript.mtimeMs)),
+          messageCount: summary.messageCount,
+          importedThreadId,
+          dismissed: isDismissed,
+        };
+        if (existingIndex === -1) {
+          worktreeBucket.sessions.push(item);
+        } else if (
+          (item.lastActiveAt ?? "") > (worktreeBucket.sessions[existingIndex]!.lastActiveAt ?? "")
+        ) {
+          worktreeBucket.sessions[existingIndex] = item;
+        }
+      }
+    }
+
+    const projects: Array<AgentSessionWorkspaceProject> = [];
+    for (const bucket of projectBuckets.values()) {
+      const worktrees: Array<AgentSessionWorktreeGroup> = [];
+      for (const wt of bucket.worktrees.values()) {
+        if (wt.sessions.length === 0) continue;
+        wt.sessions.sort((a, b) => (b.lastActiveAt ?? "").localeCompare(a.lastActiveAt ?? ""));
+        worktrees.push({
+          path: TrimmedNonEmptyString.make(wt.path),
+          isMain: wt.isMain,
+          branch: wt.branch,
+          sessions: wt.sessions,
+        });
+      }
+      if (worktrees.length === 0) continue;
+      worktrees.sort((a, b) => {
+        if (a.isMain !== b.isMain) return a.isMain ? -1 : 1;
+        const aTime = a.sessions[0]?.lastActiveAt ?? "";
+        const bTime = b.sessions[0]?.lastActiveAt ?? "";
+        return bTime.localeCompare(aTime) || a.path.localeCompare(b.path);
+      });
+      projects.push({
+        path: TrimmedNonEmptyString.make(bucket.path),
+        title: TrimmedNonEmptyString.make(path.basename(bucket.path) || bucket.path),
+        ...(bucket.projectId === undefined ? {} : { projectId: bucket.projectId }),
+        git: bucket.git,
+        worktrees,
+      });
+    }
+
+    projects.sort((a, b) => {
+      const aTime = a.worktrees[0]?.sessions[0]?.lastActiveAt ?? "";
+      const bTime = b.worktrees[0]?.sessions[0]?.lastActiveAt ?? "";
+      return bTime.localeCompare(aTime) || a.path.localeCompare(b.path);
+    });
+
+    return {
+      projects,
+      scannedAt: DateTime.formatIso(yield* DateTime.now),
+      ...(truncated ? { truncated: true } : {}),
+    };
+  });
+
   const prepareRecentThreads = Effect.fn("AgentSessionScanner.prepareRecentThreads")(function* (
     workspaceRoot: string,
     completedSources: ReadonlyArray<AgentSessionImportSource>,
+    options?: {
+      readonly includeOlder?: boolean;
+      readonly targetSessionId?: string;
+    },
   ) {
     const root = path.resolve(expandHomePath(workspaceRoot, homeDir));
     const realRoot = yield* fileSystem.realPath(root).pipe(Effect.orElseSucceed(() => root));
@@ -2286,7 +2620,7 @@ export const make = Effect.gen(function* () {
       for (const transcript of candidate.transcripts) {
         if (
           transcript.mtimeMs === null ||
-          transcript.mtimeMs < cutoffMs ||
+          (options?.includeOlder !== true && transcript.mtimeMs < cutoffMs) ||
           transcript.mtimeMs > nowMs
         ) {
           continue;
@@ -2491,6 +2825,12 @@ export const make = Effect.gen(function* () {
           if (parsedThread === null) {
             return Option.some<AgentSessionRecentThread>({ _tag: "Skipped" });
           }
+          if (
+            options?.targetSessionId !== undefined &&
+            parsedThread.providerSessionId !== options.targetSessionId
+          ) {
+            return Option.none<AgentSessionRecentThread>();
+          }
           // Unusable transcripts still cost bytes, but charging a slot would block older
           // sessions on every retry because those files are never recorded as imported.
           transcriptsRemaining -= 1;
@@ -2531,9 +2871,10 @@ export const make = Effect.gen(function* () {
   const recentThreads: AgentSessionScanner["Service"]["recentThreads"] = (
     workspaceRoot,
     completedSources = [],
-  ) => Stream.unwrap(prepareRecentThreads(workspaceRoot, completedSources));
+    options,
+  ) => Stream.unwrap(prepareRecentThreads(workspaceRoot, completedSources, options));
 
-  return AgentSessionScanner.of({ scan, recentThreads });
+  return AgentSessionScanner.of({ scan, listWorkspaceTree, recentThreads });
 });
 
 export const layer = Layer.effect(AgentSessionScanner, make).pipe(
