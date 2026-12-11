@@ -34,3 +34,10 @@ export const agentSessionDismissSession = createEnvironmentRpcCommand(connection
   label: "environment-data:agent-sessions:dismiss-session",
   tag: WS_METHODS.agentSessionsDismissSession,
 });
+
+export const agentSessionGetLineage = createEnvironmentRpcQueryAtomFamily(connectionAtomRuntime, {
+  label: "environment-data:agent-sessions:get-lineage",
+  tag: WS_METHODS.agentSessionsGetLineage,
+  staleTimeMs: 15_000,
+  idleTtlMs: 5 * 60_000,
+});

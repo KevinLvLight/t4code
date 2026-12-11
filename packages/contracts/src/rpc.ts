@@ -139,6 +139,8 @@ import {
   AgentSessionImportResult,
   AgentSessionImportSessionInput,
   AgentSessionImportSessionResult,
+  AgentSessionLineageInput,
+  AgentSessionLineageResult,
   AgentSessionListTreeInput,
   AgentSessionListTreeResult,
   AgentSessionNotFoundError,
@@ -549,6 +551,7 @@ export const WS_METHODS = {
   agentSessionsScan: "agentSessions.scan",
   agentSessionsImport: "agentSessions.import",
   agentSessionsListTree: "agentSessions.listTree",
+  agentSessionsGetLineage: "agentSessions.getLineage",
   agentSessionsImportSession: "agentSessions.importSession",
   agentSessionsDismissSession: "agentSessions.dismissSession",
   assetsCreateUrl: "assets.createUrl",
@@ -1929,6 +1932,12 @@ const WsAgentSessionsListTreeRpc = Rpc.make(WS_METHODS.agentSessionsListTree, {
   error: Schema.Union([AgentSessionScanError, EnvironmentAuthorizationError]),
 });
 
+const WsAgentSessionsGetLineageRpc = Rpc.make(WS_METHODS.agentSessionsGetLineage, {
+  payload: AgentSessionLineageInput,
+  success: AgentSessionLineageResult,
+  error: Schema.Union([AgentSessionScanError, EnvironmentAuthorizationError]),
+});
+
 const WsAgentSessionsImportSessionRpc = Rpc.make(WS_METHODS.agentSessionsImportSession, {
   payload: AgentSessionImportSessionInput,
   success: AgentSessionImportSessionResult,
@@ -2910,6 +2919,7 @@ export const WsRpcGroup = RpcGroup.make(
   WsAgentSessionsScanRpc,
   WsAgentSessionsImportRpc,
   WsAgentSessionsListTreeRpc,
+  WsAgentSessionsGetLineageRpc,
   WsAgentSessionsImportSessionRpc,
   WsAgentSessionsDismissSessionRpc,
   WsAssetsCreateUrlRpc,

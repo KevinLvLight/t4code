@@ -178,3 +178,68 @@ export const AgentSessionDismissSessionResult = Schema.Struct({
   dismissed: Schema.Boolean,
 });
 export type AgentSessionDismissSessionResult = typeof AgentSessionDismissSessionResult.Type;
+
+export const AgentSessionLineageInput = Schema.Struct({
+  provider: AgentSessionSource,
+  providerInstanceId: ProviderInstanceId,
+  providerSessionId: TrimmedNonEmptyString,
+  projectPath: Schema.optional(Schema.NullOr(TrimmedNonEmptyString)),
+});
+export type AgentSessionLineageInput = typeof AgentSessionLineageInput.Type;
+
+export const AgentSessionLineageNode = Schema.Struct({
+  provider: AgentSessionSource,
+  providerInstanceId: ProviderInstanceId,
+  providerSessionId: TrimmedNonEmptyString,
+  title: TrimmedNonEmptyString,
+  projectPath: TrimmedNonEmptyString,
+  worktreePath: Schema.optional(Schema.NullOr(TrimmedNonEmptyString)),
+  branch: Schema.optional(Schema.NullOr(Schema.String)),
+  lastActiveAt: Schema.NullOr(IsoDateTime),
+  messageCount: NonNegativeInt,
+  importedThreadId: Schema.NullOr(ThreadId),
+});
+export type AgentSessionLineageNode = typeof AgentSessionLineageNode.Type;
+
+export const AgentSessionLineageDescendantNode = Schema.Struct({
+  ...AgentSessionLineageNode.fields,
+  parentSessionId: TrimmedNonEmptyString,
+  depth: NonNegativeInt,
+});
+export type AgentSessionLineageDescendantNode = typeof AgentSessionLineageDescendantNode.Type;
+
+export const AgentSessionSubagentPreviewMessage = Schema.Struct({
+  role: Schema.Literals(["user", "assistant"]),
+  text: Schema.String,
+});
+export type AgentSessionSubagentPreviewMessage = typeof AgentSessionSubagentPreviewMessage.Type;
+
+export const AgentSessionSubagentItem = Schema.Struct({
+  agentId: TrimmedNonEmptyString,
+  slug: Schema.NullOr(TrimmedNonEmptyString),
+  promptSummary: Schema.NullOr(TrimmedNonEmptyString),
+  inheritedFromParent: Schema.Boolean,
+  messageCount: NonNegativeInt,
+  lastActiveAt: Schema.NullOr(IsoDateTime),
+  previewMessages: Schema.Array(AgentSessionSubagentPreviewMessage),
+});
+export type AgentSessionSubagentItem = typeof AgentSessionSubagentItem.Type;
+
+export const AgentSessionTitleChange = Schema.Struct({
+  source: Schema.Literals(["first_prompt", "ai_title", "custom_title", "codex_index"]),
+  title: TrimmedNonEmptyString,
+  timestamp: Schema.NullOr(IsoDateTime),
+});
+export type AgentSessionTitleChange = typeof AgentSessionTitleChange.Type;
+
+export const AgentSessionLineageResult = Schema.Struct({
+  current: Schema.NullOr(AgentSessionLineageNode),
+  ancestors: Schema.Array(AgentSessionLineageNode),
+  parent: Schema.NullOr(AgentSessionLineageNode),
+  children: Schema.Array(AgentSessionLineageNode),
+  descendants: Schema.Array(AgentSessionLineageDescendantNode),
+  siblings: Schema.Array(AgentSessionLineageNode),
+  subagents: Schema.Array(AgentSessionSubagentItem),
+  titleHistory: Schema.Array(AgentSessionTitleChange),
+});
+export type AgentSessionLineageResult = typeof AgentSessionLineageResult.Type;

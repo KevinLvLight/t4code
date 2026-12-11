@@ -9,6 +9,7 @@ import {
   AgentSessionNotFoundError,
   AgentSessionScanError,
   AgentSessionSource,
+  CommandId,
   EventId,
   ProjectId,
   ProviderDriverKind,
@@ -594,8 +595,16 @@ const make = Effect.gen(function* () {
   const importSingleSession = Effect.fn("importSingleSessionV2")(function* (
     input: AgentSessionImportSessionInput,
   ) {
+    const newProjectId = ProjectId.make(yield* Effect.sync(() => crypto.randomUUID()));
+    const projectTitle =
+      input.projectPath.replace(/[\\/]+$/, "").split(/[\\/]/).at(-1) || input.projectPath;
     const { project } = yield* projects
-      .bootstrap({ workspaceRoot: input.projectPath })
+      .bootstrap({
+        commandId: CommandId.make(`import-session-project:${newProjectId}`),
+        projectId: newProjectId,
+        title: projectTitle,
+        workspaceRoot: input.projectPath,
+      })
       .pipe(
         Effect.mapError((cause) => new AgentSessionScanError({ operation: "read-projects", cause })),
       );

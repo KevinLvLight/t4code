@@ -933,3 +933,89 @@ it.effect("imports under a policy ceiling in the project's default, kept under t
     );
   }).pipe(Effect.scoped, Effect.provide(persistence)),
 );
+
+it.effect("importSingleSession bootstraps a brand-new project with valid commandId/projectId/title", () =>
+  Effect.gen(function* () {
+    const brandNewRoot = "/tmp/brand-new-lazy-import-project";
+    const source = {
+      ...candidate(CODEX_MODEL_SELECTION, "lazy-new"),
+      projectPath: brandNewRoot,
+    };
+    const bootstrapped: Array<unknown> = [];
+    const importer = yield* Effect.gen(function* () {
+      return yield* AgentSessionImporter.AgentSessionImporter;
+    }).pipe(
+      Effect.provide(
+        AgentSessionImporter.layer.pipe(
+          Layer.provide(
+            Layer.mergeAll(
+              Layer.succeed(EventSink.EventSinkV2, yield* EventSink.EventSinkV2),
+              ServerSettings.layerTest(),
+              Layer.succeed(IdAllocator.IdAllocatorV2, yield* IdAllocator.IdAllocatorV2),
+              Layer.succeed(
+                ProjectionMaintenance.ProjectionMaintenanceV2,
+                yield* ProjectionMaintenance.ProjectionMaintenanceV2,
+              ),
+              Layer.succeed(
+                ProviderSessionRuntime.ProviderSessionRuntimeRepository,
+                yield* ProviderSessionRuntime.ProviderSessionRuntimeRepository,
+              ),
+              Layer.mock(AgentSessionScanner.AgentSessionScanner)({
+                recentThreads: () =>
+                  Stream.succeed({
+                    _tag: "Importable",
+                    thread: source.thread,
+                    source: source.source,
+                    worktree: null,
+                  } as const),
+              }),
+              Layer.mock(ProjectService.ProjectService)({
+                bootstrap: (input: ProjectService.ProjectBootstrapInput) =>
+                  Effect.sync(() => {
+                    bootstrapped.push(input);
+                    expect(input.commandId).toBeTruthy();
+                    expect(input.projectId).toBeTruthy();
+                    expect(input.title).toBe("brand-new-lazy-import-project");
+                    return {
+                      created: true,
+                      project: {
+                        id: input.projectId,
+                        title: input.title,
+                        workspaceRoot: input.workspaceRoot,
+                        defaultModelSelection: null,
+                        scripts: [],
+                        trackedFolders: [],
+                        createdAt: timestamp,
+                        updatedAt: timestamp,
+                        deletedAt: null,
+                      },
+                    };
+                  }),
+              }),
+              Layer.mock(ProviderAdapterRegistry.ProviderAdapterRegistryV2)({
+                get: () => Effect.die("unused"),
+              }),
+              Layer.mock(ThreadCommandExecutor.ThreadCommandExecutor)({
+                withLock: (_threadId, effect) => effect,
+              }),
+              Layer.mock(Orchestrator.OrchestratorV2)({
+                getThreadRecords: () => Effect.fail("not-found" as never),
+              }),
+            ),
+          ),
+        ),
+      ),
+    );
+
+    const res = yield* importer.importSingleSession({
+      projectPath: brandNewRoot,
+      worktreePath: null,
+      branch: null,
+      provider: source.thread.source,
+      providerInstanceId: source.thread.providerInstanceId,
+      providerSessionId: source.thread.providerSessionId,
+    });
+    expect(res.alreadyExisted).toBe(false);
+    expect(bootstrapped).toHaveLength(1);
+  }).pipe(Effect.scoped, Effect.provide(persistence)),
+);

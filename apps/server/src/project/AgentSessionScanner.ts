@@ -13,6 +13,9 @@ import {
   TrimmedNonEmptyString,
   resolveProviderInstanceEnabled,
   trimAsciiWhitespace,
+  type AgentSessionLineageInput,
+  type AgentSessionLineageNode,
+  type AgentSessionLineageResult,
   type AgentSessionListTreeInput,
   type AgentSessionListTreeResult,
   type AgentSessionNativeThreadSummary,
@@ -58,6 +61,7 @@ import {
   createTranscriptJsonSelector,
   TranscriptJsonLimitError,
 } from "./AgentSessionJson.ts";
+import { computeSessionLineage, type LineageTranscriptRef } from "./AgentSessionLineage.ts";
 
 const TRANSCRIPT_PREFIX_BYTES = 32 * 1024;
 
@@ -257,6 +261,9 @@ export class AgentSessionScanner extends Context.Service<
     readonly listWorkspaceTree: (
       input?: AgentSessionListTreeInput,
     ) => Effect.Effect<AgentSessionListTreeResult, AgentSessionScanError>;
+    readonly getSessionLineage: (
+      input: AgentSessionLineageInput,
+    ) => Effect.Effect<AgentSessionLineageResult, AgentSessionScanError>;
     readonly recentThreads: (
       workspaceRoot: string,
       completedSources?: ReadonlyArray<AgentSessionImportSource>,
@@ -2214,7 +2221,7 @@ export const make = Effect.gen(function* () {
     };
   });
 
-  const SUMMARY_READ_BYTES = 128 * 1024;
+  const SUMMARY_READ_BYTES = 256 * 1024;
   const SUMMARY_MAX_RECORDS = 80;
 
   const readTranscriptSummary = Effect.fn("AgentSessionScanner.readTranscriptSummary")(function* (
@@ -2229,7 +2236,7 @@ export const make = Effect.gen(function* () {
       transcript.filePath,
       isCompressedTranscript(transcript.filePath) ? COMPRESSED_TRANSCRIPT_SUFFIX : ".jsonl",
     );
-    const records: Array<TranscriptRecord> = [];
+    const records: Array<typeof TranscriptRecord.Type> = [];
     yield* Effect.scoped(
       fileSystem.open(transcript.filePath, { flag: "r" }).pipe(
         Effect.flatMap((file) =>
@@ -2255,20 +2262,21 @@ export const make = Effect.gen(function* () {
               decoder = new TextDecoder();
               recordStarted = false;
               selectedBytes = 0;
-              const decoded = decodeTranscriptRecord(value);
+              const decoded = decodeTranscriptValue(value);
               if (Option.isSome(decoded)) {
                 records.push(decoded.value);
               }
             };
 
             while (bytesRead < SUMMARY_READ_BYTES && records.length < SUMMARY_MAX_RECORDS) {
-              const chunk = yield* readChunk(
+              const next = yield* readChunk(
                 Math.min(METADATA_READ_BYTES, SUMMARY_READ_BYTES - bytesRead),
               );
-              if (chunk === null) {
+              if (Option.isNone(next)) {
                 if (recordStarted) finishRecord();
                 break;
               }
+              const chunk = next.value;
               bytesRead += chunk.byteLength;
               let start = 0;
               while (start < chunk.byteLength && records.length < SUMMARY_MAX_RECORDS) {
@@ -2285,7 +2293,7 @@ export const make = Effect.gen(function* () {
             }
           }),
         ),
-        Effect.catch(() => Effect.void),
+        Effect.ignore,
       ),
     );
 
@@ -2293,35 +2301,67 @@ export const make = Effect.gen(function* () {
       source === "claudeAgent"
         ? records.reduce(foldClaudeFields, emptyClaudeFields)
         : emptyClaudeFields;
+    const nowMs = yield* Clock.currentTimeMillis;
     const parsed = parseAgentSessionRecords(
       {
         source,
         providerInstanceId: transcript.providerInstanceId,
         fallbackSessionId,
-        lastActiveAtMs: transcript.mtimeMs ?? Date.now(),
+        lastActiveAtMs: transcript.mtimeMs ?? nowMs,
       },
       records,
       claudeFields,
       0,
     );
     const resolvedParsed = parsed !== null && parsed !== "empty" ? parsed : null;
+    const codexMetaRecord =
+      source === "codex" ? records.find((rec) => rec.type === "session_meta") : undefined;
+    const codexMetaId =
+      codexMetaRecord?.payload?.id?.trim() ||
+      codexMetaRecord?.payload?.session_id?.trim() ||
+      undefined;
+    const codexFilenameMatch =
+      source === "codex" ? CODEX_ROLLOUT_ID_PATTERN.exec(transcript.filePath) : null;
+    const codexFilenameId = codexFilenameMatch?.[2] ?? codexFilenameMatch?.[1];
     let fallbackTitle: string | undefined = claudeFields.title ?? undefined;
     if (!fallbackTitle) {
       for (const rec of records) {
-        if (rec.type === "user" && rec.message?.role === "user") {
-          const text = extractText(rec.message.content).replace(/\s+/g, " ").trim();
-          if (text.length > 0 && !text.startsWith("<")) {
-            fallbackTitle = text.length > 60 ? `${text.slice(0, 57)}...` : text;
+        if (source === "claudeAgent" && rec.type === "user" && rec.message?.role === "user") {
+          const { titleText } = claudeUserText(extractText(rec.message.content));
+          const derived = deriveTitle("claudeAgent", titleText);
+          if (derived) {
+            fallbackTitle = derived;
             break;
+          }
+        } else if (source === "codex") {
+          if (rec.type === "event_msg" && rec.payload?.type === "user_message") {
+            const derived = deriveTitle("codex", rec.payload.message ?? "");
+            if (derived) {
+              fallbackTitle = derived;
+              break;
+            }
+          } else if (
+            rec.type === "response_item" &&
+            rec.payload?.type === "message" &&
+            rec.payload.role === "user"
+          ) {
+            const derived = deriveTitle("codex", extractText(rec.payload.content));
+            if (derived) {
+              fallbackTitle = derived;
+              break;
+            }
           }
         }
       }
     }
-    const title = resolvedParsed?.title ?? fallbackTitle ?? (fallbackSessionId.slice(0, 12) || "Session");
+    const resolvedSessionId =
+      source === "claudeAgent"
+        ? fallbackSessionId
+        : (resolvedParsed?.providerSessionId ?? codexMetaId ?? codexFilenameId ?? fallbackSessionId);
+    const title =
+      resolvedParsed?.title ?? fallbackTitle ?? (resolvedSessionId.slice(0, 12) || "Session");
     return {
-      providerSessionId: TrimmedNonEmptyString.make(
-        resolvedParsed?.providerSessionId ?? fallbackSessionId,
-      ),
+      providerSessionId: TrimmedNonEmptyString.make(resolvedSessionId),
       title: TrimmedNonEmptyString.make(title),
       messageCount: resolvedParsed?.messages.length ?? 0,
     };
@@ -2741,13 +2781,18 @@ export const make = Effect.gen(function* () {
       }
       return prefixes.flat();
     });
+    const hasTargetSession = options?.targetSessionId !== undefined;
     return Stream.fromIteratorSucceed(eligibleTranscripts.values(), 1).pipe(
       Stream.mapEffect(({ candidate, transcript }) =>
         Effect.gen(function* () {
           const completed = completedByFile.get(
             `${candidate.providerInstanceId}\0${transcript.filePath}`,
           );
-          if (completed === undefined && (transcriptsRemaining === 0 || bytesRemaining === 0)) {
+          if (
+            !hasTargetSession &&
+            completed === undefined &&
+            (transcriptsRemaining === 0 || bytesRemaining === 0)
+          ) {
             return Option.some<AgentSessionRecentThread>({ _tag: "Skipped" });
           }
           const stats = yield* statOption(transcript.filePath);
@@ -2768,16 +2813,21 @@ export const make = Effect.gen(function* () {
               source: completedSource,
             });
           }
+          if (identity.size > MAX_IMPORTED_TRANSCRIPT_BYTES) {
+            return Option.some<AgentSessionRecentThread>({ _tag: "Skipped" });
+          }
           if (
-            transcriptsRemaining === 0 ||
-            identity.size > MAX_IMPORTED_TRANSCRIPT_BYTES ||
-            identity.size > bytesRemaining ||
-            (isCompressedTranscript(transcript.filePath) &&
-              decompressionBudget.bytesRemaining === 0)
+            !hasTargetSession &&
+            (transcriptsRemaining === 0 ||
+              identity.size > bytesRemaining ||
+              (isCompressedTranscript(transcript.filePath) &&
+                decompressionBudget.bytesRemaining === 0))
           ) {
             return Option.some<AgentSessionRecentThread>({ _tag: "Skipped" });
           }
-          bytesRemaining -= identity.size;
+          if (!hasTargetSession) {
+            bytesRemaining -= identity.size;
+          }
           const snapshot = yield* readTranscript(
             transcript.filePath,
             identity,
@@ -2837,9 +2887,16 @@ export const make = Effect.gen(function* () {
           if (parsedThread === null) {
             return Option.some<AgentSessionRecentThread>({ _tag: "Skipped" });
           }
+          const fallbackId = path.basename(
+            transcript.filePath,
+            isCompressedTranscript(transcript.filePath)
+              ? COMPRESSED_TRANSCRIPT_SUFFIX
+              : ".jsonl",
+          );
           if (
             options?.targetSessionId !== undefined &&
-            parsedThread.providerSessionId !== options.targetSessionId
+            parsedThread.providerSessionId !== options.targetSessionId &&
+            fallbackId !== options.targetSessionId
           ) {
             return Option.none<AgentSessionRecentThread>();
           }
@@ -2880,13 +2937,112 @@ export const make = Effect.gen(function* () {
     );
   });
 
+  const getSessionLineage = Effect.fn(
+    "AgentSessionScanner.getSessionLineage",
+  )(function* (input: AgentSessionLineageInput) {
+    if (cachedCandidates === null) {
+      cachedCandidates = yield* collectCandidates();
+    }
+    const { candidates } = cachedCandidates;
+    const matchingCandidates = candidates.filter(
+      (c) => c.source === input.provider && c.providerInstanceId === input.providerInstanceId,
+    );
+    const transcripts: Array<LineageTranscriptRef> = [];
+    for (const candidate of matchingCandidates) {
+      for (const transcript of candidate.transcripts) {
+        transcripts.push({
+          filePath: transcript.filePath,
+          mtimeMs: transcript.mtimeMs,
+          cwd: candidate.cwd,
+          providerInstanceId: candidate.providerInstanceId,
+          homePath: candidate.homePath,
+        });
+      }
+    }
+
+    const runtimeRows = yield* runtimes
+      .list()
+      .pipe(
+        Effect.mapError(
+          (cause) => new AgentSessionScanError({ operation: "read-projects", cause }),
+        ),
+      );
+    const importedThreadBySessionKey = new Map<string, ThreadId>();
+    for (const runtime of runtimeRows) {
+      const payload = decodeImportedTranscriptPayload(runtime.runtimePayload);
+      if (Option.isNone(payload)) continue;
+      for (const source of payload.value.importedTranscripts ?? []) {
+        importedThreadBySessionKey.set(
+          `${source.provider}\0${source.providerInstanceId}\0${source.providerSessionId}`,
+          runtime.threadId,
+        );
+      }
+    }
+
+    const resolvedDirs = matchingCandidates.flatMap((candidate) => {
+      const expanded = expandHomePath(candidate.cwd.trim(), homeDir);
+      return path.isAbsolute(expanded) ? [path.resolve(expanded)] : [];
+    });
+    const directoryProjects = yield* resolveDirectoryProjects(resolvedDirs);
+
+    const buildNode = (ref: LineageTranscriptRef): Effect.Effect<AgentSessionLineageNode, never> =>
+      Effect.gen(function* () {
+        const summary = yield* readTranscriptSummary(input.provider, {
+          filePath: ref.filePath,
+          mtimeMs: ref.mtimeMs,
+          providerInstanceId: ref.providerInstanceId,
+        });
+        const expanded = expandHomePath(ref.cwd.trim(), homeDir);
+        const resolvedCwd = path.isAbsolute(expanded) ? path.resolve(expanded) : ref.cwd;
+        const proj = directoryProjects.get(resolvedCwd);
+        const projectPath = proj?.path ?? resolvedCwd;
+        const isMain = proj?.worktreeGitDir == null;
+        const worktreePath = isMain ? null : resolvedCwd;
+        let branch: string | null = null;
+        if (proj?.worktreeGitDir) {
+          const headPath = path.join(proj.worktreeGitDir, "HEAD");
+          const headText = (yield* readGitFiles([headPath])).get(headPath) ?? "";
+          branch = /^ref: refs\/heads\/(.+)$/.exec(trimAsciiWhitespace(headText))?.[1] ?? null;
+        }
+        const sessionKey = `${input.provider}\0${ref.providerInstanceId}\0${summary.providerSessionId}`;
+        return {
+          provider: input.provider,
+          providerInstanceId: ref.providerInstanceId,
+          providerSessionId: summary.providerSessionId,
+          title: summary.title,
+          projectPath: TrimmedNonEmptyString.make(projectPath),
+          worktreePath: worktreePath ? TrimmedNonEmptyString.make(worktreePath) : null,
+          branch,
+          lastActiveAt:
+            ref.mtimeMs === null ? null : DateTime.formatIso(DateTime.makeUnsafe(ref.mtimeMs)),
+          messageCount: summary.messageCount,
+          importedThreadId: importedThreadBySessionKey.get(sessionKey) ?? null,
+        };
+      });
+
+    return yield* computeSessionLineage({
+      provider: input.provider,
+      providerInstanceId: input.providerInstanceId,
+      providerSessionId: input.providerSessionId,
+      transcripts,
+      buildNode,
+      codexRolloutIdPattern: CODEX_ROLLOUT_ID_PATTERN,
+      importedThreadBySessionKey,
+    });
+  }, (effect) =>
+    effect.pipe(
+      Effect.provideService(FileSystem.FileSystem, fileSystem),
+      Effect.provideService(Path.Path, path),
+    ),
+  );
+
   const recentThreads: AgentSessionScanner["Service"]["recentThreads"] = (
     workspaceRoot,
     completedSources = [],
     options,
   ) => Stream.unwrap(prepareRecentThreads(workspaceRoot, completedSources, options));
 
-  return AgentSessionScanner.of({ scan, listWorkspaceTree, recentThreads });
+  return AgentSessionScanner.of({ scan, listWorkspaceTree, getSessionLineage, recentThreads });
 });
 
 export const layer = Layer.effect(AgentSessionScanner, make).pipe(

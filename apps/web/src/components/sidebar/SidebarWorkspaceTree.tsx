@@ -1,4 +1,5 @@
 import { RegistryContext, useAtomValue } from "@effect/atom-react";
+import { useParams } from "@tanstack/react-router";
 import type { AgentSessionListTreeResult, EnvironmentId, ThreadId } from "@t3tools/contracts";
 import type { EnvironmentThreadShell } from "@t3tools/client-runtime/state/models";
 import { AsyncResult } from "effect/reactivity";
@@ -23,6 +24,11 @@ import {
 } from "../../state/agentSessions";
 import { useAtomCommand } from "../../state/use-atom-command";
 import { useUiStateStore } from "../../uiStateStore";
+import { useSidebar } from "../ui/sidebar";
+import {
+  SIDEBAR_LOCATE_EVENT,
+  type SidebarSessionLocateTarget,
+} from "./sidebarLocate";
 import {
   buildWorkspaceTree,
   type WorkspaceTreeProjectNode,
@@ -69,7 +75,10 @@ export function SidebarWorkspaceTree({
   const dismissSession = useAtomCommand(agentSessionDismissSession);
   const [importingKey, setImportingKey] = useState<string | null>(null);
   const [dismissingKey, setDismissingKey] = useState<string | null>(null);
+  const [pendingLocateKey, setPendingLocateKey] = useState<string | null>(null);
+  const [highlightedKey, setHighlightedKey] = useState<string | null>(null);
 
+  const { isMobile, setOpen, setOpenMobile } = useSidebar();
   const projectExpandedById = useUiStateStore((s) => s.projectExpandedById);
   const setProjectExpanded = useUiStateStore((s) => s.setProjectExpanded);
   const worktreeExpandedByKey = useUiStateStore((s) => s.worktreeExpandedByKey);
@@ -100,6 +109,78 @@ export function SidebarWorkspaceTree({
       }),
     [environmentId, nativeTree, projectGroups, searchQuery, threads],
   );
+
+  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- subscribes to cross-panel locate requests to reveal and highlight a session row in the sidebar
+  useEffect(() => {
+    if (typeof window === "undefined" || !environmentId) return;
+    const handleLocate = (event: Event) => {
+      const detail = (event as CustomEvent<SidebarSessionLocateTarget>).detail;
+      if (!detail || detail.environmentId !== environmentId) return;
+      if (isMobile) setOpenMobile(true);
+      else setOpen(true);
+
+      for (const project of treeNodes) {
+        for (const worktree of project.worktrees) {
+          const matched = worktree.sessions.find((item) => {
+            if (item.kind === "t3") {
+              return (
+                (detail.importedThreadId !== null && item.thread.id === detail.importedThreadId) ||
+                item.thread.id === `import:${detail.providerInstanceId}:${detail.providerSessionId}`
+              );
+            }
+            return (
+              item.summary.provider === detail.provider &&
+              item.summary.providerSessionId === detail.providerSessionId
+            );
+          });
+          if (matched) {
+            setProjectExpanded(project.key, true);
+            setWorktreeExpanded(worktree.key, true);
+            setPendingLocateKey(matched.key);
+            return;
+          }
+        }
+      }
+    };
+    window.addEventListener(SIDEBAR_LOCATE_EVENT, handleLocate);
+    return () => window.removeEventListener(SIDEBAR_LOCATE_EVENT, handleLocate);
+  }, [environmentId, isMobile, setOpen, setOpenMobile, setProjectExpanded, setWorktreeExpanded, treeNodes]);
+
+  // Clear locate highlight when switching to another thread
+  const routeParams = useParams({ strict: false });
+  const routeThreadId = (routeParams as { threadId?: string }).threadId ?? null;
+  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- clears ephemeral locate highlight when the active route thread changes
+  useEffect(() => {
+    setHighlightedKey(null);
+  }, [routeThreadId]);
+
+  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- scrolls the newly expanded sidebar DOM row into view and clears its highlight timer
+  useEffect(() => {
+    if (!pendingLocateKey) return;
+    let cancelled = false;
+    let clearTimer: number | undefined;
+    const raf1 = window.requestAnimationFrame(() => {
+      window.requestAnimationFrame(() => {
+        if (cancelled) return;
+        const row = document.querySelector<HTMLElement>(
+          `[data-sidebar-row="${CSS.escape(pendingLocateKey)}"]`,
+        );
+        if (row) {
+          row.scrollIntoView({ block: "center", behavior: "smooth" });
+          setHighlightedKey(pendingLocateKey);
+          clearTimer = window.setTimeout(() => {
+            setHighlightedKey((cur) => (cur === pendingLocateKey ? null : cur));
+          }, 2000);
+        }
+        setPendingLocateKey(null);
+      });
+    });
+    return () => {
+      cancelled = true;
+      window.cancelAnimationFrame(raf1);
+      if (clearTimer !== undefined) window.clearTimeout(clearTimer);
+    };
+  }, [pendingLocateKey, treeNodes]);
 
   const handleOpenNativeSession = useCallback(
     async (item: Extract<WorkspaceTreeSessionItem, { readonly kind: "native" }>) => {
@@ -241,8 +322,21 @@ export function SidebarWorkspaceTree({
                       {wtExpanded && (
                         <div className="ml-2.5 flex flex-col border-l border-border/40 pl-1.5">
                           {worktree.sessions.map((item) => {
+                            const isLocated = highlightedKey === item.key;
                             if (item.kind === "t3") {
-                              return renderT3ThreadRow(item.thread, wtRowId);
+                              return (
+                                <div
+                                  key={item.key}
+                                  data-sidebar-row={item.key}
+                                  className={cn(
+                                    "relative rounded-md transition-colors",
+                                    isLocated &&
+                                      "bg-accent/45 ring-1 ring-border/80 before:absolute before:inset-y-1 before:left-0 before:w-0.5 before:rounded-full before:bg-foreground/75",
+                                  )}
+                                >
+                                  {renderT3ThreadRow(item.thread, wtRowId)}
+                                </div>
+                              );
                             }
 
                             const isImporting = importingKey === item.key;
@@ -250,7 +344,11 @@ export function SidebarWorkspaceTree({
                             return (
                               <div
                                 key={item.key}
-                                className="group/native relative flex items-center gap-1 rounded-md px-2 py-1 text-xs text-muted-foreground hover:bg-accent/50 hover:text-foreground"
+                                className={cn(
+                                  "group/native relative flex items-center gap-1 rounded-md px-2 py-1 text-xs text-muted-foreground transition-colors hover:bg-accent/50 hover:text-foreground",
+                                  isLocated &&
+                                    "bg-accent/45 text-foreground ring-1 ring-border/80 before:absolute before:inset-y-1 before:left-0 before:w-0.5 before:rounded-full before:bg-foreground/75",
+                                )}
                               >
                                 <button
                                   type="button"

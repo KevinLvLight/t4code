@@ -211,6 +211,7 @@ export const RPC_REQUIRED_SCOPES = {
   [WS_METHODS.agentSessionsScan]: AuthOrchestrationReadScope,
   [WS_METHODS.agentSessionsImport]: AuthOrchestrationOperateScope,
   [WS_METHODS.agentSessionsListTree]: AuthOrchestrationReadScope,
+  [WS_METHODS.agentSessionsGetLineage]: AuthOrchestrationReadScope,
   [WS_METHODS.agentSessionsImportSession]: AuthOrchestrationOperateScope,
   [WS_METHODS.agentSessionsDismissSession]: AuthOrchestrationOperateScope,
   [WS_METHODS.assetsCreateUrl]: AuthOrchestrationReadScope,

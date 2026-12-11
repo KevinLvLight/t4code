@@ -4078,6 +4078,8 @@ export const layerWsRpc = (
           agentSessionImporter.importRecentAgentThreads(input),
         [WS_METHODS.agentSessionsListTree]: (input) =>
           agentSessionScanner.listWorkspaceTree(input),
+        [WS_METHODS.agentSessionsGetLineage]: (input) =>
+          agentSessionScanner.getSessionLineage(input),
         [WS_METHODS.agentSessionsImportSession]: (input) =>
           agentSessionImporter.importSingleSession(input),
         [WS_METHODS.agentSessionsDismissSession]: (input) =>
