@@ -1,9 +1,6 @@
-import { HOSTED_APP_CHANNEL } from "~/branding";
 import { isElectron } from "~/env";
 import { isMacPlatform, isWindowsPlatform, normalizeSearchText } from "~/lib/utils";
 import { STATIC_KEYBINDING_COMMANDS, type KeybindingCommand } from "@t3tools/contracts";
-import type { EnvironmentId } from "@t3tools/contracts";
-import type { EnvironmentConnectionPhase } from "@t3tools/client-runtime/connection";
 import {
   sourceControlClients,
   type SourceControlDefinition,
@@ -31,7 +28,6 @@ export type SettingsPath =
   | "/settings/tools"
   | "/settings/threads"
   | "/settings/browser"
-  | "/settings/devices"
   | "/settings/scheduled-tasks"
   | "/settings/source-control"
   | "/settings/worktrees"
@@ -61,38 +57,29 @@ export interface SettingsSearchItem {
   readonly desktopOnly?: boolean;
   readonly macOnly?: boolean;
   readonly windowsOnly?: boolean;
-  readonly releaseChannelOnly?: boolean;
   readonly secretProvidersOnly?: boolean;
   /** Shown only where the Labs MCP gateway is on. */
   readonly mcpGatewayOnly?: boolean;
-  readonly cloudOnly?: boolean;
   readonly environmentOnly?: boolean;
   readonly providerSettingsOnly?: boolean;
   readonly localBackendManagementOnly?: boolean;
   readonly localEnvironmentOnly?: boolean;
   readonly primaryEnvironmentOnly?: boolean;
   readonly wslAvailableOnly?: boolean;
-  readonly managedTunnelOnly?: boolean;
   readonly peerLinksOnly?: boolean;
   readonly fastWorktreeCheckoutOnly?: boolean;
-  readonly agentFeedbackOnly?: boolean;
   readonly textGeneratorsOnly?: boolean;
   readonly secondary?: boolean;
-  readonly requiresThreadAutoSettlement?: boolean;
 }
 
 export interface SettingsSearchAvailability {
   readonly localEnvironmentDisabled?: boolean;
-  readonly hasCloudPublicConfig: boolean;
   readonly hasEnvironment: boolean;
   readonly hasProviderSettingsEnvironment: boolean;
   readonly canManageLocalBackend: boolean;
   readonly isWslSettingsRowVisible: boolean;
-  readonly hasThreadAutoSettlement: boolean;
-  readonly managedTunnelActive?: boolean;
   readonly hasPeerLinkHost?: boolean;
   readonly hasFastWorktreeCheckoutEnvironment?: boolean;
-  readonly hasAgentFeedbackEnvironment?: boolean;
   /** An environment without a provider allow-list, which hides text generators. */
   readonly hasTextGeneratorsEnvironment?: boolean;
   readonly hasPrimaryEnvironment?: boolean;
@@ -112,7 +99,6 @@ export const SETTINGS_SECTION_LABELS: Readonly<Record<SettingsPath, string>> = {
   "/settings/providers": msg("Providers"),
   "/settings/threads": msg("Threads"),
   "/settings/browser": msg("Browser"),
-  "/settings/devices": msg("Devices"),
   "/settings/scheduled-tasks": msg("Scheduled tasks"),
   "/settings/tools": msg("Tools"),
   "/settings/source-control": msg("Source control & issues"),
@@ -162,7 +148,6 @@ const ALL_SETTINGS_NAV_GROUPS: ReadonlyArray<SettingsNavGroup> = [
       "/settings/tools",
       "/settings/threads",
       "/settings/browser",
-      "/settings/devices",
       "/settings/scheduled-tasks",
     ],
   },
@@ -521,20 +506,6 @@ const SETTINGS_SEARCH_ITEMS = [
     searchTerms: [msg("sort projects sidebar manual created recent")],
   },
   {
-    id: "snooze-options",
-    title: msg("Snooze options"),
-    to: "/settings/threads",
-    searchTerms: [msg("snooze presets times later tonight tomorrow next week remind")],
-    environmentOnly: true,
-    scope: "environment-defaults",
-  },
-  {
-    id: "snooze-limited-threads",
-    title: msg("Snooze until limits reset"),
-    to: "/settings/threads",
-    searchTerms: [msg("usage quota rate limit reset wake recover continue")],
-  },
-  {
     id: "auto-resume-limited-threads",
     title: msg("Resume after usage limits"),
     to: "/settings/threads",
@@ -547,25 +518,11 @@ const SETTINGS_SEARCH_ITEMS = [
     searchTerms: [msg("hide fold running monitoring threads inbox sidebar shelf")],
   },
   {
-    id: "boring-sidebar",
-    title: msg("Boring sidebar (group by project)"),
-    to: "/settings/labs",
-    searchTerms: [msg("beta folders project tree classic sidebar")],
-  },
-  {
     id: "thread-groups",
     title: msg("Thread groups"),
     to: "/settings/labs",
     scope: "environment-defaults",
     searchTerms: [msg("beta group related threads sidebar machines")],
-  },
-  {
-    id: "boring-sidebar-multiline",
-    title: msg("Two-line folder rows"),
-    to: "/settings/labs",
-    // Shown inside the boring sidebar row only while it is on, so search lands on the parent.
-    targetId: "boring-sidebar",
-    searchTerms: [msg("beta boring sidebar folder rows multiline branch pull request details")],
   },
   {
     id: "thread-popout-windows",
@@ -583,6 +540,14 @@ const SETTINGS_SEARCH_ITEMS = [
       msg(
         "hide tool calls commands edits searches work log activity quiet chat zen final answers only",
       ),
+    ],
+  },
+  {
+    id: "auto-expand-thinking",
+    title: msg("Expand thinking process"),
+    to: "/settings/chat",
+    searchTerms: [
+      msg("thinking reasoning thought process expand stream show live default"),
     ],
   },
   {
@@ -604,13 +569,6 @@ const SETTINGS_SEARCH_ITEMS = [
         "accessibility a11y screen reader nvda jaws voiceover orca narrator window title tab title alt tab taskbar thread status order working approval",
       ),
     ],
-  },
-  {
-    id: "guest-links",
-    title: msg("Guest links"),
-    to: "/settings/labs",
-    scope: "environment-defaults",
-    searchTerms: [msg("beta share guest invite link teammate watch t3 connect tunnel")],
   },
   {
     id: "linked-environments-beta",
@@ -648,15 +606,6 @@ const SETTINGS_SEARCH_ITEMS = [
     to: "/settings/labs",
     scope: "environment-defaults",
     searchTerms: [msg("beta mcp server gateway sign in oauth token claude codex connector proxy")],
-  },
-  {
-    id: "simlock-hosts",
-    title: msg("Simlock device hosts (alpha)"),
-    to: "/settings/labs",
-    scope: "environment-defaults",
-    searchTerms: [
-      msg("beta alpha simlock callstack simulator emulator ios android pool lease gateway"),
-    ],
   },
   {
     id: "worktree-fast-checkout",
@@ -792,45 +741,11 @@ const SETTINGS_SEARCH_ITEMS = [
     searchTerms: [msg("test voice speech model transcription recognition")],
   },
   {
-    id: "auto-settle-inactive-threads",
-    title: msg("Auto-settle inactive threads"),
-    to: "/settings/threads",
-    searchTerms: [msg("sidebar inactivity days no activity automatically")],
-    requiresThreadAutoSettlement: true,
-    scope: "project-defaults",
-  },
-  {
     id: "compact-idle-threads",
     title: msg("Compact idle threads"),
     to: "/settings/providers",
     scope: "environment-defaults",
     searchTerms: [msg("claude context compaction idle cache tokens usage summary resume")],
-  },
-  {
-    id: "auto-settle-merged-threads",
-    title: msg("Auto-settle merged threads"),
-    to: "/settings/threads",
-    searchTerms: [msg("pull request merge closed automatically sidebar")],
-    requiresThreadAutoSettlement: true,
-    scope: "project-defaults",
-  },
-  {
-    id: "keep-threads-with-pull-requests",
-    title: msg("Keep threads with a PR"),
-    to: "/settings/threads",
-    targetId: "auto-settle-inactive-threads",
-    searchTerms: [msg("pull request inactivity auto-settle merge close sidebar")],
-    requiresThreadAutoSettlement: true,
-    scope: "project-defaults",
-  },
-  {
-    id: "days-before-auto-settle",
-    title: msg("Days of inactivity before auto-settle"),
-    to: "/settings/threads",
-    targetId: "auto-settle-inactive-threads",
-    searchTerms: [msg("thread timeout activity sidebar")],
-    requiresThreadAutoSettlement: true,
-    scope: "project-defaults",
   },
   {
     id: "thread-notifications",
@@ -848,11 +763,7 @@ const SETTINGS_SEARCH_ITEMS = [
     id: "language",
     title: msg("Language"),
     to: "/settings/general",
-    searchTerms: [
-      msg(
-        "locale translation english deutsch german español spanish français french português portuguese brasil brazilian chinese 中文 japanese 日本語 korean 한국어 russian русский swedish svenska sprache idioma langue 语言 言語 언어 язык",
-      ),
-    ],
+    searchTerms: [msg("locale translation english chinese 中文 语言")],
   },
   {
     id: "usage-limits-show-used",
@@ -1057,14 +968,7 @@ const SETTINGS_SEARCH_ITEMS = [
     id: "app-version",
     title: msg("Version"),
     to: "/settings/about",
-    searchTerms: [msg("about check for updates download install upgrade release")],
-  },
-  {
-    id: "update-track",
-    title: msg("Update track"),
-    to: "/settings/about",
-    searchTerms: [msg("release channel stable latest nightly prerelease")],
-    releaseChannelOnly: true,
+    searchTerms: [msg("about version application")],
   },
   {
     id: "cli-command",
@@ -1074,23 +978,11 @@ const SETTINGS_SEARCH_ITEMS = [
     desktopOnly: true,
   },
   {
-    id: "mobile-app",
-    title: msg("Mobile app"),
-    to: "/settings/about",
-    searchTerms: [msg("phone tablet iPhone iPad iOS Android App Store Google Play QR")],
-  },
-  {
     id: "welcome-page",
     title: msg("Welcome page"),
     to: "/settings/about",
     primaryEnvironmentOnly: true,
     searchTerms: [msg("onboarding setup first run getting started agents import projects")],
-  },
-  {
-    id: "privacy-policy",
-    title: msg("Privacy policy"),
-    to: "/settings/about",
-    searchTerms: [msg("telemetry analytics usage data tracking legal opt out")],
   },
   {
     id: "telemetry-export",
@@ -1111,16 +1003,6 @@ const SETTINGS_SEARCH_ITEMS = [
       msg("Most Common Failures"),
       msg("Slowest Spans"),
       msg("Top Span Names"),
-    ],
-  },
-  {
-    id: "agent-feedback",
-    title: msg("Agent feedback"),
-    to: "/settings/labs",
-    scope: "environment-defaults",
-    agentFeedbackOnly: true,
-    searchTerms: [
-      msg("report bug problem t3 team send feedback agents tools automatic when i ask"),
     ],
   },
   {
@@ -1241,37 +1123,6 @@ const SETTINGS_SEARCH_ITEMS = [
     to: "/settings/browser",
     scope: "project-defaults",
     searchTerms: [msg("allow disable enable open drive preview tools sessions project override")],
-  },
-  {
-    id: "device-sources",
-    title: msg("Device sources"),
-    to: "/settings/devices",
-    searchTerms: [
-      msg(
-        "device hosts ssh remote mac mini identity key connection eas expo cloud simlock pool gateway local simulators",
-      ),
-    ],
-  },
-  {
-    id: "agent-device-access",
-    title: msg("Agents can use devices"),
-    to: "/settings/devices",
-    targetId: "devices",
-    searchTerms: [msg("allow simulator emulator ios android drive tools sessions")],
-  },
-  {
-    id: "device-hub",
-    title: msg("Use devices"),
-    to: "/settings/devices",
-    targetId: "devices",
-    searchTerms: [msg("device hub simulator emulator ios android install start version")],
-  },
-  {
-    id: "device-platform-support",
-    title: msg("Local simulators"),
-    to: "/settings/devices",
-    targetId: "device-sources",
-    searchTerms: [msg("simulator support xcode android studio sdk avd runtime")],
   },
   {
     id: "browser-profiles",
@@ -1524,52 +1375,12 @@ const SETTINGS_SEARCH_ITEMS = [
     wslAvailableOnly: true,
   },
   {
-    id: "t3-connect",
-    localEnvironmentOnly: true,
-    title: msg("T3 Connect"),
-    to: "/settings/access",
-    targetId: "connections-environment",
-    searchTerms: [msg("managed tunnel cloud other devices remote tunnels limit t3 chat")],
-    desktopOnly: true,
-    cloudOnly: true,
-  },
-  {
     id: "mcp-url",
     localEnvironmentOnly: true,
     title: msg("MCP URL"),
     to: "/settings/access",
     targetId: "connections-environment",
     searchTerms: [msg("outside agents chatgpt claude codex hosted bot oauth server address copy")],
-  },
-  {
-    id: "connect-device-approval",
-    title: msg("Require approval for new devices"),
-    to: "/settings/access",
-    targetId: "connections-environment",
-    searchTerms: [
-      msg("t3 connect devices approve deny trust revoke pairing code security account"),
-    ],
-    cloudOnly: true,
-    managedTunnelOnly: true,
-  },
-  {
-    id: "hold-webhooks-while-offline",
-    localEnvironmentOnly: true,
-    title: msg("Hold webhooks while offline"),
-    to: "/settings/access",
-    targetId: "connections-environment",
-    searchTerms: [msg("webhook automations offline queue mailbox t3 connect")],
-    cloudOnly: true,
-    managedTunnelOnly: true,
-  },
-  {
-    id: "publish-agent-activity",
-    localEnvironmentOnly: true,
-    title: msg("Publish agent activity"),
-    to: "/settings/access",
-    targetId: "connections-environment",
-    searchTerms: [msg("mobile push notifications live activities cloud tunnel")],
-    cloudOnly: true,
   },
   {
     id: "preview-tunnel",
@@ -1662,7 +1473,6 @@ const SETTINGS_CATEGORY_SCOPES: Readonly<Record<SettingsPath, SettingsSearchScop
   "/settings/providers": null,
   "/settings/threads": null,
   "/settings/browser": null,
-  "/settings/devices": null,
   "/settings/source-control": "environment-defaults",
   "/settings/worktrees": "project-defaults",
   "/settings/connections": "connections",
@@ -1716,38 +1526,8 @@ export function getSettingsSearchTargetScope(targetId: string) {
     ? {
         title: item.title,
         scope: item.scope ?? SETTINGS_CATEGORY_SCOPES[item.to],
-        ...(item.requiresThreadAutoSettlement ? { requiresThreadAutoSettlement: true } : {}),
-        ...(item.agentFeedbackOnly ? { agentFeedbackOnly: true } : {}),
       }
     : null;
-}
-
-interface AutoSettlementSearchEnvironment {
-  readonly environmentId: EnvironmentId;
-  readonly connection: { readonly phase: EnvironmentConnectionPhase };
-  readonly serverConfig: object | null;
-}
-
-export function getThreadAutoSettlementSearchAvailability(
-  environments: readonly AutoSettlementSearchEnvironment[],
-  scope?: Pick<ResolvedSettingsScope, "kind" | "environmentIds">,
-) {
-  const connected = environments.filter(
-    (environment) =>
-      environment.connection.phase === "connected" && environment.serverConfig !== null,
-  );
-  const eligibleEnvironmentIds = connected.map((environment) => environment.environmentId);
-  const selected = connected.filter((environment) =>
-    scope?.environmentIds.includes(environment.environmentId),
-  );
-  return {
-    eligibleEnvironmentIds,
-    isTargetAvailable:
-      scope !== undefined &&
-      scope.kind !== "unavailable" &&
-      selected.length > 0 &&
-      selected.every((environment) => eligibleEnvironmentIds.includes(environment.environmentId)),
-  };
 }
 
 export function isSettingsSearchScopeAvailable(
@@ -1798,19 +1578,15 @@ export function filterAvailableSettingsSearchItems(
   const items: ReadonlyArray<SettingsSearchItem> = SETTINGS_SEARCH_ITEMS;
   return items.filter(
     (item) =>
-      (!item.cloudOnly || availability.hasCloudPublicConfig) &&
       (!item.environmentOnly || availability.hasEnvironment) &&
       (!item.providerSettingsOnly || availability.hasProviderSettingsEnvironment) &&
       (!item.localBackendManagementOnly || availability.canManageLocalBackend) &&
       (!item.localEnvironmentOnly || !availability.localEnvironmentDisabled) &&
       (!item.primaryEnvironmentOnly || availability.hasPrimaryEnvironment === true) &&
       (!item.wslAvailableOnly || availability.isWslSettingsRowVisible) &&
-      (!item.requiresThreadAutoSettlement || availability.hasThreadAutoSettlement) &&
-      (!item.managedTunnelOnly || availability.managedTunnelActive === true) &&
       (!item.peerLinksOnly || availability.hasPeerLinkHost === true) &&
       (!item.fastWorktreeCheckoutOnly ||
         availability.hasFastWorktreeCheckoutEnvironment === true) &&
-      (!item.agentFeedbackOnly || availability.hasAgentFeedbackEnvironment === true) &&
       (!item.textGeneratorsOnly || availability.hasTextGeneratorsEnvironment === true) &&
       (!item.secretProvidersOnly || availability.hasSecretProvidersEnvironment === true) &&
       (!item.mcpGatewayOnly || availability.hasMcpGatewayEnvironment === true),
@@ -1825,7 +1601,6 @@ export function settingsForThisPlatform(
   return items.filter(
     (item) =>
       (isElectron || item.desktopOnly !== true) &&
-      (!item.releaseChannelOnly || isElectron || HOSTED_APP_CHANNEL !== null) &&
       (!item.macOnly || isMacPlatform(platform)) &&
       (!item.windowsOnly || isWindowsPlatform(platform)),
   );

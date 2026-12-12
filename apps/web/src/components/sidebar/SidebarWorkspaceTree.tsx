@@ -1,8 +1,17 @@
 import { RegistryContext, useAtomValue } from "@effect/atom-react";
 import { useParams } from "@tanstack/react-router";
-import type { AgentSessionListTreeResult, EnvironmentId, ThreadId } from "@t3tools/contracts";
+import {
+  ProjectId,
+  TrimmedNonEmptyString,
+  type AgentSessionListTreeResult,
+  type EnvironmentId,
+  type ThreadId,
+} from "@t3tools/contracts";
+import { thrownErrorMessage } from "@t3tools/client-runtime/errors";
 import type { EnvironmentThreadShell } from "@t3tools/client-runtime/state/models";
+import { squashAtomCommandFailure } from "@t3tools/client-runtime/state/runtime";
 import { AsyncResult } from "effect/reactivity";
+import { useGT, useMessages } from "gt-react";
 import {
   ChevronRightIcon,
   FolderIcon,
@@ -10,21 +19,25 @@ import {
   Loader2Icon,
   PlusIcon,
   RefreshCwIcon,
-  TerminalIcon,
   XIcon,
 } from "lucide-react";
 import { useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 
+import { readLocalApi } from "~/localApi";
 import { cn } from "~/lib/utils";
 import type { SidebarProjectSnapshot } from "../../sidebarProjectGrouping";
 import {
+  agentSessionDeleteNativeSession,
+  agentSessionDeleteWorkspaceSessions,
   agentSessionDismissSession,
+  agentSessionForkSession,
   agentSessionImportSession,
   agentSessionListTree,
 } from "../../state/agentSessions";
 import { useAtomCommand } from "../../state/use-atom-command";
 import { useUiStateStore } from "../../uiStateStore";
 import { useSidebar } from "../ui/sidebar";
+import { stackedThreadToast, toastManager } from "../ui/toast";
 import {
   SIDEBAR_LOCATE_EVENT,
   type SidebarSessionLocateTarget,
@@ -40,6 +53,7 @@ interface SidebarWorkspaceTreeProps {
   readonly environmentId: EnvironmentId | null;
   readonly projectGroups: readonly SidebarProjectSnapshot[];
   readonly threads: readonly EnvironmentThreadShell[];
+  readonly knownThreads?: readonly EnvironmentThreadShell[];
   readonly searchQuery?: string;
   readonly renderT3ThreadRow: (
     thread: EnvironmentThreadShell,
@@ -50,17 +64,31 @@ interface SidebarWorkspaceTreeProps {
     project: WorkspaceTreeProjectNode,
     worktree: WorkspaceTreeWorktreeNode,
   ) => void;
+  readonly onCopyPath?: (path: string) => void;
+  readonly onOpenProjectSettings?: (snapshot: SidebarProjectSnapshot) => void;
+  readonly onRemoveProject?: (snapshot: SidebarProjectSnapshot) => Promise<boolean>;
+  readonly onWorkspaceSessionsDeleted?: (
+    environmentId: EnvironmentId,
+    deletedThreadIds: readonly ThreadId[],
+  ) => void;
 }
 
 export function SidebarWorkspaceTree({
   environmentId,
   projectGroups,
   threads,
+  knownThreads = threads,
   searchQuery = "",
   renderT3ThreadRow,
   onNavigateToThread,
   onNewThreadInWorktree,
+  onCopyPath,
+  onOpenProjectSettings,
+  onRemoveProject,
+  onWorkspaceSessionsDeleted,
 }: SidebarWorkspaceTreeProps) {
+  const gt = useGT();
+  const m = useMessages();
   const registry = useContext(RegistryContext);
   const treeAtom = useMemo(
     () => (environmentId ? agentSessionListTree({ environmentId, input: {} }) : null),
@@ -71,10 +99,20 @@ export function SidebarWorkspaceTree({
     environmentId && treeAtom ? AsyncResult.getOrElse(treeResult, () => null) : null;
   const isScanning = environmentId !== null && (treeResult.waiting || treeResult._tag === "Initial");
 
+  const canDeleteNative = useAtomValue(agentSessionDeleteNativeSession.permissionAtom(environmentId));
+  const canDeleteWorkspaceSessions = useAtomValue(
+    agentSessionDeleteWorkspaceSessions.permissionAtom(environmentId),
+  );
   const importSession = useAtomCommand(agentSessionImportSession);
+  const forkSession = useAtomCommand(agentSessionForkSession);
+  const deleteNativeSession = useAtomCommand(agentSessionDeleteNativeSession);
+  const deleteWorkspaceSessions = useAtomCommand(agentSessionDeleteWorkspaceSessions, {
+    reportFailure: false,
+  });
   const dismissSession = useAtomCommand(agentSessionDismissSession);
   const [importingKey, setImportingKey] = useState<string | null>(null);
   const [dismissingKey, setDismissingKey] = useState<string | null>(null);
+  const [deletingScopeKey, setDeletingScopeKey] = useState<string | null>(null);
   const [pendingLocateKey, setPendingLocateKey] = useState<string | null>(null);
   const [highlightedKey, setHighlightedKey] = useState<string | null>(null);
 
@@ -104,10 +142,11 @@ export function SidebarWorkspaceTree({
         environmentId,
         projectGroups,
         threads,
+        knownThreads,
         nativeTree,
         searchQuery,
       }),
-    [environmentId, nativeTree, projectGroups, searchQuery, threads],
+    [environmentId, knownThreads, nativeTree, projectGroups, searchQuery, threads],
   );
 
   // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- subscribes to cross-panel locate requests to reveal and highlight a session row in the sidebar
@@ -238,18 +277,312 @@ export function SidebarWorkspaceTree({
     [dismissSession, dismissingKey, environmentId, refreshTree],
   );
 
+  const handleNativeContextMenu = useCallback(
+    async (
+      event: React.MouseEvent,
+      item: Extract<WorkspaceTreeSessionItem, { readonly kind: "native" }>,
+    ) => {
+      event.preventDefault();
+      event.stopPropagation();
+      const api = readLocalApi();
+      if (!api || !environmentId) return;
+      const clicked = await api.contextMenu.show(
+        [
+          { id: "open", label: "打开会话", icon: "message-square" },
+          ...(item.summary.provider === "claudeAgent"
+            ? [{ id: "fork", label: "Fork 会话", icon: "git-fork" }]
+            : []),
+          { id: "dismiss", label: "从列表隐藏", icon: "eye-off", separatorBefore: true },
+          {
+            id: "delete-native",
+            label: "删除本地会话文件…",
+            destructive: true,
+            icon: "trash-2",
+            disabled: !canDeleteNative,
+          },
+        ],
+        { x: event.clientX, y: event.clientY },
+        "mouse",
+      );
+      if (!clicked) return;
+      if (clicked === "open") {
+        void handleOpenNativeSession(item);
+        return;
+      }
+      if (clicked === "fork") {
+        setImportingKey(item.key);
+        try {
+          const forked = await forkSession({
+            environmentId,
+            input: {
+              provider: item.summary.provider,
+              providerInstanceId: item.summary.providerInstanceId,
+              providerSessionId: item.summary.providerSessionId,
+              projectPath: TrimmedNonEmptyString.make(item.projectPath),
+              worktreePath:
+                item.worktreePath === item.projectPath
+                  ? null
+                  : TrimmedNonEmptyString.make(item.worktreePath),
+              branch: item.branch,
+            },
+          });
+          if (forked._tag === "Success") {
+            refreshTree();
+            onNavigateToThread(environmentId, forked.value.threadId);
+          }
+        } finally {
+          setImportingKey((cur) => (cur === item.key ? null : cur));
+        }
+        return;
+      }
+      if (clicked === "dismiss") {
+        void handleDismissNativeSession(event, item);
+        return;
+      }
+      if (clicked === "delete-native") {
+        const confirmed = await api.dialogs.confirm(
+          `彻底删除会话 "${item.summary.title}"？\n这会永久删除本地原生会话文件（~/.claude/projects/...），无法恢复。`,
+          { variant: "destructive" },
+        );
+        if (!confirmed) return;
+        setDismissingKey(item.key);
+        try {
+          const res = await deleteNativeSession({
+            environmentId,
+            input: {
+              provider: item.summary.provider,
+              providerInstanceId: item.summary.providerInstanceId,
+              providerSessionId: item.summary.providerSessionId,
+            },
+          });
+          if (res._tag === "Success") {
+            refreshTree();
+          }
+        } finally {
+          setDismissingKey((cur) => (cur === item.key ? null : cur));
+        }
+      }
+    },
+    [
+      canDeleteNative,
+      deleteNativeSession,
+      environmentId,
+      forkSession,
+      handleDismissNativeSession,
+      handleOpenNativeSession,
+      onNavigateToThread,
+      refreshTree,
+    ],
+  );
+
+  const runDeleteWorkspaceSessions = async (options: {
+    readonly scopeKey: string;
+    readonly project: WorkspaceTreeProjectNode;
+    readonly worktree: WorkspaceTreeWorktreeNode | null;
+  }) => {
+    if (!environmentId || deletingScopeKey !== null || !canDeleteWorkspaceSessions) return;
+    const api = readLocalApi();
+    if (!api) return;
+    const { scopeKey, project, worktree } = options;
+    const sessionCount =
+      worktree !== null
+        ? worktree.sessions.length
+        : project.worktrees.reduce((sum, wt) => sum + wt.sessions.length, 0);
+    const confirmationMessage =
+      worktree !== null
+        ? [
+            gt`Delete all sessions and local session files in worktree "${{ label: worktree.label }}" (${{ count: sessionCount }})?`,
+            gt`This permanently deletes all T3 Code conversation history and local native session files (~/.claude/projects/...), and cannot be undone. Worktree files on disk are kept.`,
+          ].join("\n")
+        : [
+            gt`Delete all sessions and local session files in project "${{ title: project.title }}" (${{ count: sessionCount }})?`,
+            gt`This permanently deletes all T3 Code conversation history and local native session files (~/.claude/projects/...), and cannot be undone. Project files on disk are kept.`,
+          ].join("\n");
+    const confirmed = await api.dialogs.confirm(confirmationMessage, {
+      variant: "destructive",
+    });
+    if (!confirmed) return;
+
+    const projectIds = project.snapshot
+      ? project.snapshot.memberProjects.map((member) => member.id)
+      : project.projectId
+        ? [ProjectId.make(project.projectId)]
+        : undefined;
+    setDeletingScopeKey(scopeKey);
+    try {
+      const res = await deleteWorkspaceSessions({
+        environmentId,
+        input: {
+          projectPath: TrimmedNonEmptyString.make(project.path),
+          ...(projectIds !== undefined && projectIds.length > 0 ? { projectIds } : {}),
+          ...(worktree !== null
+            ? {
+                worktreePath: TrimmedNonEmptyString.make(worktree.path),
+                isMainWorktree: worktree.isMain,
+              }
+            : {}),
+        },
+      });
+      if (res._tag === "Failure") {
+        const error = squashAtomCommandFailure(res);
+        toastManager.add(
+          stackedThreadToast({
+            type: "error",
+            title: gt`Failed to delete sessions`,
+            description: thrownErrorMessage(error, m) ?? gt`An error occurred.`,
+          }),
+        );
+        return;
+      }
+      onWorkspaceSessionsDeleted?.(environmentId, res.value.deletedThreadIds);
+      refreshTree();
+    } finally {
+      setDeletingScopeKey((cur) => (cur === scopeKey ? null : cur));
+    }
+  };
+
+  const handleProjectContextMenu = async (
+    event: React.MouseEvent,
+    project: WorkspaceTreeProjectNode,
+  ) => {
+    event.preventDefault();
+    event.stopPropagation();
+    const api = readLocalApi();
+    if (!api) return;
+    const totalSessions = project.worktrees.reduce((sum, wt) => sum + wt.sessions.length, 0);
+    const defaultWorktree =
+      project.worktrees.find((wt) => wt.isMain) ?? project.worktrees[0] ?? null;
+    const canNewThread =
+      defaultWorktree !== null && (project.snapshot !== null || project.projectId !== null);
+    const canDeleteAll = totalSessions > 0 || project.snapshot !== null;
+
+    const clicked = await api.contextMenu.show(
+      [
+        ...(canNewThread ? [{ id: "new-thread", label: gt`New thread`, icon: "plus" }] : []),
+        ...(onCopyPath ? [{ id: "copy-path", label: gt`Copy path`, icon: "copy" }] : []),
+        ...(project.snapshot !== null && onOpenProjectSettings
+          ? [{ id: "project-settings", label: gt`Project settings`, icon: "settings" }]
+          : []),
+        ...(project.snapshot !== null && onRemoveProject
+          ? [
+              {
+                id: "remove-project",
+                label: gt`Remove project`,
+                destructive: true,
+                icon: "folder-minus",
+                separatorBefore: true,
+              },
+            ]
+          : []),
+        ...(canDeleteAll
+          ? [
+              {
+                id: "delete-project-sessions",
+                label: gt`Delete all sessions and local files…`,
+                destructive: true,
+                icon: "trash-2",
+                disabled: !canDeleteWorkspaceSessions || deletingScopeKey !== null,
+                ...(project.snapshot === null || !onRemoveProject
+                  ? { separatorBefore: true }
+                  : {}),
+              },
+            ]
+          : []),
+      ],
+      { x: event.clientX, y: event.clientY },
+      "mouse",
+    );
+    if (!clicked) return;
+    if (clicked === "new-thread" && defaultWorktree !== null) {
+      onNewThreadInWorktree(project, defaultWorktree);
+      return;
+    }
+    if (clicked === "copy-path") {
+      onCopyPath?.(project.path);
+      return;
+    }
+    if (clicked === "project-settings" && project.snapshot !== null) {
+      onOpenProjectSettings?.(project.snapshot);
+      return;
+    }
+    if (clicked === "remove-project" && project.snapshot !== null && onRemoveProject) {
+      const removed = await onRemoveProject(project.snapshot);
+      if (removed) {
+        refreshTree();
+      }
+      return;
+    }
+    if (clicked === "delete-project-sessions") {
+      await runDeleteWorkspaceSessions({
+        scopeKey: `project:${project.key}`,
+        project,
+        worktree: null,
+      });
+    }
+  };
+
+  const handleWorktreeContextMenu = async (
+    event: React.MouseEvent,
+    project: WorkspaceTreeProjectNode,
+    worktree: WorkspaceTreeWorktreeNode,
+  ) => {
+    event.preventDefault();
+    event.stopPropagation();
+    const api = readLocalApi();
+    if (!api) return;
+    const canNewThread = project.snapshot !== null || project.projectId !== null;
+    const canDeleteAll = worktree.sessions.length > 0 || project.snapshot !== null;
+
+    const clicked = await api.contextMenu.show(
+      [
+        ...(canNewThread ? [{ id: "new-thread", label: gt`New thread`, icon: "plus" }] : []),
+        ...(onCopyPath ? [{ id: "copy-path", label: gt`Copy path`, icon: "copy" }] : []),
+        ...(canDeleteAll
+          ? [
+              {
+                id: "delete-worktree-sessions",
+                label: gt`Delete all sessions and local files…`,
+                destructive: true,
+                icon: "trash-2",
+                disabled: !canDeleteWorkspaceSessions || deletingScopeKey !== null,
+                separatorBefore: true,
+              },
+            ]
+          : []),
+      ],
+      { x: event.clientX, y: event.clientY },
+      "mouse",
+    );
+    if (!clicked) return;
+    if (clicked === "new-thread") {
+      onNewThreadInWorktree(project, worktree);
+      return;
+    }
+    if (clicked === "copy-path") {
+      onCopyPath?.(worktree.path);
+      return;
+    }
+    if (clicked === "delete-worktree-sessions") {
+      await runDeleteWorkspaceSessions({
+        scopeKey: `worktree:${worktree.key}`,
+        project,
+        worktree,
+      });
+    }
+  };
+
   if (treeNodes.length === 0) {
     return null;
   }
 
   return (
-    <div className="flex flex-col gap-1 px-1 py-1">
-      <div className="flex items-center justify-between px-2 py-1 text-[11px] font-medium uppercase tracking-wider text-muted-foreground/75">
-        <span>Workspaces</span>
+    <div className="flex w-full flex-col gap-0.5 px-1 py-1">
+      <div className="flex items-center justify-between px-1.5 py-1 text-[11px] font-medium uppercase tracking-wider text-muted-foreground/70">
+        <span>Projects</span>
         <button
           type="button"
           onClick={refreshTree}
-          title="Scan local CLI sessions"
+          title="Scan local Claude sessions"
           className="inline-flex size-5 items-center justify-center rounded hover:bg-accent/60 hover:text-foreground"
         >
           <RefreshCwIcon className={cn("size-3", isScanning && "animate-spin")} />
@@ -261,49 +594,57 @@ export function SidebarWorkspaceTree({
         const projectExpanded = projectExpandedById[project.key] ?? true;
 
         return (
-          <div key={project.key} className="flex flex-col">
+          <div key={project.key} className="flex w-full flex-col">
             <button
               type="button"
               data-sidebar-row={projectRowId}
               onClick={() => setProjectExpanded(project.key, !projectExpanded)}
-              className="group flex w-full items-center gap-1.5 rounded-md px-1.5 py-1 text-left text-xs font-medium text-foreground/90 hover:bg-accent/50"
+              onContextMenu={(e) => void handleProjectContextMenu(e, project)}
+              className="group flex w-full items-center gap-1.5 rounded-md px-1.5 py-1 text-left text-[12px] font-medium text-foreground/90 transition-colors hover:bg-accent/50"
             >
               <ChevronRightIcon
                 className={cn(
-                  "size-3.5 shrink-0 text-muted-foreground transition-transform",
+                  "size-3 shrink-0 text-muted-foreground/75 transition-transform",
                   projectExpanded && "rotate-90",
                 )}
               />
-              <FolderIcon className="size-3.5 shrink-0 text-muted-foreground" />
+              <FolderIcon className="size-3.5 shrink-0 text-muted-foreground/75" />
               <span className="min-w-0 flex-1 truncate">{project.title}</span>
-              <span className="text-[10px] text-muted-foreground/70">
+              <span className="text-[10px] tabular-nums text-muted-foreground/55">
                 {project.worktrees.reduce((sum, wt) => sum + wt.sessions.length, 0)}
               </span>
             </button>
 
             {projectExpanded && (
-              <div className="ml-2.5 flex flex-col border-l border-border/50 pl-1.5">
+              <div className="relative flex w-full flex-col gap-0.5">
+                <span
+                  aria-hidden="true"
+                  className="pointer-events-none absolute top-0 bottom-1 left-3 w-px bg-border/35"
+                />
                 {project.worktrees.map((worktree) => {
                   const wtRowId = `ws-worktree:${worktree.key}`;
                   const wtExpanded = worktreeExpandedByKey[worktree.key] ?? true;
 
                   return (
-                    <div key={worktree.key} className="flex flex-col">
-                      <div className="group/wt flex items-center gap-1 rounded-md px-1.5 py-1 hover:bg-accent/40">
+                    <div key={worktree.key} className="flex w-full flex-col">
+                      <div
+                        onContextMenu={(e) => void handleWorktreeContextMenu(e, project, worktree)}
+                        className="group/wt relative flex w-full items-center gap-1 rounded-md py-0.5 pl-4 pr-1.5 hover:bg-accent/40"
+                      >
                         <button
                           type="button"
                           data-sidebar-row={wtRowId}
                           data-sidebar-parent={projectRowId}
                           onClick={() => setWorktreeExpanded(worktree.key, !wtExpanded)}
-                          className="flex min-w-0 flex-1 items-center gap-1.5 text-left text-[11px] font-medium text-muted-foreground hover:text-foreground"
+                          className="flex min-w-0 flex-1 items-center gap-1.5 text-left text-[11px] font-medium text-muted-foreground/85 hover:text-foreground"
                         >
                           <ChevronRightIcon
                             className={cn(
-                              "size-3 shrink-0 transition-transform",
+                              "size-3 shrink-0 opacity-70 transition-transform",
                               wtExpanded && "rotate-90",
                             )}
                           />
-                          <GitBranchIcon className="size-3 shrink-0 opacity-75" />
+                          <GitBranchIcon className="size-3 shrink-0 opacity-65" />
                           <span className="truncate">{worktree.label}</span>
                         </button>
                         <button
@@ -320,7 +661,11 @@ export function SidebarWorkspaceTree({
                       </div>
 
                       {wtExpanded && (
-                        <div className="ml-2.5 flex flex-col border-l border-border/40 pl-1.5">
+                        <div className="relative flex w-full flex-col gap-0.5 py-0.5">
+                          <span
+                            aria-hidden="true"
+                            className="pointer-events-none absolute top-0 bottom-1 left-5.5 w-px bg-border/25"
+                          />
                           {worktree.sessions.map((item) => {
                             const isLocated = highlightedKey === item.key;
                             if (item.kind === "t3") {
@@ -329,7 +674,7 @@ export function SidebarWorkspaceTree({
                                   key={item.key}
                                   data-sidebar-row={item.key}
                                   className={cn(
-                                    "relative rounded-md transition-colors",
+                                    "relative w-full rounded-md transition-colors",
                                     isLocated &&
                                       "bg-accent/45 ring-1 ring-border/80 before:absolute before:inset-y-1 before:left-0 before:w-0.5 before:rounded-full before:bg-foreground/75",
                                   )}
@@ -344,8 +689,9 @@ export function SidebarWorkspaceTree({
                             return (
                               <div
                                 key={item.key}
+                                onContextMenu={(e) => void handleNativeContextMenu(e, item)}
                                 className={cn(
-                                  "group/native relative flex items-center gap-1 rounded-md px-2 py-1 text-xs text-muted-foreground transition-colors hover:bg-accent/50 hover:text-foreground",
+                                  "group/native relative flex h-7 w-full items-center gap-1.5 rounded-md pl-6 pr-2 text-[12px] text-muted-foreground transition-colors hover:bg-accent/45 hover:text-foreground",
                                   isLocated &&
                                     "bg-accent/45 text-foreground ring-1 ring-border/80 before:absolute before:inset-y-1 before:left-0 before:w-0.5 before:rounded-full before:bg-foreground/75",
                                 )}
@@ -361,18 +707,15 @@ export function SidebarWorkspaceTree({
                                   {isImporting ? (
                                     <Loader2Icon className="size-3 shrink-0 animate-spin" />
                                   ) : (
-                                    <TerminalIcon className="size-3 shrink-0 opacity-70" />
+                                    <span className="size-1.5 shrink-0 rounded-full bg-muted-foreground/40" />
                                   )}
                                   <span className="min-w-0 flex-1 truncate">
                                     {item.summary.title}
                                   </span>
-                                  <span className="shrink-0 rounded bg-muted/70 px-1 py-0.5 text-[9px] font-medium uppercase tracking-wide text-muted-foreground">
-                                    CLI
-                                  </span>
                                 </button>
                                 <button
                                   type="button"
-                                  title="Hide from workspace list (keeps local Claude file)"
+                                  title="Hide from list (keeps local Claude file)"
                                   disabled={isDismissing}
                                   onClick={(e) => void handleDismissNativeSession(e, item)}
                                   className="inline-flex size-4 shrink-0 items-center justify-center rounded opacity-0 transition-opacity hover:bg-accent group-hover/native:opacity-100"

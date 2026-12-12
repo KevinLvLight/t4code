@@ -253,6 +253,8 @@ import {
   ComposerQueuedAttachmentRow,
   ComposerRestingImagePreviews,
 } from "./ComposerAttachmentStrip";
+import type { ContextWindowSnapshot } from "@t3tools/client-runtime/state/context-window";
+import { ComposerContextIndicator } from "./ComposerContextIndicator";
 import { CollapsedComposerStopAction, ComposerPrimaryActions } from "./ComposerPrimaryActions";
 import { ComposerFooterPrimaryActions } from "./ComposerFooterControls";
 import { ComposerPendingUserInputPanel } from "./ComposerPendingUserInputPanel";
@@ -514,6 +516,8 @@ export interface ChatComposerProps {
 
   compactThreadUnavailable: boolean;
   compactDisabled: boolean;
+  contextWindow?: ContextWindowSnapshot | null | undefined;
+  isCompacting?: boolean | undefined;
 
   resolvedTheme: "light" | "dark";
   settings: UnifiedSettings;
@@ -722,6 +726,8 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
     projectName,
     compactThreadUnavailable,
     compactDisabled,
+    contextWindow = null,
+    isCompacting = false,
     resolvedTheme,
     settings,
     keybindings,
@@ -4796,6 +4802,16 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
                   >
                     {composerControls}
                   </div>
+                  {!dictationTakesFooter ? (
+                    <ComposerContextIndicator
+                      contextWindow={contextWindow}
+                      isCompacting={isCompacting}
+                      compactThreadUnavailable={compactThreadUnavailable}
+                      compactDisabled={compactDisabled}
+                      compact={composerControlsCollapsed}
+                      onCompactContext={onCompactContext}
+                    />
+                  ) : null}
                   <ComposerFooterPrimaryActions
                     // Stop state belongs to one thread; the composer stays mounted across threads.
                     key={`${environmentId}:${activeThreadId ?? "new"}`}

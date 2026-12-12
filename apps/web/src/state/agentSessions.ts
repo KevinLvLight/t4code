@@ -30,6 +30,24 @@ export const agentSessionImportSession = createEnvironmentRpcCommand(connectionA
   tag: WS_METHODS.agentSessionsImportSession,
 });
 
+export const agentSessionForkSession = createEnvironmentRpcCommand(connectionAtomRuntime, {
+  label: "environment-data:agent-sessions:fork-session",
+  tag: WS_METHODS.agentSessionsForkSession,
+});
+
+export const agentSessionDeleteNativeSession = createEnvironmentRpcCommand(connectionAtomRuntime, {
+  label: "environment-data:agent-sessions:delete-native-session",
+  tag: WS_METHODS.agentSessionsDeleteNativeSession,
+});
+
+export const agentSessionDeleteWorkspaceSessions = createEnvironmentRpcCommand(
+  connectionAtomRuntime,
+  {
+    label: "environment-data:agent-sessions:delete-workspace-sessions",
+    tag: WS_METHODS.agentSessionsDeleteWorkspaceSessions,
+  },
+);
+
 export const agentSessionDismissSession = createEnvironmentRpcCommand(connectionAtomRuntime, {
   label: "environment-data:agent-sessions:dismiss-session",
   tag: WS_METHODS.agentSessionsDismissSession,

@@ -431,7 +431,6 @@ export function openAppLink(link: AppLink): void {
       return;
     case "thread":
     case "thread-review":
-    case "thread-device":
     case "thread-terminal":
     case "thread-files":
     case "thread-file":
@@ -451,11 +450,6 @@ export function openAppLink(link: AppLink): void {
             return null;
           case "thread-review":
             return { name: "ThreadReview" as const, params: ref };
-          case "thread-device":
-            return {
-              name: "ThreadDevicePreview" as const,
-              params: link.deviceKey ? { ...ref, deviceKey: link.deviceKey } : ref,
-            };
           case "thread-terminal":
             return {
               name: "ThreadTerminal" as const,

@@ -76,6 +76,14 @@ export const DismissedNativeSession = Schema.Struct({
 });
 export type DismissedNativeSession = typeof DismissedNativeSession.Type;
 
+export const NativeThreadOwner = Schema.Struct({
+  threadId: ThreadId,
+  driver: Schema.String,
+  providerInstanceId: ProviderInstanceId,
+  nativeId: Schema.String,
+});
+export type NativeThreadOwner = typeof NativeThreadOwner.Type;
+
 export interface ProviderSessionRuntimeUpsertOptions {
   readonly onConflict?: "update" | "ignore";
 }
@@ -120,6 +128,11 @@ export class ProviderSessionRuntimeRepository extends Context.Service<
 
     readonly listDismissedNativeSessions: () => Effect.Effect<
       ReadonlyArray<DismissedNativeSession>,
+      ProviderSessionRuntimeRepositoryError
+    >;
+
+    readonly listNativeThreadOwners: () => Effect.Effect<
+      ReadonlyArray<NativeThreadOwner>,
       ProviderSessionRuntimeRepositoryError
     >;
   }
@@ -360,6 +373,23 @@ export const make = Effect.gen(function* () {
       `,
   });
 
+  const listNativeThreadOwnerRows = SqlSchema.findAll({
+    Request: Schema.Void,
+    Result: NativeThreadOwner,
+    execute: () =>
+      sql`
+        SELECT
+          provider.thread_id AS "threadId",
+          provider.driver AS "driver",
+          provider.provider_instance_id AS "providerInstanceId",
+          json_extract(provider.payload_json, '$.nativeThreadRef.nativeId') AS "nativeId"
+        FROM orchestration_v2_projection_provider_threads AS provider
+        JOIN orchestration_v2_projection_threads AS thread ON thread.thread_id = provider.thread_id
+        WHERE thread.deleted_at IS NULL
+          AND json_extract(provider.payload_json, '$.nativeThreadRef.nativeId') IS NOT NULL
+      `,
+  });
+
   const getRuntimeRowByThreadId = SqlSchema.findOneOption({
     Request: GetRuntimeRequestSchema,
     Result: ProviderSessionRuntimeRawDbRowSchema,
@@ -543,6 +573,18 @@ export const make = Effect.gen(function* () {
         ),
       );
 
+  const listNativeThreadOwners: ProviderSessionRuntimeRepository["Service"]["listNativeThreadOwners"] =
+    () =>
+      listNativeThreadOwnerRows().pipe(
+        NodeSqliteClient.readOnly,
+        Effect.mapError(
+          toPersistenceSqlOrDecodeError(
+            "ProviderSessionRuntimeRepository.listNativeThreadOwners:query",
+            "ProviderSessionRuntimeRepository.listNativeThreadOwners:decodeRows",
+          ),
+        ),
+      );
+
   return {
     upsert,
     recordImportedTranscript,
@@ -552,6 +594,7 @@ export const make = Effect.gen(function* () {
     dismissNativeSession,
     undismissNativeSession,
     listDismissedNativeSessions,
+    listNativeThreadOwners,
   } satisfies ProviderSessionRuntimeRepository["Service"];
 });
 

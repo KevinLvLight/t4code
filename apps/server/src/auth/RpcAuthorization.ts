@@ -1,6 +1,5 @@
 import {
   CLIENT_GUARDED_RPC_SCOPES,
-  type DeviceListInput,
   clientRpcRequiredScopes,
   containsSecretReference,
   authScopeRequiredResponse,
@@ -213,6 +212,9 @@ export const RPC_REQUIRED_SCOPES = {
   [WS_METHODS.agentSessionsListTree]: AuthOrchestrationReadScope,
   [WS_METHODS.agentSessionsGetLineage]: AuthOrchestrationReadScope,
   [WS_METHODS.agentSessionsImportSession]: AuthOrchestrationOperateScope,
+  [WS_METHODS.agentSessionsForkSession]: AuthOrchestrationOperateScope,
+  [WS_METHODS.agentSessionsDeleteNativeSession]: AuthOrchestrationOperateScope,
+  [WS_METHODS.agentSessionsDeleteWorkspaceSessions]: AuthOrchestrationOperateScope,
   [WS_METHODS.agentSessionsDismissSession]: AuthOrchestrationOperateScope,
   [WS_METHODS.assetsCreateUrl]: AuthOrchestrationReadScope,
   [WS_METHODS.assetsPersistChatAttachments]: AuthOrchestrationOperateScope,
@@ -255,17 +257,6 @@ export const RPC_REQUIRED_SCOPES = {
   [WS_METHODS.subscribePreviewEvents]: AuthOrchestrationReadScope,
   [WS_METHODS.subscribeHtmlPreviewTheme]: AuthOrchestrationReadScope,
   [WS_METHODS.subscribeDiscoveredLocalServers]: AuthOrchestrationReadScope,
-  [WS_METHODS.deviceConfigure]: AuthSettingsWriteScope,
-  [WS_METHODS.deviceTestHost]: AuthSettingsWriteScope,
-  [WS_METHODS.deviceEasAccount]: AuthSettingsWriteScope,
-  [WS_METHODS.deviceSimlockIdentity]: AuthSettingsWriteScope,
-  [WS_METHODS.deviceList]: AuthOrchestrationReadScope,
-  [WS_METHODS.deviceOpen]: AuthOrchestrationOperateScope,
-  [WS_METHODS.deviceClose]: AuthOrchestrationOperateScope,
-  [WS_METHODS.deviceShutdown]: AuthOrchestrationOperateScope,
-  [WS_METHODS.deviceDetail]: AuthOrchestrationReadScope,
-  [WS_METHODS.deviceAction]: AuthOrchestrationOperateScope,
-  [WS_METHODS.subscribeDeviceState]: AuthOrchestrationReadScope,
   [WS_METHODS.subscribeServerConfig]: AuthOrchestrationReadScope,
   [WS_METHODS.subscribeServerLifecycle]: AuthOrchestrationReadScope,
   [WS_METHODS.subscribeAuthAccess]: AuthAccessReadScope,
@@ -354,12 +345,7 @@ const requiredScopesForRpcCall = (
   }
   if (method === WS_METHODS.serverUpdateSettings) return requiredScopesForSettingsUpdate(payload);
   // These send the credential they are given to a URL the caller names, as a saved setting would.
-  if (
-    (method === WS_METHODS.deviceSimlockIdentity ||
-      method === WS_METHODS.deviceEasAccount ||
-      method === WS_METHODS.serverListTextGeneratorModels) &&
-    containsSecretReference(payload)
-  ) {
+  if (method === WS_METHODS.serverListTextGeneratorModels && containsSecretReference(payload)) {
     return [AuthSettingsWriteScope, AuthProvidersManageScope];
   }
   // A reference answer has the server read a secret the caller names, as a saved reference does.
@@ -397,9 +383,3 @@ export const layer = (
       ? effect
       : Effect.tap(effect, () => onAuthorized(rpc._tag, payload));
   });
-
-/** Retrying can install or restart tools even though ordinary listing is readable. */
-export const requiredScopeForDeviceList = (input: DeviceListInput): AuthEnvironmentScope =>
-  input.retryHostId || input.updateTool
-    ? AuthOrchestrationOperateScope
-    : AuthOrchestrationReadScope;

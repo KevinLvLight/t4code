@@ -133,11 +133,13 @@ import {
 } from "../threadSelectionStore";
 import {
   canTurnThreadIntoProject,
+  cleanupDeletedThreadsClientState,
   useAcknowledgeThreadWoke,
   useThreadActions,
 } from "../hooks/useThreadActions";
 import { useHandleNewThread } from "../hooks/useHandleNewThread";
 import { useProjectPin } from "../hooks/useProjectGroupUpdate";
+import { useRemoveProjectGroup } from "../hooks/useRemoveProjectGroup";
 import { useSidebarProjectGroups } from "../hooks/useSidebarProjectGroups";
 import { isCommandPaletteOpen, openCommandPalette } from "../commandPaletteBus";
 import { registerAdvanceToNextThread } from "../advanceToNextThread";
@@ -298,6 +300,18 @@ import {
   SidebarProjectFolderHeader,
   sidebarFolderRowId,
 } from "./sidebar/SidebarProjectFolderHeader";
+import {
+  ProviderInstanceId,
+  TrimmedNonEmptyString,
+  type AgentSessionSource,
+} from "@t3tools/contracts";
+import {
+  agentSessionDeleteNativeSession,
+  agentSessionForkSession,
+  agentSessionListTree,
+} from "../state/agentSessions";
+import { environmentThreadDetails } from "../state/threads";
+import { useAtomCommand } from "../state/use-atom-command";
 import { SidebarWorkspaceTree } from "./sidebar/SidebarWorkspaceTree";
 import {
   SidebarDragBoundary,
@@ -1014,6 +1028,8 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
   const regenerateThreadTitle = useOrchestrationCommand(threadEnvironment.regenerateTitle, {
     reportFailure: false,
   });
+  const forkNativeSession = useAtomCommand(agentSessionForkSession);
+  const deleteNativeSession = useAtomCommand(agentSessionDeleteNativeSession);
   const setThreadGroup = useOrchestrationCommand(threadEnvironment.setGroup, {
     reportFailure: false,
   });
@@ -1300,6 +1316,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
     },
   );
   const { canPinProjectGroup: canPinProject, setProjectGroupPinned } = useProjectPin();
+  const removeProjectGroup = useRemoveProjectGroup();
   const startThreadInProjectFolder = useStableCallback((group: SidebarProjectSnapshot) => {
     if (isMobile) setOpenMobile(false);
     const [entry] = buildSidebarProjectPickerEntries({
@@ -2199,7 +2216,11 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
   const canShowEmptyState =
     !isSearchingThreads &&
     !hasProjectFolders &&
-    pinnedThreads.length + activeThreads.length + workingThreads.length + snoozedThreads.length ===
+    pinnedThreads.length +
+      activeThreads.length +
+      workingThreads.length +
+      snoozedThreads.length +
+      settledThreads.length ===
       0 &&
     (settledCount === 0 || scopedProjectGroups.length > 0);
   const showEmptyState = useComposerDraftStore(
@@ -2780,34 +2801,6 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
             ...(unpinMenuItem
               ? [{ ...unpinMenuItem, disabled: !canOperateThreads(pinnedSelectedThreads) }]
               : []),
-            {
-              id: "settle",
-              label: gt`Settle (${{ count: settlingThreads.length }})`,
-              disabled: settlingThreads.length === 0 || !canOperateThreads(settlingThreads, true),
-            },
-            ...(canSnoozeSelection
-              ? [
-                  {
-                    id: "snooze",
-                    label: gt`Snooze (${{ count }})`,
-                    disabled: !canOperateThreads(selectedThreads, true),
-                    children: [
-                      ...snoozePresets.map((preset) => ({
-                        id: `snooze:${preset.id}`,
-                        label: preset.label,
-                        detail: preset.whenLabel,
-                        disabled: !canOperateThreads(selectedThreads, true),
-                      })),
-                      {
-                        id: "snooze:custom",
-                        label: gt`Custom…`,
-                        separatorBefore: snoozePresets.length > 0,
-                        disabled: !canOperateThreads(selectedThreads, true),
-                      },
-                    ],
-                  },
-                ]
-              : []),
             ...(titleRegenerationMenuItem
               ? [
                   {
@@ -3084,6 +3077,47 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
             ),
           ) ?? null;
         const groups = joinableGroups([thread]);
+        const resolveNativeSession = (): {
+          readonly provider: AgentSessionSource;
+          readonly providerInstanceId: ProviderInstanceId;
+          readonly providerSessionId: typeof TrimmedNonEmptyString.Type;
+        } | null => {
+          const structure = appAtomRegistry.get(
+            environmentThreadDetails.quietThreadAtom(threadRef),
+          );
+          const pt = structure?.projection?.providerThreads.find(
+            (candidate) => candidate.nativeThreadRef?.nativeId != null,
+          );
+          if (pt?.nativeThreadRef?.nativeId) {
+            const driver: string = pt.driver;
+            const provider: AgentSessionSource =
+              driver === "codex" || driver === "pi" ? driver : "claudeAgent";
+            return {
+              provider,
+              providerInstanceId: pt.providerInstanceId,
+              providerSessionId: TrimmedNonEmptyString.make(pt.nativeThreadRef.nativeId),
+            };
+          }
+          if (thread.id.startsWith("import:")) {
+            const parts = thread.id.split(":");
+            const instanceId = parts[1];
+            const sessionId = parts.slice(2).join(":");
+            if (instanceId && sessionId) {
+              const provider: AgentSessionSource = instanceId.startsWith("codex")
+                ? "codex"
+                : instanceId.startsWith("pi")
+                  ? "pi"
+                  : "claudeAgent";
+              return {
+                provider,
+                providerInstanceId: ProviderInstanceId.make(instanceId),
+                providerSessionId: TrimmedNonEmptyString.make(sessionId),
+              };
+            }
+          }
+          return null;
+        };
+        const nativeSession = resolveNativeSession();
         // The menu item the user reads decides the action, also when the pop-out closes meanwhile.
         const wasPoppedOut = isThreadPoppedOut(threadRef);
         const clicked = await settlePromise(() =>
@@ -3095,43 +3129,33 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
               ),
               canTriage: threadTriagePermitted(threadRef.environmentId),
               ...(groups ? { grouped: !!thread.group, groups } : {}),
-              branch: thread.branch ?? null,
-              // An archived project is not a filter choice.
-              projectFilter:
-                threadProjectGroup && !threadProjectGroup.archived
-                  ? {
-                      label: threadProjectGroup.displayName,
-                      isActive: projectScopeKeys.includes(threadProjectGroup.projectKey),
-                    }
-                  : null,
+              branch: null,
+              projectFilter: null,
               isPinned,
               isSettled,
               autoSettleEnabled: thread.autoSettleDisabledAt == null,
               isSnoozed,
-              canSnoozeNow: canSnooze(thread, { now: new Date().toISOString() }),
+              canSnoozeNow: false,
               isRegeneratingTitle,
               isRunning: !threadRuntimeCanArchive(thread.runtime),
-              hasCompletedRun: canMarkLatestRunUnread(thread.latestRun),
-              canShareWithGuest: appAtomRegistry.get(
-                canShareWithGuestAtom(threadRef.environmentId),
-              ),
-              canMoveWorkspace:
-                thread.lineage.relationshipToParent !== "subagent" &&
-                threadCanStartHandoff(thread.handoff) &&
-                readCanMoveThreadWorkspace(threadRef.environmentId),
-              canContinueElsewhere:
-                threadCanStartHandoff(thread.handoff) &&
-                readCanMoveThreads(threadRef.environmentId),
-              canTurnIntoProject: canTurnThreadIntoProject(threadRef),
+              hasCompletedRun: false,
+              canShareWithGuest: false,
+              canMoveWorkspace: false,
+              canContinueElsewhere: false,
+              canTurnIntoProject: false,
               canRename: !fromSearch,
               canPopout: threadPopoutWindowsEnabled && threadPopoutsSupported,
               isPoppedOut: wasPoppedOut,
+              showProjectSettings: false,
+              showArchive: false,
+              canForkNative: nativeSession?.provider === "claudeAgent",
+              canDeleteNative: nativeSession !== null,
               supports: {
-                settlement: configLoaded,
-                autoSettleOptOut: supportsAutoSettleOptOut,
-                snooze: configLoaded,
+                settlement: false,
+                autoSettleOptOut: false,
+                snooze: false,
                 pinning: configLoaded,
-                titleRegeneration: configLoaded,
+                titleRegeneration: false,
               },
               snoozePresets,
             }),
@@ -3345,6 +3369,38 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
             }
             return;
           }
+          case "fork-native": {
+            if (!nativeSession) return;
+            const projectPath =
+              projectByKey.get(`${thread.environmentId}:${thread.projectId}`)?.workspaceRoot ??
+              threadWorkspacePath;
+            if (!projectPath) return;
+            const forked = await forkNativeSession({
+              environmentId: thread.environmentId,
+              input: {
+                provider: nativeSession.provider,
+                providerInstanceId: nativeSession.providerInstanceId,
+                providerSessionId: nativeSession.providerSessionId,
+                projectPath: TrimmedNonEmptyString.make(projectPath),
+                worktreePath: thread.worktreePath
+                  ? TrimmedNonEmptyString.make(thread.worktreePath)
+                  : null,
+                branch: thread.branch ?? null,
+              },
+            });
+            if (forked._tag === "Success") {
+              appAtomRegistry.refresh(
+                agentSessionListTree({ environmentId: thread.environmentId, input: {} }),
+              );
+              void router.navigate({
+                to: "/$environmentId/$threadId",
+                params: buildThreadRouteParams(
+                  scopeThreadRef(thread.environmentId, forked.value.threadId),
+                ),
+              });
+            }
+            return;
+          }
           case "delete": {
             if (confirmThreadDelete) {
               const confirmed = await settlePromise(() =>
@@ -3370,6 +3426,40 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
               );
               return;
             }
+            return;
+          }
+          case "delete-native": {
+            if (!nativeSession) return;
+            const confirmed = await settlePromise(() =>
+              api.dialogs.confirm(
+                `彻底删除会话 "${thread.title}"？\n这会永久删除本地原生会话文件（~/.claude/projects/...），无法恢复。`,
+                { variant: "destructive" },
+              ),
+            );
+            if (confirmed._tag === "Failure" || !confirmed.value) return;
+            const deletedNative = await deleteNativeSession({
+              environmentId: thread.environmentId,
+              input: {
+                provider: nativeSession.provider,
+                providerInstanceId: nativeSession.providerInstanceId,
+                providerSessionId: nativeSession.providerSessionId,
+              },
+            });
+            if (deletedNative._tag === "Failure" && !isAtomCommandInterrupted(deletedNative)) {
+              const error = squashAtomCommandFailure(deletedNative);
+              toastManager.add(
+                stackedThreadToast({
+                  type: "error",
+                  title: "删除本地会话文件失败",
+                  description: thrownErrorMessage(error, m) ?? gt`An error occurred.`,
+                }),
+              );
+              return;
+            }
+            await deleteThread(threadRef);
+            appAtomRegistry.refresh(
+              agentSessionListTree({ environmentId: thread.environmentId, input: {} }),
+            );
             return;
           }
           default:
@@ -3731,9 +3821,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
                       const rowVariant = outline
                         ? "outline"
                         : folderRow
-                          ? folderRowsMultiline
-                            ? "folder-multiline"
-                            : "folder"
+                          ? "tree"
                           : isCard
                             ? "card"
                             : "slim";
@@ -3777,8 +3865,8 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
                                 ? "unsettle"
                                 : "settle"
                           }
-                          settlementSupported={serverConfigs.has(thread.environmentId)}
-                          snoozeSupported={serverConfigs.has(thread.environmentId)}
+                          settlementSupported={false}
+                          snoozeSupported={false}
                           pinningSupported={serverConfigs.has(thread.environmentId)}
                           multiplePullRequestsSupported={serverConfigs.has(thread.environmentId)}
                           isPinned={thread.pinnedAt != null}
@@ -3952,8 +4040,14 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
                         continue;
                       }
                       if (item.kind === "thread") {
-                        // Active threads are rendered inside the 3-level SidebarWorkspaceTree below.
-                        if (item.section === "active") continue;
+                        // Active, snoozed, and settled threads are rendered inside SidebarWorkspaceTree below.
+                        if (
+                          item.section === "active" ||
+                          item.section === "snoozed" ||
+                          item.section === "settled"
+                        ) {
+                          continue;
+                        }
                         if (!item.hidden)
                           items.push(renderThreadRow(threadByKey.get(item.key)!, item.section));
                         continue;
@@ -3991,10 +4085,15 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
                                   ? projectGroups
                                   : scopedProjectGroups
                               }
-                              threads={activeThreads}
+                              threads={[...activeThreads, ...snoozedThreads, ...settledThreads]}
+                              knownThreads={listedThreads}
                               searchQuery={threadSearchQuery}
                               renderT3ThreadRow={(thread, parentRowId) =>
-                                renderThreadRow(thread, "active", parentRowId)
+                                renderThreadRow(
+                                  thread,
+                                  sectionByThreadKey.get(threadShellKey(thread)) ?? "active",
+                                  parentRowId,
+                                )
                               }
                               onNavigateToThread={(envId, tid) => {
                                 if (isMobile) setOpenMobile(false);
@@ -4003,8 +4102,28 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
                                   params: buildThreadRouteParams(scopeThreadRef(envId, tid)),
                                 });
                               }}
-                              onNewThreadInWorktree={(project) => {
+                              onNewThreadInWorktree={(project, worktree) => {
+                                if (isMobile) setOpenMobile(false);
                                 if (project.snapshot) {
+                                  if (!worktree.isMain) {
+                                    const [entry] = buildSidebarProjectPickerEntries({
+                                      groups: [project.snapshot],
+                                      preferredProjectRef: resolveThreadActionProjectRef({
+                                        ...newThreadContext,
+                                        activeThread: newThreadContext.activeThread ?? undefined,
+                                      }),
+                                    });
+                                    const target = entry?.targetProject ?? project.snapshot;
+                                    void handleNewThread(
+                                      scopeProjectRef(target.environmentId, target.id),
+                                      {
+                                        worktreePath: worktree.path,
+                                        branch: worktree.branch,
+                                        envMode: "worktree",
+                                      },
+                                    );
+                                    return;
+                                  }
                                   startThreadInProjectFolder(project.snapshot);
                                 } else if (primaryEnvironmentId && project.projectId) {
                                   void handleNewThread(
@@ -4012,7 +4131,63 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
                                       primaryEnvironmentId,
                                       ProjectId.make(project.projectId),
                                     ),
+                                    worktree.isMain
+                                      ? undefined
+                                      : {
+                                          worktreePath: worktree.path,
+                                          branch: worktree.branch,
+                                          envMode: "worktree",
+                                        },
                                   );
+                                }
+                              }}
+                              onCopyPath={(path) => copyPathToClipboard(path, { path })}
+                              onOpenProjectSettings={(snapshot) => openProjectSettings(snapshot)}
+                              onRemoveProject={(snapshot) =>
+                                removeProjectGroup({
+                                  members: snapshot.memberProjects,
+                                  allMembers: snapshot.memberProjects,
+                                  groupMemberCount: snapshot.memberProjects.length,
+                                  hasOtherMembers: false,
+                                  displayName: snapshot.displayName,
+                                  onRemoved: () => {
+                                    const activeThreadProject = routeThreadRef
+                                      ? readThreadShell(routeThreadRef)
+                                      : null;
+                                    const inRemovedProject =
+                                      (activeThreadProject !== null &&
+                                        snapshot.memberProjects.some(
+                                          (member) =>
+                                            member.environmentId ===
+                                              activeThreadProject.environmentId &&
+                                            member.id === activeThreadProject.projectId,
+                                        )) ||
+                                      (routeDraftThread != null &&
+                                        snapshot.memberProjects.some(
+                                          (member) =>
+                                            member.environmentId ===
+                                              routeDraftThread.environmentId &&
+                                            member.id === routeDraftThread.projectId,
+                                        ));
+                                    if (inRemovedProject) {
+                                      void router.navigate({ to: "/", replace: true });
+                                    }
+                                  },
+                                })
+                              }
+                              onWorkspaceSessionsDeleted={(envId, deletedThreadIds) => {
+                                cleanupDeletedThreadsClientState(envId, deletedThreadIds);
+                                removeFromSelection(
+                                  deletedThreadIds.map((id) =>
+                                    scopedThreadKey(scopeThreadRef(envId, id)),
+                                  ),
+                                );
+                                if (
+                                  routeThreadRef &&
+                                  routeThreadRef.environmentId === envId &&
+                                  deletedThreadIds.includes(routeThreadRef.threadId)
+                                ) {
+                                  void router.navigate({ to: "/", replace: true });
                                 }
                               }}
                             />,
@@ -4034,56 +4209,8 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
                           );
                           break;
                         case "snoozed-header":
-                          items.push(
-                            <SidebarSectionHeader
-                              key="snoozed-shelf-header"
-                              marker="snoozed-header"
-                              className={cn(workingThreads.length === 0 && "mt-auto")}
-                              label={gt({ context: "sidebar section" })`Snoozed`}
-                              count={snoozedThreads.length}
-                              toggle={{
-                                expanded: snoozedShelfExpanded,
-                                onToggle: toggleSnoozedShelf,
-                              }}
-                            />,
-                          );
-                          break;
                         case "settled-header":
-                          items.push(
-                            <SidebarSectionHeader
-                              key="settled-shelf-header"
-                              marker="settled-header"
-                              className={cn(
-                                workingThreads.length + snoozedThreads.length === 0 && "mt-auto",
-                              )}
-                              label={gt({ context: "sidebar section" })`Settled`}
-                              count={settledCount}
-                              dragging={from !== null}
-                              isDropTarget={dragTargetSection === "settled"}
-                              toggle={{
-                                expanded: settledShelfExpanded,
-                                onToggle: toggleSettledShelf,
-                              }}
-                            />,
-                          );
-                          break;
                         case "settled-placeholder":
-                          items.push(
-                            <SidebarSectionPlaceholder
-                              key="settled-placeholder"
-                              marker="settled-placeholder"
-                              label={gt({ context: "sidebar section" })`Settled`}
-                              showHint={
-                                from !== null &&
-                                (renderedSettledThreads.length === 0 ||
-                                  (from === "settled" &&
-                                    renderedSettledThreads.length === 1 &&
-                                    dragTargetSection !== null &&
-                                    dragTargetSection !== "settled"))
-                              }
-                              isDropTarget={dragTargetSection === "settled"}
-                            />,
-                          );
                           break;
                       }
                     }

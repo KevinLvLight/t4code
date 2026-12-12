@@ -3940,50 +3940,6 @@
       }
     ]
   ],
-  "d8865a052fc68f70": [
-    [
-      "count",
-      "plural",
-      {
-        "one": [
-          "Se usaron los controles del dispositivo ",
-          [
-            "count"
-          ],
-          " vez"
-        ],
-        "other": [
-          "Se usaron los controles del dispositivo ",
-          [
-            "count"
-          ],
-          " veces"
-        ]
-      }
-    ]
-  ],
-  "527bcefa90d24de5": [
-    [
-      "count",
-      "plural",
-      {
-        "one": [
-          "Intentó usar los controles del dispositivo ",
-          [
-            "count"
-          ],
-          " vez"
-        ],
-        "other": [
-          "Intentó usar los controles del dispositivo ",
-          [
-            "count"
-          ],
-          " veces"
-        ]
-      }
-    ]
-  ],
   "44ffe89f0d8b4186": [
     [
       "count",
@@ -6358,72 +6314,6 @@
     ],
     " no respondió a una comprobación de estado de la conexión."
   ],
-  "be5dcef1ec279e2a": [
-    "No se pudo hacer la captura de pantalla (",
-    [
-      "status"
-    ],
-    "). Inténtalo de nuevo."
-  ],
-  "8bf1ca24166bd111": [
-    "La reserva del dispositivo terminó: ",
-    [
-      "reason"
-    ]
-  ],
-  "6c373bba6ca49e44": "No se recibe vídeo del dispositivo. Vuelve a conectar para intentarlo de nuevo.",
-  "e52ff92016010426": "No se pudo recibir la transmisión del dispositivo. Vuelve a conectar para intentarlo de nuevo.",
-  "e742d2efbebae9a4": "No se pudo mostrar la transmisión del dispositivo. Vuelve a conectar para intentarlo de nuevo.",
-  "73cfb218d47b7fb4": "Se reinició el decodificador de vídeo.",
-  "52b4d993806cfd39": [
-    "Este navegador no puede decodificar ",
-    [
-      "codec"
-    ],
-    "."
-  ],
-  "76db937530aeb1a3": [
-    "Decodificador de vídeo: ",
-    [
-      "message"
-    ]
-  ],
-  "9689a1f05388dacc": "Este navegador no puede reproducir la transmisión WebRTC de este dispositivo.",
-  "fb333d76045b519b": "Este dispositivo ya no está disponible. Ábrelo de nuevo para continuar.",
-  "a39d28427152ff07": "Este Device Hub no ofrece transmisiones fijas de las pantallas del Duo.",
-  "f87190afbed03e8a": "La transmisión del dispositivo dejó de recibir vídeo. Reconectando…",
-  "734a300760368b8c": [
-    "Este navegador no puede decodificar la transmisión ",
-    [
-      "codec"
-    ],
-    " de este dispositivo."
-  ],
-  "385b362d0b1d06ed": [
-    "Este navegador no puede decodificar la transmisión ",
-    [
-      "codec"
-    ],
-    " del panel del Duo."
-  ],
-  "657347e47cac502f": "El decodificador de vídeo se retrasó. Reconectando…",
-  "3701c1824a7a9640": "La transmisión del dispositivo se atascó. Reconectando…",
-  "8c5e9c0debffcc50": "Falló la conexión de la transmisión del dispositivo. Reconectando…",
-  "b0dca0cc483e966f": "La transmisión del dispositivo aún no encontró candidatos de red. Reintentando…",
-  "6c7e6fd60f51a829": [
-    "Falló la oferta de transmisión del dispositivo (",
-    [
-      "status"
-    ],
-    "). Reintentando…"
-  ],
-  "4db44b94b0c2ae1c": "La transmisión del dispositivo devolvió una respuesta no válida. Reintentando…",
-  "4097734a0f6ae3b6": "Cambiando a WebRTC.",
-  "725e0b814b03df29": "La entrada del simulador no está disponible",
-  "e76a38e390ab5ba8": "finalizada",
-  "4f334daae8d6f5fd": "Este navegador no puede recibir la transmisión WebRTC del dispositivo.",
-  "f1b60a28c714227b": "Este navegador no puede decodificar la transmisión de Android (WebCodecs no disponible).",
-  "65dacd78e64ee408": "Este navegador no puede decodificar la transmisión de este dispositivo (WebCodecs no disponible).",
   "d3136d981487784d": "Puede que tu DNS o tu firewall estén bloqueando T3 Connect. Prueba con otra red, como otra Wi-Fi o datos móviles.",
   "6fe2a1d2cdd2b639": "Puede que esté sobrecargado, en reposo o fuera de la red.",
   "94bf1f38fc8b649e": [
@@ -6795,46 +6685,6 @@
     "."
   ],
   "7a852a806bf97a90": "No se pudo llegar a ese entorno a través de T3 Connect con esta cuenta.",
-  "2cab5cc58b8bf952": "No se han comprobado las versiones de las herramientas del dispositivo.",
-  "faf9a54c3da0cfa0": "Device hub",
-  "dd60f32ec278b01d": "Herramientas del agente",
-  "59d37f458cb2ba37": "ninguna",
-  "6953d289ea04ff15": [
-    [
-      "name"
-    ],
-    ": instalada ",
-    [
-      "installed"
-    ],
-    "; requerida ",
-    [
-      "required"
-    ],
-    "; en ejecución ",
-    [
-      "running"
-    ],
-    "."
-  ],
-  "ad0ab5d36745a22b": [
-    [
-      "name"
-    ],
-    ": instalada ",
-    [
-      "installed"
-    ],
-    "; requerida ",
-    [
-      "required"
-    ],
-    "."
-  ],
-  "805d4132c9755233": "No se han comprobado las versiones. Vuelve a conectar el host y comprueba las versiones.",
-  "ee8f10f9673d9aa2": "Actualización pendiente. Las herramientas requeridas se instalarán automáticamente la próxima vez que se usen. El host necesita acceso a la red; no se usa una instalación anterior como alternativa.",
-  "97ecf466ac79272d": "Las herramientas requeridas se instalan automáticamente cuando hacen falta. Comprobar las versiones no instala ni inicia nada.",
-  "6f99299bcc321604": "El servidor T3 de este entorno elige las versiones de las herramientas del dispositivo para sí mismo y sus hosts SSH. Actualiza ese servidor para recibir versiones más recientes; actualizar solo el navegador o la app móvil no actualiza un servidor remoto.",
   "eb6ece736b73c30b": "No hay ningún firmante DPoP disponible para autorizar la solicitud al entorno.",
   "1cc3606699b32265": "No se pudo crear la prueba de autorización de la solicitud al entorno.",
   "80f2e896f90df81a": "El entorno no está conectado.",
@@ -9643,48 +9493,6 @@
       }
     ]
   ],
-  "2b1a501a3f2c347b": [
-    [
-      "status",
-      "select",
-      {
-        "completed": "Abrió un dispositivo en el panel Dispositivo",
-        "declined": "Se rechazó abrir un dispositivo en el panel Dispositivo",
-        "failed": "No se pudo abrir un dispositivo en el panel Dispositivo",
-        "inProgress": "Abriendo un dispositivo en el panel Dispositivo",
-        "other": "Abriendo un dispositivo en el panel Dispositivo",
-        "stopped": "Se dejó de abrir un dispositivo en el panel Dispositivo"
-      }
-    ]
-  ],
-  "9eb22a422b56c8e6": [
-    [
-      "status",
-      "select",
-      {
-        "completed": "Hizo una captura de pantalla del dispositivo",
-        "declined": "Se rechazó hacer una captura de pantalla del dispositivo",
-        "failed": "No se pudo hacer una captura de pantalla del dispositivo",
-        "inProgress": "Haciendo una captura de pantalla del dispositivo",
-        "other": "Haciendo una captura de pantalla del dispositivo",
-        "stopped": "Se dejó de hacer una captura de pantalla del dispositivo"
-      }
-    ]
-  ],
-  "2b5c4e27ca21aaec": [
-    [
-      "status",
-      "select",
-      {
-        "completed": "Cerró un dispositivo",
-        "declined": "Se rechazó cerrar un dispositivo",
-        "failed": "No se pudo cerrar un dispositivo",
-        "inProgress": "Cerrando un dispositivo",
-        "other": "Cerrando un dispositivo",
-        "stopped": "Se dejó de cerrar un dispositivo"
-      }
-    ]
-  ],
   "b2f4351a8bff7cff": [
     [
       "status",
@@ -10698,10 +10506,6 @@
   "4ee5dc198fa1142b": "Configurar la apariencia del navegador de vista previa",
   "0449dbaf4b856fcd": "Empezar a grabar el navegador de vista previa",
   "7eaa841d81fefcf1": "Detener la grabación del navegador de vista previa",
-  "f2e60853b738f9df": "Listar simuladores y emuladores",
-  "e302d19ce54a659b": "Abrir un dispositivo en el panel Dispositivo",
-  "23556f5bd5185c9e": "Hacer una captura de pantalla del dispositivo",
-  "0cc9f1ce3cd262ed": "Cerrar un dispositivo",
   "db33e42cde6e999b": "Ejecutar una tarea programada",
   "98523561eba124b7": "Gestionar mensajes en cola",
   "d2979ed0d123c217": "Gestionar preguntas pendientes",
@@ -10778,7 +10582,6 @@
   ],
   "7c987398bdf3c14d": "Recursos",
   "06377b5d61f6e8ce": "Escritorio",
-  "b9581c6450f30308": "Herramientas del dispositivo",
   "e7de4d2221b810ec": "Móvil",
   "c147bd28217fd690": "Servidor",
   "b45f9c97ff41e89b": "Web",
@@ -11223,7 +11026,6 @@
   "c1301f048c3acc87": "El entorno al que iba dirigido no está disponible en este dispositivo.",
   "6e4e458bf87aab2f": "Vuelve al proveedor e inténtalo de nuevo.",
   "6201064c845571c1": "Vuelve a conectarte al entorno e inténtalo de nuevo.",
-  "973ddef4f49f2163": "Dispositivo",
   "8d7d4c2cb1e435e6": [
     "Reintentando con el proveedor (",
     [
@@ -13846,7 +13648,6 @@
   "f50dec606ae09c8d": "El diff solo está disponible para hilos del servidor en repositorios Git.",
   "8bd90cda18ebade3": "La rama de este hilo aún no tiene ninguna pull request.",
   "a6eca6c52b605d23": "Este hilo no tiene elementos vinculados.",
-  "7c0ef22b4d86d3b2": "Los dispositivos solo están disponibles desde un hilo.",
   "812a2837be6f89a7": "Este hilo aún no tiene subagentes.",
   "6fd6ec72335ffff3": "Session lineage is only available for server threads.",
   "55c60f20f43cc38d": "Solo disponible en la app de escritorio.",
@@ -13854,7 +13655,6 @@
   "087a6522627d7159": "Disponible para repositorios Git.",
   "73b40c54f292b3df": "Aún no hay ninguna pull request en esta rama.",
   "e5fd2e5bc474f6f6": "No hay elementos vinculados disponibles.",
-  "386a6a7a91f8971f": "Disponible desde un hilo.",
   "af78759c2937cec5": "Aún no hay subagentes en este hilo.",
   "f103c4875cc0841e": "Available for server threads.",
   "a431afada3e32d25": "Disponible después del primer mensaje.",
@@ -13865,8 +13665,6 @@
   "e80ac53c256085a3": "Archivos",
   "40fbe6a49d8e0c2b": "Diff",
   "3b14d39c5094189f": "Elementos vinculados",
-  "1764defd1d3b1deb": "Dispositivo",
-  "c3117cc485d775d5": "Mira un simulador de iOS o un emulador de Android.",
   "9a471246c0b75e69": "Subagentes",
   "87c43dba480dd8e0": "Sigue y abre los subagentes en ejecución de este hilo.",
   "ae5363b79077fcdd": "Lineage",
@@ -13901,7 +13699,6 @@
       "title"
     ]
   ],
-  "875970433cb2726c": "Nombre de la pestaña del dispositivo",
   "7ce4f5a680529296": [
     [
       "title"
@@ -13913,7 +13710,6 @@
   ],
   "21eea487049664c8": "Abrir en la vista principal",
   "5ecf4ad2b003c0c6": "Mantener abierta",
-  "c8f1a564df775b96": "Cambiar nombre",
   "59ae8adc37d6edc8": "Duplicar",
   "0d1065ad89bd06ba": "Cerrar las pestañas seleccionadas",
   "7e29158b49610cfd": "Cerrar las demás",
@@ -13930,7 +13726,6 @@
   "eb2279b8e7b7659f": "Desplazar pestañas del panel",
   "0a4d897ac2f3206b": "Desplazar pestañas a la izquierda",
   "325de97987514769": "Desplazar pestañas a la derecha",
-  "a8efad3dd1cdad73": "Host de dispositivos",
   "f8eb9982a2ef2897": "Abrir una vista",
   "15c3625e1fb38d6f": "Desplazar pestañas a la izquierda",
   "9d797b98df95cd23": "Desplazar pestañas a la derecha",
@@ -14146,21 +13941,6 @@
     ]
   ],
   "a775ec2c21165f4b": "No se pudieron posponer los hilos",
-  "4155b76a259950e4": [
-    "Resolver (",
-    [
-      "count"
-    ],
-    ")"
-  ],
-  "09c559484f1464e3": [
-    "Posponer (",
-    [
-      "count"
-    ],
-    ")"
-  ],
-  "bc5ec5a92e253965": "Personalizado…",
   "0dd9c50df357f591": [
     "Marcar como no leídos (",
     [
@@ -14243,8 +14023,6 @@
   "1c8202dc72ed807c": "Fijados",
   "3b9253caa570fffe": "Activos",
   "abfca5724188e907": "En curso",
-  "738ac7479292dfc6": "Pospuestos",
-  "663f4b255cfd45d7": "Resueltos",
   "3fa8f2db539948b2": "Cargando",
   "b655b62eded46c1a": "No se pudieron cargar los hilos anteriores. Reintentar",
   "9d9449dceadb1b2c": [
@@ -15367,6 +15145,7 @@
   "62430a10261a50af": "Resolver hilo",
   "b4ed06cfd051c3f4": "Reactivar hilo",
   "05c1a270adf3cba8": "Posponer",
+  "bc5ec5a92e253965": "Personalizado…",
   "8b6b79702f5776bd": "Cambiar nombre del hilo",
   "3c857a9759c68dc6": "Regenerando…",
   "a63790d180d14271": "Regenerar título",
@@ -16038,6 +15817,13 @@
   "57f3d7b112a367d4": "Este entorno no permite vincular esta pull request.",
   "9133f5853fb54758": "Se interrumpió la actualización del vínculo.",
   "ee5d3169444bf0f9": "No se pudo quitar el proyecto",
+  "e74d12d1f5e705c4": [
+    "No se pudo quitar \"",
+    [
+      "title"
+    ],
+    "\""
+  ],
   "d485924edc843cf7": "No se pudo empezar sin proyecto",
   "21db41cd2ce37666": "Preferencias de modelos no guardadas",
   "66e62841a76eeb10": "No se pudieron cargar las preferencias de modelos guardadas. Vuelve a intentarlo.",
@@ -16448,18 +16234,6 @@
     " para configurar sus proveedores."
   ],
   "e005ab50ede7a5e6": "Conecta un entorno para configurar sus proveedores.",
-  "a960069362011d15": [
-    [
-      "title"
-    ],
-    " requiere un entorno compatible. Elige uno para continuar."
-  ],
-  "395a9cf785f4556b": [
-    [
-      "title"
-    ],
-    " requiere un entorno compatible. Conecta o actualiza un entorno para continuar."
-  ],
   "2adef13c472c02c9": [
     [
       "title"
@@ -17159,6 +16933,96 @@
   "cd358c393d027b01": "No se encontraron skills. Prueba con / para explorar los comandos del proveedor.",
   "9b58ae686ab3c847": "No hay archivos ni carpetas que coincidan.",
   "c073826b4a985c97": "Ningún comando coincide.",
+  "d95052e18deff1f2": [
+    "Compacting · ",
+    [
+      "used"
+    ],
+    "%"
+  ],
+  "737aab20b0e87c50": "Compacting",
+  "ef79bc942d33e84e": [
+    "Compacting context (",
+    [
+      "used"
+    ],
+    "% · ",
+    [
+      "usedShort"
+    ],
+    " / ",
+    [
+      "maxShort"
+    ],
+    ")"
+  ],
+  "ca93b2e875a42217": [
+    "Context: ",
+    [
+      "used"
+    ],
+    "% (",
+    [
+      "usedShort"
+    ],
+    " / ",
+    [
+      "maxShort"
+    ],
+    ")"
+  ],
+  "c881c77ced4aa81e": [
+    "Contexto: ",
+    [
+      "usedTokens"
+    ],
+    " tokens usados"
+  ],
+  "a082cfba804653ff": [
+    "Contexto: ",
+    [
+      "used"
+    ],
+    " % usado"
+  ],
+  "f70dcd91536eb023": "Ventana de contexto",
+  "c82a362adb57f292": "Compacting...",
+  "0f31682a17c49180": [
+    [
+      "used"
+    ],
+    " % usado"
+  ],
+  "79a836452d013ac9": [
+    [
+      "usedTokens"
+    ],
+    " tokens"
+  ],
+  "e284d76bb8a2f715": [
+    [
+      "used"
+    ],
+    " de ",
+    [
+      "max"
+    ],
+    " tokens"
+  ],
+  "dd447f5d45485234": [
+    [
+      "usedTokens"
+    ],
+    " tokens usados"
+  ],
+  "759a779738b1c375": [
+    [
+      "remaining"
+    ],
+    " tokens remaining"
+  ],
+  "7748c2ceb28c823d": "Compacting context...",
+  "a68d5d74846411f7": "Compact context",
   "4d6e99a8f2d89906": "Abrir ajustes del proveedor",
   "4a2910e1cc245da8": "No hay ningún proveedor disponible",
   "bfe31dadc9126bc6": "La API del portapapeles no está disponible al copiar el ID del hilo de comentarios de Codex.",
@@ -19254,44 +19118,7 @@
   "e9a32d3bc6c4b17d": "Por debajo del ritmo",
   "0424f7ef1bbd30f8": "Límites",
   "4dd4656ecbf1e048": "Configurar",
-  "f70dcd91536eb023": "Ventana de contexto",
   "000eb0d8ff801e9b": "Contexto",
-  "0f31682a17c49180": [
-    [
-      "used"
-    ],
-    " % usado"
-  ],
-  "dd447f5d45485234": [
-    [
-      "usedTokens"
-    ],
-    " tokens usados"
-  ],
-  "a082cfba804653ff": [
-    "Contexto: ",
-    [
-      "used"
-    ],
-    " % usado"
-  ],
-  "c881c77ced4aa81e": [
-    "Contexto: ",
-    [
-      "usedTokens"
-    ],
-    " tokens usados"
-  ],
-  "e284d76bb8a2f715": [
-    [
-      "used"
-    ],
-    " de ",
-    [
-      "max"
-    ],
-    " tokens"
-  ],
   "95937b8d260b6a03": [
     "Queda un ",
     [
@@ -21438,395 +21265,6 @@
     ". T3 Code pasa tu respuesta al proceso SSH local y la mantiene en memoria para reutilizarla con este host. T3 Code no la escribe en el disco."
   ],
   "1c26f62937f27d39": "Las claves SSH pueden sustituir a una contraseña, pero tu servidor puede seguir pidiendo un código de verificación.",
-  "542ef10ed251b050": "Se agotó el tiempo del comando de plegado.",
-  "f3e4e502366e1243": "No se pudo cambiar la postura de plegado.",
-  "0529864c1b04faee": "Controles de plegado de Android",
-  "339470bb57105486": "Plegar dispositivo",
-  "887fed5de9d3348f": "Desplegar dispositivo",
-  "42939dde597c8912": "Plegar dispositivo",
-  "497d24b440a0a956": "Desplegar dispositivo",
-  "778996e87f60995b": "Controles del dispositivo",
-  "31951cb0a84889e1": "Inicio",
-  "181100a4197f076c": "Atrás",
-  "64fa1bde8774e016": "Recientes",
-  "a9a7f56f27a80bf6": "Girar dispositivo",
-  "7d0cbdc0d1d99704": "Cambiar el dispositivo al modo claro",
-  "be9b697cf325ff61": "Cambiar el dispositivo al modo oscuro",
-  "886e9c70f2762a21": "Tamaño del texto del dispositivo",
-  "ec276002288a2245": "Capturando pantalla",
-  "c19d0973a245b148": "Guardar captura de pantalla",
-  "2f0da542d4c7e9dc": "Más acciones del dispositivo",
-  "b84fcf0d52765fd5": "Devolver el dispositivo al grupo",
-  "0dcdd0840deb51ab": "Apagar dispositivo",
-  "20ca5cb3825b5d89": "Vista 3D",
-  "9fb0b1b5ec96a578": "Vista plana",
-  "1ac7f8808875fbe3": "Separar el Magic Keyboard",
-  "7d86ce2f9b8d5ef9": "Acoplar el Magic Keyboard",
-  "ad797bc56094cf47": "Restaurar vista 3D",
-  "1b47646e9cbdde4c": "Pequeño",
-  "bfe26ebd9eb97d4f": "Predeterminado",
-  "29d01a21b68f3db0": "Grande",
-  "fe5152e353840f46": "Muy grande",
-  "316ac452c3c225a4": "Vertical",
-  "82a09d4d33882f96": "Horizontal",
-  "6c6205b3a994634c": "Dispositivo flotante sobre el chat",
-  "139dbbc06b2cbf27": "Cerrar el panel del dispositivo",
-  "7c916d3cbe84d426": "Soporte de portátil",
-  "6e22cbe17bed242f": "Soporte de tienda",
-  "c509b6002233722d": "Cerrado",
-  "e76f188dfd2b698f": "Libro",
-  "cc19ede7fb92f4ed": "Portátil",
-  "02580e4a29a07979": "Abierto",
-  "baee9cb9a8a0b76c": "Soportes del iPhone Duo",
-  "42da23aaecb3b0db": "Forma de plegado",
-  "c76879f05e97c85b": "Postura del dispositivo",
-  "72a261e74ed2ba03": "iPhone Duo 3D interactivo. Arrastra la pantalla para interactuar. Arrastra fuera de ella o desliza con dos dedos para girarlo. Pellizca sobre el dispositivo para abrir o cerrar su bisagra.",
-  "444175ad551f9122": [
-    [
-      "platform"
-    ],
-    " disponible"
-  ],
-  "c9a7c4cfee15373e": [
-    [
-      "platform"
-    ],
-    " no disponible"
-  ],
-  "bd7f1893452bbe75": "No se pudo iniciar la compatibilidad con dispositivos.",
-  "d3a56bccdd98ac95": "Instalando herramientas del dispositivo…",
-  "2079b62d3aa8498a": "Iniciando herramientas del dispositivo…",
-  "4f612bf1873cfdc6": "Reintentando…",
-  "e6f93efffccbd441": "Comprueba la conexión con el host y el acceso a la red, y vuelve a intentarlo. Los ajustes del dispositivo están guardados.",
-  "c2f635b894a95b7a": "Paso 1 de 2: abrir el dispositivo",
-  "6da5b0ba7637ae19": "Paso 2 de 2: conectar el vídeo",
-  "dd52aea15db9ef48": "Dispositivos",
-  "5416332145a621cd": "Abriendo el dispositivo…",
-  "aaab386121a03a5d": "Iniciando el dispositivo…",
-  "cce1a74db19ce7ce": "Instalando la compatibilidad con dispositivos…",
-  "48810c8dab78b33a": "Buscando dispositivos…",
-  "2d026c2e19cc1dfc": "No se pudo iniciar el device hub.",
-  "22a16f432d5a000e": "No se encontraron simuladores ni emuladores en este entorno.",
-  "44576af332be3032": "Dispositivos iOS",
-  "074ed33cf9045725": "Dispositivos Android",
-  "e24d919461c4febd": "Simuladores de iOS",
-  "64d6b4cc5c1ce06f": "Emuladores de Android",
-  "7a4354c674940f5d": "Físico",
-  "a61dc7b731090016": "En ejecución",
-  "dea79f0b74adaf77": "Detenido",
-  "32906eedaf3f26c6": [
-    "Detener ",
-    [
-      "name"
-    ]
-  ],
-  "933754876d6ccd32": "Detener",
-  "b7fc3c8b11777d62": [
-    "Abrir ",
-    [
-      "name"
-    ]
-  ],
-  "c85769280573010d": [
-    "Iniciar ",
-    [
-      "name"
-    ]
-  ],
-  "3e25582e410be2d4": "Abrir",
-  "106257ae43a893f4": "Iniciar",
-  "72bf1ab52466d9a7": "Descartar el error del dispositivo",
-  "b3f6e86612461e0c": [
-    "Puede que las listas de ",
-    [
-      "first"
-    ],
-    " y ",
-    [
-      "second"
-    ],
-    " en ",
-    [
-      "host"
-    ],
-    " estén incompletas."
-  ],
-  "69bd8e50578aa669": [
-    "Puede que la lista de ",
-    [
-      "platform"
-    ],
-    " en ",
-    [
-      "host"
-    ],
-    " esté incompleta."
-  ],
-  "7ad24f3e0577a1ce": [
-    "La detección de dispositivos en ",
-    [
-      "host"
-    ],
-    " informó de una advertencia."
-  ],
-  "963270ea5674af4c": [
-    "Reintentar la detección de dispositivos en ",
-    [
-      "host"
-    ]
-  ],
-  "8099dab8fe6291af": [
-    "Detalles de ",
-    [
-      "host"
-    ]
-  ],
-  "af4a669aaea79520": [
-    "Descartar la advertencia de dispositivos de ",
-    [
-      "host"
-    ]
-  ],
-  "2ee553cf1dcf3374": [
-    "Iniciando ",
-    {
-      "i": 1,
-      "v": "v"
-    },
-    "… Puede tardar un minuto."
-  ],
-  "e902f208c4e6146f": "No se encontraron dispositivos virtuales de Android. Crea uno en el Device Manager de Android Studio y actualiza.",
-  "d9a71f3db685cb0e": "Actualizar dispositivos",
-  "1d372f6d555dde3c": "Detener todos los dispositivos",
-  "3c8e70455c369887": "Dispositivo 3D interactivo. Arrastra la pantalla para interactuar. Arrastra fuera de ella o desliza con dos dedos para girarlo.",
-  "fc9a8783613f5081": "Activa este entorno para abrir simuladores y emuladores, tanto si se ejecutan aquí como en un host de dispositivos remoto.",
-  "9fa4d45e31fe286c": "Permite que las sesiones de agente nuevas de este entorno inicien y controlen dispositivos locales y remotos, con las herramientas necesarias configuradas automáticamente.",
-  "3a467d9d088f83f8": "Puede que la lista de dispositivos Android esté incompleta. Revisa el host de dispositivos y vuelve a intentarlo.",
-  "46bd7ce240cbac30": [
-    "No se detectó compatibilidad con ",
-    [
-      "platform"
-    ],
-    "."
-  ],
-  "875caeaf69c5bb78": [
-    "No se mostraron dispositivos ",
-    [
-      "platform"
-    ],
-    " porque la detección de dispositivos informó de un problema."
-  ],
-  "dabb89229d3981c7": "Xcode está instalado, pero no hay ningún simulador de iOS disponible. Instala un runtime en Ajustes de Xcode → Components.",
-  "18d65196ac0dc972": "El SDK de Android está instalado, pero no se encontró ningún dispositivo Android. Conecta un teléfono con la depuración USB activada o crea un dispositivo virtual en Android Studio → Device Manager.",
-  "728bf6edd6312270": [
-    [
-      "host"
-    ],
-    " inicia simuladores de iOS en la nube con Expo Simulators."
-  ],
-  "3ed7fdcf0e3fb353": [
-    [
-      "host"
-    ],
-    " inicia emuladores de Android en la nube con Expo Simulators."
-  ],
-  "dce85eef4a49db6c": [
-    "Xcode y el simulador de iOS están disponibles en ",
-    [
-      "host"
-    ],
-    "."
-  ],
-  "74a3058e993f7089": "Xcode y el simulador de iOS están disponibles.",
-  "2b8a379e9acdadd9": [
-    "El SDK de Android y el emulador están disponibles en ",
-    [
-      "host"
-    ],
-    "."
-  ],
-  "97a0918368637d1a": "El SDK de Android está disponible.",
-  "aa08d60db30c1d73": "Configurar dispositivos",
-  "66dffd5ccc368fb8": "Revisa lo que se ejecuta en este entorno antes de usar simuladores y emuladores.",
-  "8c17dca2ebf5a65a": "Simuladores",
-  "fe07417ad744e88c": "Acceso de los agentes",
-  "aef0117743a4cfda": "Activar el device hub",
-  "3e49cb6102c735e1": "Permitir que los agentes controlen dispositivos",
-  "bb13948928f4ce11": "Instalando…",
-  "f2a8281b4b9a0ea7": "Instalando el device hub…",
-  "6167b12a3a0fa3de": "Iniciando el device hub…",
-  "ddca2d2d63ab2f5e": "Actualizando el device hub…",
-  "c56f3a08b145b57d": "El device hub está listo.",
-  "991c8c9cf2049469": "Instalando herramientas del agente…",
-  "d29cec697cb73237": "Iniciando herramientas del agente…",
-  "ac676312546f0910": "Actualizando el acceso de los agentes…",
-  "8d799de7b2485481": "Listo",
-  "2ee1dc9bd13ec6e7": [
-    {
-      "i": 1,
-      "v": "v"
-    },
-    ": ",
-    {
-      "i": 2,
-      "v": "v"
-    }
-  ],
-  "09a9981e86938b4b": "Activa el device hub",
-  "65c8a5ecb362f4c0": "Comprueba la compatibilidad con simuladores",
-  "3bc2fb870ee200fe": "Permite el control de los agentes",
-  "e478cfb05d78e01f": "Déjalo desactivado para mantener los controles manuales del dispositivo sin dar acceso a los agentes.",
-  "f37363c9cbd5debf": "Puedes usar cualquiera de las dos plataformas. Arreglar una plataforma que falta no bloquea la otra.",
-  "d04e26fd9c37bad3": "Las herramientas del agente están listas.",
-  "45035e4e0f63b07a": [
-    "El iPhone Duo 3D requiere Device Hub ",
-    [
-      "version"
-    ],
-    " o posterior"
-  ],
-  "9cd201985d0a5c45": "El 3D no está disponible en este navegador",
-  "aaa37f908cb78ba7": "El 3D requiere la transmisión H.264",
-  "b2a24e0dad89f60e": "Desactiva los marcos de accesibilidad para usar el 3D",
-  "3f4816ce10ab1b3d": "Pantalla del simulador de iOS",
-  "c800cb87b7a3067d": "Pantalla del emulador de Android",
-  "92c853549ed35b31": "Mostrar teléfono 3D",
-  "7eb3083321307c22": [
-    "Entrada desconectada (",
-    [
-      "detail"
-    ],
-    "), reconectando…"
-  ],
-  "5225ad17156cd5c7": "Entrada desconectada, reconectando…",
-  "2b998f08a74ca924": "Falló la transmisión.",
-  "a9c9ac8d192e9ac8": "Conectando el vídeo…",
-  "5a0a2b331e23188f": "Plano",
-  "27333e09aaf7ce13": "Esperando el vídeo del dispositivo…",
-  "ff9d14c71cfe9ba0": "Dispositivo del agente",
-  "ad766ee78d4207ae": [
-    [
-      "tool"
-    ],
-    ": versión ",
-    [
-      "version"
-    ],
-    ". Mostrar detalles"
-  ],
-  "31ad731a32e4dfe4": [
-    [
-      "tool"
-    ],
-    ": no instalado. Mostrar detalles"
-  ],
-  "95dc8e41958f66ae": [
-    [
-      "tool"
-    ],
-    ": versión desconocida. Mostrar detalles"
-  ],
-  "0ff2465b58b32b0c": "No instalado",
-  "43958d41c4759e96": "Versión desconocida",
-  "75fbeae8ec601c58": "Versiones no disponibles",
-  "43fcfd1dcb02d09d": "Versiones",
-  "5ed9495418623c58": "No se está ejecutando",
-  "277c54422507ab47": "Ninguna",
-  "23ff609ac6345c85": [
-    "Gestionado por ",
-    [
-      "owner"
-    ],
-    "."
-  ],
-  "0c3df6a672267e1c": "Las herramientas se actualizan automáticamente en este host cuando hace falta.",
-  "05f89c8c6ec39a3f": "En ejecución",
-  "1e3375e17e0b0704": "Requerida",
-  "a7f7db481296601d": "Instaladas",
-  "010a240f0d18e933": "No se han comprobado las versiones.",
-  "ba30007427030d21": "Ninguno",
-  "4c34950054e6bfaf": "Escala de grises",
-  "4616108b82f69568": "Rojo / verde (protanopía)",
-  "1d1ad81fc523bcc6": "Verde / rojo (deuteranopía)",
-  "d30cae1f132f6fe4": "Azul / amarillo (tritanopía)",
-  "fa8a5a7ee922e4dc": "Vertical",
-  "33422392a6f2d4e3": "Horizontal izquierda",
-  "f5e9ef7cbfee24ea": "Boca abajo",
-  "ca4e3950ab38133b": "Horizontal derecha",
-  "03db396549005c5a": "Cámara",
-  "b807a3aa7498cd0a": "Fotos",
-  "4dacb32f99ed46c8": "Contactos",
-  "d4891938718928e2": "Calendario",
-  "64e05c99a5b244fa": "Recordatorios",
-  "737973f21881169b": "Ubicación",
-  "09c824c2dfe2fb8c": "Notificaciones",
-  "c4ef799443971ddd": "Movimiento",
-  "da8bd88d16c6e986": "Biblioteca multimedia",
-  "8e95ce5ae72c41cc": "Face ID",
-  "3beca7be805e2714": "Actividad física",
-  "771edf0858cc6bb7": "San Francisco",
-  "be484be365626b36": "Nueva York",
-  "96a9111bc3fa6cef": "Londres",
-  "29ffdc53eef2674d": "Estocolmo",
-  "897ab4f1eaf1f32a": "Tokio",
-  "b91973365a9c9ca2": "Cerrar herramientas",
-  "57d944e8e35278d2": "Diagnóstico del host",
-  "d18d5cca3ef8c8a0": "App",
-  "dafe71617c4db2a2": "En primer plano",
-  "df1f1c41bacb6f2f": "https://… o myapp://",
-  "76d8d9d96e5597ac": "Abrir",
-  "0aff78eaee7cbb9e": "Bundle ID que iniciar",
-  "c12d7e8b5a746d3f": "Nombre del paquete que iniciar",
-  "9f601fccc54bd2e1": "Iniciar",
-  "2bccae03f036416f": "Simulador",
-  "48c33209546ba35a": "Emulador",
-  "6e5333e2ae0c75fd": "Apariencia",
-  "f4ae9e9654a0e0dc": "Tamaño del texto",
-  "0b93534fb5045600": "Filtro de color",
-  "8a180a194cd718f9": "Orientación",
-  "1acdad1899cb6e45": "Girar a…",
-  "89aff4aec6ed808a": "Reducir movimiento",
-  "2af2ae942fefe0ec": "Aumentar contraste",
-  "17a0b5c6314db438": "Reducir transparencia",
-  "99d8416db9c14812": "Mostrar bordes",
-  "b82ec43baf55cf6d": "Red",
-  "d41ca29da08b4323": "Accesibilidad",
-  "06982c843603cbbf": "Superponer los marcos de los elementos",
-  "eb6c7d708ea2dece": "Notificación push",
-  "b4a42c255cfd77b7": "Texto de la alerta",
-  "e17631514b1249e7": "Enviar",
-  "abf353ad9fc0ef97": "Desconocido",
-  "0765135698602fa1": "Latitud",
-  "36a71e4aa21e0b7a": "Longitud",
-  "90487122b9954f87": "Ubicación predefinida",
-  "6bb2c8872392ed0c": "ID de la app",
-  "3646ab3a86dc88c4": "Permiso",
-  "f2231c316818985c": "Herramientas",
-  "30f0893e7ddf0666": "Leyendo los ajustes del dispositivo…",
-  "a2a0374a53c10794": "Finalizar",
-  "85980d8ace94fa98": "Reiniciar",
-  "ece5fac73f96beae": "Claro",
-  "7fd44b542a653a6b": "Oscuro",
-  "3e2279215690835c": "Transparente",
-  "1af51695ca27cbc4": "Tintado",
-  "addfde53e4c79d62": "Abre primero una app.",
-  "281e7a169c6ed2e3": "Predefinida…",
-  "b25636e34aa41729": "Aplicar",
-  "f21eb735087bb231": "Borrar",
-  "d1d5cdab2a13c3de": "Conceder",
-  "224e9839195b63b2": "Revocar",
-  "8bea51fa3b1f895e": "Restablecer",
-  "9ee41ab9bd4f0d86": "Registro de eventos",
-  "ea2c2eef08b6ce84": "Aún no hay eventos.",
-  "3c36a7c887389a2b": "Falló la captura de pantalla. Vuelve a intentarlo.",
-  "d42b8c628ac8a27d": "Respuesta de plegado de Android inesperada.",
-  "c586847a4804bd0e": [
-    "Falló el comando de plegado (",
-    [
-      "status"
-    ],
-    ")."
-  ],
   "f3722f25e8b86480": "Eliminar comentario",
   "af7899e312a4e8a6": "Añade un comentario…",
   "2460963f1dc69e20": [
@@ -23090,6 +22528,7 @@
   "1c35fb6a7a485b6a": "Preparando la descarga del vídeo…",
   "f4595aabc7a61377": "Copiando la imagen…",
   "675567eb861d9bf5": "Falló la acción sobre el contenido.",
+  "4f612bf1873cfdc6": "Reintentando…",
   "646ebaacca16926c": "Reintentar vídeo",
   "2095109f28cf40e5": "Vista previa del vídeo no disponible",
   "9fb98cdaf4b1fde3": "Cargando el vídeo",
@@ -23139,6 +22578,7 @@
       "agent"
     ]
   ],
+  "bb13948928f4ce11": "Instalando…",
   "263bbf1f89b24081": [
     "Instalando · ",
     [
@@ -23819,7 +23259,6 @@
   "7a7799c708bace36": "Separar la vista previa en otra ventana",
   "301755cead3ee48c": "Cerrar la ventana separada",
   "10d51e27c7200d31": "Separar en otra ventana",
-  "f64edbc1f7a8bab3": "Vista previa flotante del dispositivo",
   "1ef799371d37970d": "Grabando la vista previa",
   "256a3b4f3e3f3ac8": "Abrir la vista previa en el panel derecho",
   "f2e0c3c599b75efd": "Reconectando la vista previa…",
@@ -26953,6 +26392,7 @@
   "e1ade8e1d15f6e0d": "Ilustración de Nightly",
   "e37677a15b1dc4dc": "Ilustración de Dev",
   "83e9890e28774019": "Etiqueta de versión",
+  "ba30007427030d21": "Ninguno",
   "fa19d6dfe885a810": "Cómodo",
   "82489df317cb56f7": "Ancho",
   "238e97d628be7d44": "Completo",
@@ -27731,6 +27171,7 @@
   "1e1898a41b16669f": "Seleccionado por T3 Code.",
   "5154ad8f04662671": "Ruta del binario de Codex",
   "3dade534f028d632": "No se pudo leer la ruta del runtime",
+  "0ff2465b58b32b0c": "No instalado",
   "9fe8ab688d5a67b8": "Ruta de CODEX_HOME",
   "4992466c2c61f2c6": "Configuración, sesiones y estado de Codex compartidos.",
   "cf362bc1264f9954": "Ruta del home de Codex",
@@ -27759,44 +27200,6 @@
   "c4e68ca143d1cb28": "Cambiar de cuenta",
   "d356add77d113720": "Desconectar",
   "ad6392ce4488c5dc": "Usar la CLI existente",
-  "a7c971fa72a5be93": "Dispositivos de T3 Connect",
-  "9cadf972da80c2d7": [
-    "¿Revocar ",
-    [
-      "name"
-    ],
-    "?"
-  ],
-  "495adccdce09ec07": "No se pudo revocar el dispositivo",
-  "485d8d60c22f0aaa": [
-    "Esperando aprobación ·",
-    " ",
-    {
-      "t": "span",
-      "i": 1,
-      "c": {
-        "i": 2,
-        "v": "v"
-      }
-    }
-  ],
-  "03bb02ededb84783": [
-    {
-      "i": 1,
-      "v": "v"
-    },
-    ". Apruébalo solo si el dispositivo que tienes delante muestra este código."
-  ],
-  "7c5eb60743d53f71": "Denegar",
-  "4fc92c62a4361578": [
-    "De confianza desde",
-    " ",
-    {
-      "i": 1,
-      "v": "v"
-    }
-  ],
-  "220872060b083701": "Aún no se ha conectado ningún dispositivo a través de T3 Connect.",
   "4de11659532e840c": "Falló",
   "1bd6cbce8aeaade3": "Sin comprobar",
   "7c40c7c6662797ee": "La API del portapapeles no está disponible al copiar el diagnóstico de la conexión.",
@@ -27946,7 +27349,6 @@
     ],
     " de este dispositivo?\nEsto olvida aquí su emparejamiento, sus credenciales y sus hilos en caché. Desactívalo en su lugar para mantenerlo guardado."
   ],
-  "9601411b66e0e2a4": "¿Revocar todos los demás clientes?",
   "f9c7065f2fcf5c40": "Activar el acceso a la red",
   "22bc67cd349cb76e": "No se pudo actualizar el backend de WSL.",
   "51ea846864fce77a": "No se pudo cambiar el backend de WSL",
@@ -28163,180 +27565,6 @@
     " min. Los agentes en ejecución se detienen al reiniciarse."
   ],
   "c56b618d212bf018": "Reiniciar y recuperar",
-  "2f712bd044f73b7d": "Comprobando entornos…",
-  "3da1c6c4ef6f1238": [
-    [
-      "failed"
-    ],
-    " de ",
-    [
-      "total"
-    ],
-    " fallaron"
-  ],
-  "9687446be04c134d": "Comprobaciones de conexión superadas",
-  "2c451ef753d87b29": "Comprobar el acceso antes de guardar",
-  "64513ec98c90736a": "Añadir host de dispositivos",
-  "75f97d2bfc2fef04": "Editar host de dispositivos",
-  "f348940aacff7c59": [
-    "Conectar desde ",
-    [
-      "environment"
-    ],
-    "."
-  ],
-  "fb08b2687233b3f1": [
-    [
-      "count",
-      "plural",
-      {
-        "one": [
-          "Conectar desde ",
-          [
-            "count"
-          ],
-          " entorno seleccionado."
-        ],
-        "other": [
-          "Conectar desde ",
-          [
-            "count"
-          ],
-          " entornos seleccionados."
-        ]
-      }
-    ]
-  ],
-  "6d4c94c88b159c3f": "usuario@host o alias SSH",
-  "132e8b3bf51eaaf2": "Predeterminado de la configuración SSH",
-  "e16c2dd39013fc32": "Predeterminado",
-  "9dbc8bb0779bb4c4": [
-    [
-      "summary"
-    ],
-    ". Resultados por máquina"
-  ],
-  "0868ef671189f03c": "Falló",
-  "11323027ec760800": "Se omiten los hosts de la misma máquina.",
-  "28dc849a7db65cd8": "Destino SSH",
-  "3b4e21681f58e79f": "Opciones de SSH",
-  "fb6aec30fa6cb71c": "Archivo de identidad",
-  "314f73e9224b0f02": "Opcional. Se resuelve por separado en cada entorno.",
-  "3c19380bfa6b6f38": "Probar conexión",
-  "0b94a344e96fcd76": "Ya disponible localmente",
-  "6f07262f55e55748": "Conectado",
-  "d0ff3301635f91ab": "Mostrar error",
-  "2a2a42b92a143046": "Este host de dispositivos ya no existe.",
-  "22ae7f418a124cfb": "Guardar host",
-  "95ba87d3f22e9cdd": "La lista de dispositivos puede estar incompleta",
-  "265a9156386708bf": "La lista de iOS puede estar incompleta",
-  "7d3639715128f7c7": "La lista de Android puede estar incompleta",
-  "1f8735dafa3ab66d": "Con errores",
-  "ad7f012e7aa29f5f": [
-    "Esta conexión no puede cambiar los ajustes de ",
-    [
-      "environments"
-    ],
-    "."
-  ],
-  "0917ba52475693ba": "El host de dispositivos no se quitó de todos los entornos",
-  "d5e5bfb6d22434ec": "El host de dispositivos no se guardó en todos los entornos",
-  "05e7a14f18a2bd72": "No se guardó el host de dispositivos",
-  "59b2ca74daa522a1": "El host de Expo no se quitó de todos los entornos",
-  "a99a4d9b381db58c": "El host de Expo no se guardó en todos los entornos",
-  "45a0bc211c695e67": "El host de Simlock no se guardó en todos los entornos",
-  "45d907abe3f0b2b6": "El host de Simlock no se quitó de todos los entornos",
-  "bbc8c49a486ca959": [
-    [
-      "count",
-      "plural",
-      {
-        "one": [
-          [
-            "host"
-          ],
-          ": falló ",
-          [
-            "count"
-          ],
-          " de ",
-          [
-            "total"
-          ],
-          " entornos"
-        ],
-        "other": [
-          [
-            "host"
-          ],
-          ": fallaron ",
-          [
-            "count"
-          ],
-          " de ",
-          [
-            "total"
-          ],
-          " entornos"
-        ]
-      }
-    ]
-  ],
-  "af3cbefebb560df6": [
-    [
-      "host"
-    ],
-    ": comprobaciones de conexión superadas"
-  ],
-  "73dca59d0f6bef83": "falló",
-  "fb297f2e39e7f83f": "Conectado o ya disponible localmente en cada entorno seleccionado.",
-  "cbc8c349c33c0b8b": "Más",
-  "53a7e2c8c19a08f3": "Quitar",
-  "a111e8475a8d7c76": "Simuladores locales",
-  "636d82a780b3cda2": "Simuladores y emuladores instalados en la máquina de cada entorno.",
-  "c7851820e43780a1": "Simuladores y emuladores instalados en la máquina de este entorno.",
-  "ac96ea66e02257ee": "Probando conexión",
-  "49fbb69dc6e9af91": "No se puede conectar",
-  "b29f24537a1881ef": "Orígenes de dispositivos",
-  "9c72ac25f8113732": "Disponible",
-  "9cc5b1693651040e": "No disponible",
-  "e8f6b55327ac71ed": [
-    [
-      "source"
-    ],
-    ": ",
-    [
-      "platform"
-    ],
-    " disponible"
-  ],
-  "2644167696e563e0": [
-    [
-      "source"
-    ],
-    ": ",
-    [
-      "platform"
-    ],
-    " no disponible"
-  ],
-  "28ae40441a7b3ab3": [
-    [
-      "platform"
-    ],
-    " disponible en algunos"
-  ],
-  "d12a179efc5bf053": [
-    [
-      "platform"
-    ],
-    " no disponible"
-  ],
-  "66d57dda38bd60f6": "No configurado en esta máquina.",
-  "f5b66c481aa3e4df": "Editar",
-  "3b20ef0670ae4b0b": "Máquina por SSH",
-  "121ccffacb6b8c6d": "Simuladores de Expo",
-  "130b55a1410a8030": "Pool de Simlock (alfa)",
   "1936a63ac805b25d": "La API del portapapeles no está disponible al copiar el ID de traza.",
   "03820481d442c134": "No se pudo copiar el ID de traza al portapapeles.",
   "72a07b3f7c9cb16d": "Subproceso",
@@ -28526,50 +27754,6 @@
   "90bdd3b254b5264a": "Span",
   "6b3e8bc1f3ded083": "Mensaje",
   "e638ba944fde98c2": "Traza",
-  "b7081d2139dc9690": [
-    "Sesión iniciada como ",
-    [
-      "account"
-    ],
-    " con el token de acceso guardado aquí."
-  ],
-  "093313bf5d058a1a": [
-    "Sesión iniciada como ",
-    [
-      "account"
-    ],
-    " con EXPO_TOKEN en el servidor."
-  ],
-  "3c13e8661fe5ee4c": [
-    "Sesión iniciada como ",
-    [
-      "account"
-    ],
-    " con el eas login del servidor."
-  ],
-  "5f6aaaac8ca19fe2": "Introduce una referencia de secreto válida.",
-  "3b5d8e9f36218fc6": "Los minutos de inactividad deben ser menos que los minutos de sesión.",
-  "3ef6796d2484c64f": "Ponle una etiqueta al host y límites dentro de los rangos indicados.",
-  "8b85290a208e569e": "Añadir host de Expo",
-  "0af5347acc9ee0af": "Editar host de Expo",
-  "35a8914ed3a5e295": "Token de acceso de Expo",
-  "e2308f51e089a1a7": "Opcional",
-  "10836f7feddfb797": "Borrar token de acceso",
-  "5b82a3d7ae2b8358": "Comprobando la cuenta de Expo…",
-  "fdebafe2d78433fd": "Comprueba la cuenta de Expo antes de elegir un proyecto.",
-  "ec3eb511c34cda27": "Proyecto de Expo",
-  "1baa22111971cf0c": "Del proyecto del hilo",
-  "7dbd8301a6cf363b": "Sesiones simultáneas",
-  "77ec4337a4da955d": "Minutos de sesión",
-  "e51c447fc7c634c6": "Minutos de inactividad",
-  "b9ff041d93ad97fa": "El servidor del entorno inicia sesión en Expo y arranca las sesiones. Sin un token aquí, usa EXPO_TOKEN y después su eas login.",
-  "49c88c3463114ac9": "Token de acceso de Expo",
-  "4fa923fdbe2e528a": "Comprobar cuenta",
-  "8d048506cc1c0046": "Proyecto de Expo",
-  "4edb4b5da168c9b7": "Del proyecto del hilo",
-  "a0115a6c72e4a254": "Las sesiones se facturan a la cuenta de Expo del proyecto. \"Del proyecto del hilo\" lee extra.eas.projectId de la configuración de la app del proyecto.",
-  "0e195fc3051aab63": "Los simuladores de Expo necesitan una cuenta de Expo de pago. Una sesión dura hasta 115 minutos y se detiene antes si está inactiva durante los minutos de inactividad, así que estos deben ser menos que los minutos de sesión.",
-  "51871067d54921fa": "Al guardar se reinicia este host y se detienen sus sesiones en curso.",
   "36e52cafc2686202": "Conéctate a este entorno para cambiar su icono.",
   "3668294eefc55e68": "Tu sesión en este entorno no puede cambiar sus ajustes.",
   "9296fad97c2a6585": "detectado",
@@ -29293,17 +28477,6 @@
   "990d57f287b68a18": "Al hacer clic en un enlace de pull request se abre en T3 Code. Desactívalo para abrir los enlaces de pull requests como cualquier otro enlace, en tu host de git.",
   "7db68e9926f245ec": "Restablecer abrir pull requests en T3 Code al valor predeterminado",
   "90aa1603550454ad": "Abrir pull requests en T3 Code",
-  "62017ef7b25bf4cd": "Los ajustes de dispositivos no se guardaron en todos los entornos",
-  "1fa14cc049b3d8bc": [
-    "No se pudo actualizar ",
-    [
-      "environments"
-    ],
-    "."
-  ],
-  "b54d5742ca89d371": "Actualizar",
-  "7d9ac56125829eb1": "Comprobar versiones",
-  "5be9c337d69e3d16": "Acceso de agentes a dispositivos",
   "94ef5d5a3b46989b": "Permite que los agentes de este proyecto usen el navegador compartido. Se aplica la próxima vez que se inicie la sesión del agente.",
   "b8769de4131b9f99": "Permite que los agentes usen el navegador compartido. Los proyectos pueden anularlo.",
   "02115dc63dd76d95": "Restablecer el acceso predeterminado al navegador al valor predeterminado",
@@ -29341,31 +28514,17 @@
     ]
   ],
   "0a50dcfccedd6ac3": "Conéctate a un entorno para borrar los datos del perfil",
+  "2f712bd044f73b7d": "Comprobando entornos…",
   "f0d321812ac7d718": "Quitando…",
   "f49e36698fbde6b1": "Quitar perfil",
   "f63f7adfba08c279": "No se pudo abrir Ajustes del Sistema",
   "973682dea38b30bc": "Abre manualmente Privacidad y seguridad → Acceso total al disco.",
+  "fe07417ad744e88c": "Acceso de los agentes",
   "6ab3d09cfcebe160": "Navegación",
   "b67fe984ae0fbbf8": "Grabaciones",
   "fedb5397301d3392": "Llenar panel",
   "2fdc83ad8b55eb11": "Adaptable",
   "cf05007f2ba8ad42": "Girar",
-  "862a3e2e99dfadb6": [
-    "Abre simuladores y emuladores en el panel Dispositivo. Hub:",
-    " ",
-    {
-      "t": "DeviceToolVersions",
-      "i": 1
-    }
-  ],
-  "151f86b6dcd56244": [
-    "Las nuevas sesiones de agente pueden abrir y controlar estos dispositivos. agent-device:",
-    " ",
-    {
-      "t": "DeviceToolVersions",
-      "i": 1
-    }
-  ],
   "093c68324c1b1280": "Añadir perfil",
   "1f404c456e5b2a0b": "Perfil en blanco",
   "d7671e975097e9e4": "Has alcanzado el límite de perfiles",
@@ -29468,6 +28627,7 @@
   "962a7e8880b61bed": "Proyecto",
   "f5293dc1049d47c1": "Cuadro de mensaje",
   "356ea4cc1804d63c": "Vista previa y diff",
+  "6e5333e2ae0c75fd": "Apariencia",
   "4b286598d9c558e5": "Otros",
   "4a8e8711b4bc9801": "Cuadro de mensaje: acción contraria a poner en cola o redirigir",
   "e576e5296c0e150a": "Cuadro de mensaje: iniciar en segundo plano",
@@ -29664,23 +28824,11 @@
   "d3866ead082d14e5": "Añadir atajo de teclado",
   "d4345c90894a3220": "Abrir keybindings.json",
   "e56a8d51219efaa0": "Ningún atajo de teclado coincide con tu búsqueda.",
-  "30744965b7824336": "Desactivado",
-  "67b629d0f2dcabdb": "Cuando lo pida",
-  "7649181bd2173f19": "Automático",
-  "a0027242afc82925": "Los agentes no envían comentarios al equipo de T3.",
-  "a5660eb857f3a3e2": "Cuando lo pides, los agentes te muestran un breve informe sobre T3 Code y lo envían al equipo de T3 si lo apruebas.",
-  "f3bab99c3035d8e4": "Los agentes también informan por su cuenta de los problemas que encuentran en T3 Code, como una herramienta de T3 que falla.",
   "9d32746c0e493ffb": "Beta",
-  "305873990baf4738": "Agrupa los hilos de la barra lateral en carpetas de proyecto. Los hilos fijados quedan arriba, y Pospuestos y Resueltos quedan debajo de las carpetas.",
-  "ccc1e5c173b087a2": "Barra lateral simple (agrupar por proyecto)",
   "450a2adc716f74ab": "Mantén juntos en la barra lateral los hilos relacionados de esta máquina, con hilos de otros proyectos y máquinas. Sus agentes pueden leer y cambiar los grupos. Actívalo en cada máquina. Mientras está desactivado, sus hilos conservan sus grupos, pero nada los muestra.",
   "2f50aa20dc2b1bf0": "Grupos de hilos",
-  "d15c3375b72fa1de": "Muestra los hilos de las carpetas en dos líneas: el título y, debajo, los elementos que colocas en la tarjeta de hilo de la barra lateral en Apariencia.",
-  "6601877529f4e924": "Filas de carpeta en dos líneas",
   "3c308ae0ad70a2b1": "Haz clic derecho en un hilo para abrirlo en su propia ventana.",
   "d5955ff43dc976f4": "Ventanas emergentes de hilos",
-  "53d1365efb943e75": "Comparte un hilo con un invitado que lo ve en directo en un navegador y envía mensajes que tú apruebas. Inicia sesión en T3 Connect para usar enlaces de invitado.",
-  "8d64869059ad6f90": "Enlaces de invitado",
   "1c1929d5704758d3": "Entornos vinculados",
   "612cd1682e2c6ea7": "Ejecuta flujos de trabajo de varios pasos a partir de archivos en la carpeta workflows del directorio T3 de este servidor. Ábrelos desde la paleta de comandos. Mientras está desactivado, no se ejecuta nada de esa carpeta; las ejecuciones esperan hasta que se vuelva a activar.",
   "b43641ed4dc3539a": "Flujos de trabajo",
@@ -29692,21 +28840,8 @@
   "ab8c13ed56c1c28b": "Sugerir el siguiente prompt",
   "4674823505f89562": "Los agentes acceden a los servidores MCP HTTP a través de T3 Code, que inicia sesión en ellos y mantiene la sesión fuera de la configuración del agente. Los servidores con sesión iniciada en otro lugar vuelven a iniciarla aquí. Los hilos abiertos cambian cuando su agente se reinicia.",
   "889c35cc22f62748": "Pasarela MCP",
-  "a9a30551ce8c448f": "Hosts de dispositivos Simlock",
   "852caba091be79ab": "En un Mac, clona los nuevos worktrees desde un checkout en caché en la carpeta de inicio de T3 en lugar de escribir cada archivo. Usa el checkout normal de Git cuando no puede. Al desactivarlo se elimina la caché.",
   "eaa192350a5a77de": "Checkout rápido de worktrees",
-  "c883c4e2a030429c": "Las máquinas seleccionadas usan distintos modos de comentarios de agentes.",
-  "81db114dcfa23e26": "Comentarios de agentes",
-  "ec7623deed751c05": [
-    "Comparte un hilo con un invitado que lo ve en directo en un navegador y envía mensajes que tú apruebas. Requiere T3 Connect: inicia sesión y vincula esta máquina en",
-    " ",
-    {
-      "t": "Link",
-      "i": 1,
-      "c": "Compartir y acceso"
-    },
-    ". Al desactivarlo se detienen todos los enlaces de invitado."
-  ],
   "bff0033ea41eb38e": [
     "Permite que los agentes de aquí trabajen en tus otras máquinas, y los de ellas aquí. Actívalo en cada máquina y luego vincúlalas en",
     " ",
@@ -29716,24 +28851,6 @@
       "c": "Conexiones"
     },
     ". Mientras esté desactivado, no se inicia nada nuevo a través de un vínculo; las tareas en curso terminan."
-  ],
-  "ce6a3933a976ac7e": [
-    "Permite que el panel Dispositivo alquile simuladores y emuladores de tu propio",
-    " ",
-    {
-      "t": "a",
-      "i": 1,
-      "c": "Simlock"
-    },
-    " ",
-    "pool, añadido en",
-    " ",
-    {
-      "t": "Link",
-      "i": 2,
-      "c": "Dispositivos"
-    },
-    ". Es una versión alfa que puede cambiar o fallar. T3 Code nunca instala Simlock."
   ],
   "3836976622328d61": "Qué pueden hacer allí los agentes de aquí",
   "b20c269e7ad96f42": "Un agente nunca tiene allí más acceso que su propio modo aquí. Por debajo del acceso total, solo puede cambiar los hilos que inició este vínculo, no los hilos, proyectos ni ajustes propios de esa máquina.",
@@ -30161,15 +29278,6 @@
   "0be6b2546df12f66": "Detener",
   "7dbd7e8943e8931f": "Abriendo micrófono…",
   "efa31f38b611e912": "No se pudo reproducir esta grabación. Vuelve a grabar.",
-  "5e863511e8af63b1": "iPhone y iPad",
-  "9c44d877725e13a7": "Conéctate a tu servidor desde el teléfono o la tableta.",
-  "a70037f5ab490816": [
-    "Enlace de ",
-    [
-      "store"
-    ]
-  ],
-  "cdcdc54a444a3636": "Escanéalo con la cámara del teléfono.",
   "4d8e39af5dac3ee2": "Todos los idiomas",
   "a08041ce01ad26cd": "Buscar modelos",
   "09239b357ef4f844": [
@@ -30453,13 +29561,6 @@
   "fcb3e06b291f007b": "El título del proyecto no puede estar vacío",
   "beb08f0a87c17a7a": "No se pudo renombrar el proyecto",
   "fcd608ad734737d9": "No se pudo actualizar el icono del proyecto",
-  "e74d12d1f5e705c4": [
-    "No se pudo quitar \"",
-    [
-      "title"
-    ],
-    "\""
-  ],
   "f6847180c0cc3391": [
     "Quitar el checkout ",
     [
@@ -30473,6 +29574,7 @@
   "1381f649a54865d2": "Nombre",
   "82b10d50406f35b8": "El nombre compartido de este grupo de proyectos en la barra lateral y en las listas de hilos.",
   "5c0bce378e4ca231": "Restablecer el nombre del proyecto al valor predeterminado",
+  "7649181bd2173f19": "Automático",
   "6776ca527dd2a19f": "Restablecer el icono del proyecto al valor predeterminado",
   "5529e66f8d55eb10": "Elige un icono para el proyecto",
   "93e0eb836924340b": "Elige un archivo de icono para el proyecto",
@@ -30540,6 +29642,7 @@
   "8e73b883d41d4102": "Desactivado",
   "f6a91589456cca50": "Aprobado",
   "c92657bb7f2293ff": "Necesita aprobación",
+  "224e9839195b63b2": "Revocar",
   "f1e5c1be1ac92361": "Aprobar",
   "fcb5f3c4d4753326": "Esta conexión no puede aprobar comandos. Usa un cliente que pueda usar el terminal.",
   "8e312c92e9aaa529": "Elige un proyecto para gestionar su nombre, icono, checkouts y acciones.",
@@ -30969,6 +30072,7 @@
     ],
     "."
   ],
+  "dd52aea15db9ef48": "Dispositivos",
   "d9a5354fa8141ace": "Dispositivo no disponible",
   "048f85ecd7dc17b2": "Vuelve a conectar este dispositivo para configurar su proveedor o selecciona otro dispositivo.",
   "1270f500ab82a525": "No hay dispositivos conectados",
@@ -31470,6 +30574,7 @@
   "addc78bb457301d6": "Bytes de almacenamiento",
   "dbcb24b060cb8669": "Bytes lógicos",
   "002cdca641ce0cb6": "Todos los bytes de E/S",
+  "abf353ad9fc0ef97": "Desconocido",
   "890cdce94f210444": [
     [
       "count",
@@ -31709,9 +30814,6 @@
   ],
   "e3f32bcf2e8f7f4e": "Bytes lógicos por operación",
   "1f9cf5bf4b81c465": "Los contadores nativos identifican qué proceso lee o escribe. Estos contadores de nivel de aplicación identifican operaciones conocidas de T3 para poder relacionar los picos de procesos con rutas concretas de persistencia y registro.",
-  "e3349eb2353ee27c": "La aprobación de nuevos dispositivos está desactivada, así que un dispositivo revocado con sesión iniciada en tu cuenta de T3 Connect puede volver a conectarse por sí solo.",
-  "080160002915c666": "Requerir aprobación para dispositivos nuevos",
-  "73dd0f86f5363431": "El dispositivo tiene que aprobarse aquí antes de poder volver a conectarse.",
   "7df42b68a7c35187": [
     "Reconectando: ",
     [
@@ -31809,24 +30911,6 @@
   ],
   "72d9ee76f49fdc3f": "Ocultar rutas",
   "ef20582ba8216c2d": "Quitar de este dispositivo…",
-  "aaa7548f8f1caed4": [
-    "Túnel conectado. Dale esta URL a un agente alojado, como ChatGPT: ",
-    [
-      "url"
-    ]
-  ],
-  "eda6494582f84615": [
-    "T3 Connect no está disponible ahora. Un agente alojado podrá usar esta URL cuando se recupere el túnel: ",
-    [
-      "url"
-    ]
-  ],
-  "1172f362d3063199": [
-    "Dale esta URL a un agente alojado, como ChatGPT: ",
-    [
-      "url"
-    ]
-  ],
   "f43cde9caafdd870": [
     "Dale esta URL a un agente que se ejecute en esta máquina: ",
     [
@@ -31839,43 +30923,10 @@
       "url"
     ]
   ],
-  "b8f44a763ace96d3": "Activar T3 Connect",
-  "fc5549cab6822df0": "Tu sesión no tiene permiso para gestionar el acceso a T3 Connect.",
-  "9b086ada248a0cfa": "T3 Connect vinculado",
-  "74d6d38817869b6c": "Túnel de T3 Connect desactivado",
-  "7ef07a30b9120e57": "T3 Connect desvinculado",
-  "9ce3c5d5f38998ec": "Este entorno está disponible a través de T3 Connect.",
-  "5fe066e3511629ad": "Se quitó el túnel gestionado. La publicación de la actividad de agentes sigue activada.",
-  "6268eb400821094a": "Este entorno ya no está disponible a través de T3 Connect.",
-  "5039c51daa949346": "Actividad de agentes activada",
-  "bb7518996f4e5b4a": "Actividad de agentes desactivada",
-  "1dd3bbf9648270cd": "Este entorno dejará de publicar la actividad de agentes.",
-  "9e1e1979787e6e67": "Webhooks retenidos sin conexión",
-  "2cab47bc07d1607d": "Los webhooks ya no se retienen",
-  "f871334ad1caf132": "T3 Connect guarda las solicitudes de webhook hasta 24 horas mientras este entorno está sin conexión.",
-  "286fdd2dd3d73246": "Las solicitudes a un entorno sin conexión ahora fallan. Lo que ya esté retenido se sigue entregando.",
-  "edb54d5ea6d50d9e": "Inicia sesión para que este entorno esté disponible en tus otros dispositivos a través de T3 Connect.",
-  "4f96b56e5ee2e4dc": "Este entorno se quitó de T3 Connect. Actívalo para volver a vincularlo.",
-  "ab9e1df2e5b6ad0b": "T3 Connect está activado, pero otros dispositivos no pueden llegar a este entorno.",
-  "62af7bbbac72b205": "T3 Connect está activado. Aún no se ha comprobado la accesibilidad.",
-  "fecead165d17a845": "T3 Connect no está sincronizado. Este entorno solo está vinculado para publicar la actividad de agentes, así que otros dispositivos no pueden conectarse. Activa T3 Connect para repararlo.",
-  "96c9afd98d0a44c0": "Este entorno se quitó de T3 Connect. Ejecuta `t3 connect link` en el host para volver a vincularlo.",
-  "a34cfac991ecd766": "Ejecuta `t3 connect link` en el host y después reinicia T3 Code allí.",
-  "6e2e0ba1e1976ebf": "Inicia sesión para enviar la actividad a las notificaciones móviles y a las Actividades en directo.",
-  "ca17332d83eb1bd3": "Envía la actividad a las notificaciones móviles y a las Actividades en directo sin T3 Connect.",
-  "d7034d415686736e": "Publicar la actividad de agentes en los clientes móviles",
-  "27a7289166eacd48": "Guarda las solicitudes de webhook hasta 24 horas mientras este entorno está sin conexión y después las entrega. Desactivado: T3 Connect solo reenvía las solicitudes y no guarda nada.",
-  "5f669fd5872b89f4": "Retener las solicitudes de webhook mientras este entorno está sin conexión",
-  "3d1d92c9a884cd2a": "Exigir aprobación para nuevos dispositivos de T3 Connect",
-  "3bcb3fc1a1c35db7": "Tu sesión no tiene permiso para gestionar el acceso.",
-  "02e1b594e2acb6ed": "T3 Connect",
-  "74e07ef595e2da40": "Para editar estos ajustes, empareja esta conexión con los permisos Ver relay y Gestionar relay.",
-  "381a8aa201ad37bb": "Haz clic en «Añadir entorno» para emparejar otro entorno, o conecta uno desde T3 Connect.",
   "65bd4de1da736b95": "Haz clic en «Añadir entorno» para emparejar otro entorno.",
   "579a261154e2db62": "Copiar URL de MCP",
   "4a1e6124e121d54f": "Copiar ID de traza",
   "ffd3cdd328e21c9d": "Copiar",
-  "8693499e957364d1": "Obtener más túneles",
   "903d91cbbe864b52": "No hay entornos remotos guardados",
   "b7ea7dfbb8ca647c": "Do",
   "eaa3e59bdbab5a0c": "Lu",
@@ -32127,6 +31178,7 @@
       "i": 1
     }
   ],
+  "f5b66c481aa3e4df": "Editar",
   "f2a687289f3b3c81": "Entregas",
   "fdf273ca647a967f": "Eliminar",
   "bb8f728be563f991": [
@@ -32231,6 +31283,7 @@
       "label"
     ]
   ],
+  "5f6aaaac8ca19fe2": "Introduce una referencia de secreto válida.",
   "5207923ffaa3ba45": [
     "Voz · ",
     [
@@ -32288,6 +31341,8 @@
   "26fa470bd81ee396": "Estos permisos se aplican a la conexión actual de este cliente.",
   "1782dacf498be3dc": "Convenciones del repositorio",
   "06365705636b0fb8": "Conventional Commits",
+  "30744965b7824336": "Desactivado",
+  "67b629d0f2dcabdb": "Cuando lo pida",
   "f9f3f5a213e56730": "Nunca",
   "747a2a601e144c99": "Modelo de generación de texto",
   "a0eb7688cfcce321": "Modelo de escritura para el control de versiones",
@@ -32410,60 +31465,6 @@
   "f3941fb9826ff5bc": "Estado y mensajes",
   "a6256e93c82bea1a": "Todo",
   "44f0287ad13c4ac1": "Nunca",
-  "2fcaef7c15ea7ab2": "No se pudo confirmar la actualización",
-  "a03f1edc7c67a30c": "Falló la confirmación de la actualización.",
-  "d37284be709c98cf": "No se pudo instalar la actualización",
-  "922783a6b2755f58": "Falló la instalación.",
-  "3ef224a6d1edb064": "No se pudo buscar actualizaciones",
-  "3bd99f4244a51051": "Falló la búsqueda de actualizaciones.",
-  "a2574f8f3909bcee": "Descargar",
-  "4785cb44c3a35f8c": "Actualizado",
-  "93a0de7f3ff8287b": "Buscar actualizaciones",
-  "68898ceffcc969e0": "Actualización disponible.",
-  "074d225fd9ccdd66": "Versión actual de la aplicación.",
-  "57c78e9c8d07f649": [
-    [
-      "policy"
-    ],
-    " Las compilaciones Nightly no están disponibles; cambia a Stable para seguir recibiendo actualizaciones."
-  ],
-  "ca076b96fd7c5815": [
-    [
-      "policy"
-    ],
-    " Las compilaciones Nightly no están disponibles."
-  ],
-  "26ce9e63ab01b36f": [
-    [
-      "count",
-      "plural",
-      {
-        "one": [
-          [
-            "count"
-          ],
-          " máquina aún ejecuta ",
-          [
-            "track"
-          ],
-          "."
-        ],
-        "other": [
-          [
-            "count"
-          ],
-          " máquinas aún ejecutan ",
-          [
-            "track"
-          ],
-          "."
-        ]
-      }
-    ]
-  ],
-  "f6e315143348a1ff": "Cambia esta app y todas las máquinas conectadas cuya base de datos admita la versión de destino.",
-  "22ebda96e6e5d30b": "Canal de actualizaciones",
-  "8e331bd08e2e005e": "Cambia el canal de versiones de la app alojada.",
   "36c7621ada1896ee": "Elementos de navegación",
   "660d62a2c17be79f": "Tema",
   "0acdabe0cc54abe7": "Seguir al sistema",
@@ -32477,12 +31478,7 @@
   "34e6a30e96e3a25c": "Agrupación de proyectos",
   "c1ad7ceaf68ebad5": "Orden de proyectos",
   "557a6e22489fb58d": "Sección En curso",
-  "2cbe9321e5d8acd4": "Resolver automáticamente los hilos inactivos",
-  "388f38e8ab00ab3f": "Mantener los hilos con PR",
-  "b30df6c651944a20": "Resolver automáticamente los hilos fusionados",
   "0b9bf3c26e587da8": "Reanudar tras los límites de uso",
-  "f969738f6417c716": "Posponer hasta que se restablezcan los límites",
-  "d5110e041bd41b25": "Opciones de posponer",
   "ce4c1599719b5fd0": "Ajuste de línea",
   "50ae4184e50fc9f0": "Contexto del cuadro de mensaje",
   "5b0e2687bc15a535": "Filas de hilos de la barra lateral",
@@ -32495,6 +31491,7 @@
   "606a5e428d8689d7": "Comportamiento de los seguimientos",
   "a31a6194d7041928": "Abrir subagentes y chats laterales en",
   "9ef3a733ac26bb62": "Llamadas a herramientas en el chat",
+  "139cd10615b7ea9f": "Expand thinking process",
   "a9790e6e86fd66cb": "Anuncios del lector de pantalla",
   "b885cead8901c361": "Título de ventana para el lector de pantalla",
   "6e01051c277edcf0": "Streaming de respuestas",
@@ -32521,7 +31518,7 @@
     "."
   ],
   "ca14743711c0ef6a": "No se pudieron restaurar los ajustes del tema",
-  "6fe6f36c8f891637": "Días de inactividad antes de resolver automáticamente",
+  "09c824c2dfe2fb8c": "Notificaciones",
   "6274c9c302ffafc6": "Barra lateral",
   "d3fcfd3978110b84": "Restablecer la agrupación de proyectos al valor predeterminado",
   "dc07aa37cbf0c321": "Agrupación de proyectos",
@@ -32611,6 +31608,8 @@
   "67ade6d93560c517": "Lector de pantalla",
   "f81a46ae2bdf1781": "Oculta los comandos, ediciones y búsquedas que ejecutan los agentes. Ocultar las correctas mantiene los fallos. Zen solo muestra las respuestas finales. Las aprobaciones, preguntas y errores siempre se muestran.",
   "d9507e2ba61f5d8a": "Restablecer las llamadas a herramientas en el chat al valor predeterminado",
+  "b62ccba87f1d82b4": "Automatically expand thinking steps and stream reasoning content inline in chat.",
+  "791284849e08aeef": "Reset expand thinking process to default",
   "c805c04e419a7bda": "Lo que oye un lector de pantalla del hilo abierto: el inicio de un turno, cuando te necesita y su final. Estado y mensajes añade lo que el agente escribe antes de su último mensaje. Todo añade cada paso.",
   "968e6c674606ef15": "Restablecer los anuncios del lector de pantalla al valor predeterminado",
   "e105b889a58b66db": "Empieza el título de la ventana con el estado del hilo, como Necesita aprobación, y su nombre, para que los lectores de pantalla los lean primero al cambiar de app. Las barras de tareas, las pantallas compartidas y los registradores de tiempo también lo ven.",
@@ -32638,16 +31637,7 @@
   "45d2bd7dfbb9f73a": "Restablecer el directorio base para añadir proyectos al valor predeterminado",
   "54eb3ed5fa2972b7": "Los clones van a github.com/owner/repo dentro de la carpeta de arriba, como en ghq.",
   "87925bc70e6eb4fb": "Restablecer clonar en carpetas del host al valor predeterminado",
-  "487cb8e319034ca3": "Posponer",
   "537b13fd9a0e132a": "Reanuda automáticamente los hilos cuando se restablecen sus límites de uso. Puedes cancelar la reanudación automática en cada hilo.",
-  "a2311e0445c5d648": "Pospone los hilos hasta que se restablezcan sus límites de uso. Activa la reanudación automática para que el agente continúe tras el restablecimiento.",
-  "c3f360650bc87130": "Resolver automáticamente",
-  "228fbe1ed8abbc08": "Resuelve un hilo cuando se fusiona su pull request. Las pull requests cerradas se siguen resolviendo automáticamente.",
-  "044afcb0ca6a65e0": "Restablecer la resolución automática al fusionar al valor predeterminado",
-  "b15891e39aabdcdc": "Los hilos de la barra lateral sin actividad durante este tiempo se resuelven automáticamente.",
-  "f04a742044ab187f": "Restablecer la resolución automática al valor predeterminado",
-  "35529621835469c0": "Cualquier actividad nueva quita automáticamente un hilo de resueltos.",
-  "a615ef88ebb1a9d0": "La inactividad no resuelve los hilos con pull request. Fusionar y cerrar sí.",
   "2817cd8f9d90912d": "Generación de texto",
   "2853fd05d87932f7": "Para los títulos de hilos y otros textos generados. El control de versiones tiene su propio ajuste. Los generadores de texto de Proveedores también aparecen aquí.",
   "539e8eba01e1978b": "Restablecer el modelo de generación de texto al valor predeterminado",
@@ -32674,24 +31664,14 @@
     ],
     ". Algunos ajustes y funciones siguen su política."
   ],
+  "074d225fd9ccdd66": "Versión actual de la aplicación.",
   "f21837892a7c1322": "Consulta tus agentes, importa proyectos y configura tu teléfono.",
   "4caaafb5bd6e5556": "Legal",
-  "3f03f3e80b3c8c28": "Cómo tratamos tus datos, incluidos los datos de uso del producto seudonimizados que recopila T3 Code.",
-  "839480a750be0623": [
-    "Cómo tratamos tus datos. ",
-    [
-      "telemetryOff"
-    ]
-  ],
   "54519fa37a8ba2b2": "Avisos de las dependencias, recursos y herramientas opcionales que usa T3 Code.",
-  "e39a57514be028e9": "Revisar",
-  "7c0512387c3a42ea": "Estable",
-  "3476687eaa175b32": "Nightly",
-  "0dde92a0e2d0258a": "Última",
   "cbf6a6bbc17e75e1": "Muestra un aviso cuando otro hilo termina, falla o necesita una respuesta o aprobación mientras la app está en primer plano.",
   "83ca942c7163904f": "Combina los repositorios coincidentes de distintos entornos.",
   "609da998ca13521e": "Orden de los proyectos en el selector de la barra lateral y en la paleta de comandos.",
-  "b4c541137a76b351": "Agrupa los hilos activos y en seguimiento en la sección En curso. Vuelven arriba de la bandeja de entrada cuando te necesitan. La barra lateral simple (en Experimentos) no tiene sección En curso.",
+  "cdfd32ad4d328c61": "Fold working and monitoring threads into a Working section. They return to the top of the inbox when they need you.",
   "e815f49e5abedcfd": "Pregunta antes de desfijar un hilo de la sección de fijados.",
   "41210f99adeeba78": "Pide un segundo clic en la acción de archivar antes de archivar un hilo.",
   "84f3d2cefc8d2a74": "Pregunta antes de eliminar un hilo y su historial de chat.",
@@ -32711,7 +31691,6 @@
   "126a28a1ad4b2d57": "Conecta un entorno para elegir su modelo de generación de texto.",
   "5fe5a45199fa9c07": "No hay proveedores de generación de texto disponibles.",
   "99ceba64591c9257": "Ver diagnóstico",
-  "66647e8c8123a51f": "Ver política",
   "6d59e1e516e53d17": "Ver licencias",
   "717fd012104018c8": "Archivado",
   "d797fbfe831c7e34": "Abrir todos los entornos",
@@ -32988,85 +31967,6 @@
   "fa7abddc6635a0c7": "Vista previa",
   "25432b92f63341de": "Aleatorio",
   "819b8358f449c6c2": "Altura de fila",
-  "c29d5f2a4c4e6870": "Añadir host de Simlock",
-  "7e36fa960692e061": "Editar host de Simlock",
-  "f605747d4ffbc063": "El servidor de cada entorno seleccionado alquila dispositivos de tu gateway de Simlock con su propio token de agente y los libera cuando se cierran.",
-  "7f192f48583b5dd5": "El servidor del entorno alquila dispositivos de tu gateway de Simlock y los libera cuando se cierran.",
-  "911b93b1f5237e0a": [
-    "Token de agente · ",
-    [
-      "label"
-    ]
-  ],
-  "497919553714c876": "Token de agente",
-  "884e8ccb9b7453fb": "Dispositivos simultáneos",
-  "39c1d8fd019489ba": "Minutos de alquiler",
-  "52b2b7d96f633199": "Un alquiler termina al cumplirse los minutos de alquiler, aunque esté en uso.",
-  "42da61ecf8b5e15a": "Un alquiler termina al cumplirse los minutos de alquiler, aunque esté en uso. Al guardar se reinicia este host, lo que libera sus dispositivos.",
-  "4ec0de91eee41e29": [
-    "Usando el token de agent-device de esta máquina (",
-    [
-      "signedInAs"
-    ],
-    ")."
-  ],
-  "589fd089a068b764": [
-    "Aceptado como ",
-    [
-      "signedInAs"
-    ],
-    "."
-  ],
-  "b4490fea03b670c8": "Borrar token de agente",
-  "5e2462b7cffbb1ec": "URL del gateway",
-  "421783b2de6419f4": [
-    "Alquila, controla y transmite dispositivos. Crea uno por entorno con",
-    " ",
-    {
-      "t": "code",
-      "i": 1,
-      "c": "simlock --gateway token create --role agent"
-    },
-    ", o déjalo en blanco para añadirlo más tarde. Un token en blanco usa el",
-    " ",
-    {
-      "t": "code",
-      "i": 2,
-      "c": "AGENT_DEVICE_DAEMON_AUTH_TOKEN"
-    },
-    " de la máquina cuando su",
-    " ",
-    {
-      "t": "code",
-      "i": 3,
-      "c": "AGENT_DEVICE_DAEMON_BASE_URL"
-    },
-    " es este gateway."
-  ],
-  "74f3dd9df612bf6b": [
-    "Alquila, controla y transmite dispositivos. Crea uno con",
-    " ",
-    {
-      "t": "code",
-      "i": 1,
-      "c": "simlock --gateway token create --role agent"
-    },
-    ", o déjalo en blanco para añadirlo más tarde. Un token en blanco usa el",
-    " ",
-    {
-      "t": "code",
-      "i": 2,
-      "c": "AGENT_DEVICE_DAEMON_AUTH_TOKEN"
-    },
-    " de la máquina cuando su",
-    " ",
-    {
-      "t": "code",
-      "i": 3,
-      "c": "AGENT_DEVICE_DAEMON_BASE_URL"
-    },
-    " es este gateway."
-  ],
   "aea955d43377a7fc": "Comprobando capturas…",
   "47c140553625f808": "No compatible con esta plataforma.",
   "b86ef3ff81126e2d": "Actívalo para configurar las capturas.",
@@ -33202,6 +32102,7 @@
   "ac7de7ef2de8a7ff": "Configurar capturas",
   "69a369f4b19909de": "Grabación de pantalla",
   "aa1b8a90a7b8453e": "Captura la ventana que estás usando.",
+  "d41ca29da08b4323": "Accesibilidad",
   "ee651b1d47da38e8": "Incluye texto y controles de la app capturada.",
   "29f56c2d422b090a": "Opcional. Incluye texto y controles de la app capturada.",
   "53f76ee2090045cd": "Permisos del atajo",
@@ -33221,68 +32122,6 @@
   "cb2d986e3d65b30a": "Incluido con T3 Code. No hace falta descargar nada.",
   "e67452f247cc5272": "Desactivar extensión",
   "199401965e68b97b": "Quitar asistente de captura",
-  "1da20f6040c60f86": [
-    [
-      "count",
-      "plural",
-      {
-        "one": "hora",
-        "other": "horas"
-      }
-    ]
-  ],
-  "4982cc81f15d2b83": [
-    [
-      "count",
-      "plural",
-      {
-        "one": "día",
-        "other": "días"
-      }
-    ]
-  ],
-  "14c0cbf099871015": "En",
-  "449d7c48b8113f6a": "Hoy",
-  "e5ff1b8fe8ba62ee": "Opciones de todos los menús de posponer, de la más próxima a la más lejana. Los días de la semana indican el siguiente después de hoy.",
-  "afdaed9cb0f89a4b": "Restablecer las opciones de posponer al valor predeterminado",
-  "66a753ad66627601": "Ya pasó por hoy",
-  "39ec5f23729e7744": "Duplicado de una opción de arriba",
-  "63bd95277a1e654f": "Misma hora que una opción de arriba",
-  "82d83c6a4bb63a77": [
-    "Opción de posponer ",
-    [
-      "number"
-    ]
-  ],
-  "278d44d3935722d1": [
-    "Quitar la opción de posponer ",
-    [
-      "number"
-    ]
-  ],
-  "2ac620aaa9462e5e": "Los menús solo ofrecen Personalizado…",
-  "ae45aa87831dc0de": [
-    "Menú actual: ",
-    [
-      "options"
-    ]
-  ],
-  "ddeef0c04500cfb2": "Cuándo",
-  "826fef78c75deb51": "a las",
-  "f2fa64d0e10aef83": "Hora",
-  "1da5390b7fc0b145": "Reducir",
-  "a9d12fc831bed0a8": "Cantidad",
-  "fb81ab8ccef840ae": "Aumentar",
-  "dfaf91038762f8cb": "Unidad",
-  "61c679fe5bf0e3ee": "Añadir opción",
-  "deba65f5e2f62288": [
-    "Hasta ",
-    {
-      "i": 1,
-      "v": "v"
-    },
-    " opciones"
-  ],
   "1d75773b5a1e5557": "Cuenta oculta",
   "963b4ce2bc568961": [
     "Alternar visibilidad de la cuenta de control de versiones: ",
@@ -33744,6 +32583,7 @@
   "a075d846d0c9faef": "Carpeta donde se crean los nuevos worktrees, en cualquier unidad, como D:\\worktrees o ~/worktrees. Los worktrees existentes se quedan donde están. Déjalo vacío para usar la carpeta de inicio de T3.",
   "d8db23c37e3b4683": "Restablecer la ubicación de los worktrees al valor predeterminado",
   "06488e13efb35ebc": "Ubicación de los worktrees",
+  "bfe26ebd9eb97d4f": "Predeterminado",
   "95e2dbc011342486": [
     "Reducir ",
     [
@@ -34841,60 +33681,6 @@
       "title"
     ]
   ],
-  "f185179de4cad4e1": [
-    "No se encontró la última versión de ",
-    [
-      "label"
-    ],
-    " en el registro npm de este entorno."
-  ],
-  "6809d46f90948c8f": "Comprobando versiones…",
-  "9009d3dd5fa62bb6": [
-    "No se pudo cambiar a ",
-    [
-      "label"
-    ]
-  ],
-  "c92ee2b4eb62994b": [
-    "Esta app no descargó nada, ni ",
-    [
-      "version"
-    ],
-    " ni una más reciente."
-  ],
-  "f33eefd0ed491c5f": [
-    "Esta app descargó ",
-    [
-      "downloaded"
-    ],
-    ", no ",
-    [
-      "version"
-    ],
-    " ni una más reciente."
-  ],
-  "203b0c7de6b8a59b": [
-    "¿Cambiar a ",
-    [
-      "label"
-    ],
-    "?"
-  ],
-  "b12bea69716ccd10": "Las actualizaciones de esta app están desactivadas aquí, así que reinstálala tú para cambiar.",
-  "b5e89aa812a44aa8": "Si T3 Code no se vuelve a abrir tras reiniciarse, ábrelo de nuevo.",
-  "af1ffbe630449b72": [
-    "Cambiar a ",
-    [
-      "label"
-    ]
-  ],
-  "3f2a49a89d19f97d": [
-    "Cambiar a ",
-    {
-      "i": 1,
-      "v": "v"
-    }
-  ],
   "72c93eccca3a0af2": "No hay fuentes de uso configuradas.",
   "2a942f0bc16dcc63": "Fuente de cuotas HTTP",
   "d0c48c036ea14b08": [
@@ -35191,38 +33977,6 @@
     ],
     "\" se usa dos veces."
   ],
-  "5f56e603cfa1d39e": "Varios hosts coinciden con este destino SSH. Selecciona el entorno para editar sus hosts.",
-  "95718a00df63ac3d": "Simuladores de Expo",
-  "7d2a93d7aab29b08": [
-    "Hasta ",
-    [
-      "sessions",
-      "plural",
-      {
-        "one": [
-          [
-            "sessions"
-          ],
-          " sesión"
-        ],
-        "other": [
-          [
-            "sessions"
-          ],
-          " sesiones"
-        ]
-      }
-    ],
-    " a la vez, cada una detenida tras ",
-    [
-      "maxMinutes"
-    ],
-    " min o ",
-    [
-      "idleMinutes"
-    ],
-    " min de inactividad"
-  ],
   "d0e96f3fe761fab8": "Endpoint de API personalizado",
   "8666717172688da8": "Comprobando el estado del proveedor",
   "e855a298a345f695": "Esperando a que el servidor informe de los detalles de instalación y autenticación.",
@@ -35450,6 +34204,7 @@
   "aba29d437ae25c42": "Preferencias",
   "6eefc4a4a2fea182": "Código",
   "b35682794f0edef1": "Conexiones",
+  "cbc8c349c33c0b8b": "Más",
   "b9ffed6cd6a28aed": [
     "Cuentas y token de ",
     [
@@ -35500,25 +34255,19 @@
   "c545435b9a68df44": "combinar repositorios coincidentes entornos barra lateral",
   "39194bef4bf64ce3": "ocultar mostrar barra lateral pestañas solicitudes de incorporación incidencias uso",
   "097214df6550b5b2": "ordenar proyectos barra lateral manual creados recientes",
-  "f1057208d1899124": "posponer valores predefinidos horas más tarde esta noche mañana la próxima semana recordar",
-  "79cc709a153be9b7": "uso cuota límite de uso restablecer reactivar recuperar continuar",
   "97159b8f9c3349a4": "uso cuota límite de uso restablecer recuperar continuar",
   "cac7d70a0cd22347": "ocultar agrupar en ejecución seguimiento hilos bandeja de entrada barra lateral estante en curso",
-  "743dda5e37bdd614": "beta carpetas proyecto árbol barra lateral clásica",
   "cb6e8342b756a092": "beta grupo hilos relacionados barra lateral máquinas",
-  "43eeee8c6cc810b8": "beta barra lateral simple boring sidebar filas de carpetas multilínea rama pull request detalles",
   "0419a86dcbff1088": "beta popout emergente separar flotante independiente hilo ventana",
   "87826b0c9c56666e": "ocultar llamadas a herramientas comandos ediciones búsquedas registro de trabajo actividad chat silencioso zen solo respuestas finales",
+  "0e12f243c8b5edf6": "thinking reasoning thought process expand stream show live default",
   "c5fe746ec731243f": "accesibilidad a11y lector de pantalla nvda jaws voiceover orca narrador voz anunciar leer en voz alta mensajes actividad pasos",
   "6a6e92b79568d715": "accesibilidad a11y lector de pantalla nvda jaws voiceover orca narrador título de ventana título de pestaña alt tab barra de tareas estado del hilo orden en curso aprobación",
-  "88a0f175a2ee5030": "beta compartir invitado invitar enlace compañero ver t3 connect túnel",
   "5100b41c18d510a4": "beta vincular otra máquina vps agentes pares trabajar allí delegar",
   "250a9fc4b7e8bbda": "beta flujo de trabajo workflow ejecuciones duraderas automatización pasos programación webhook carpeta",
   "ad9c3407cab83d7a": "workflow flujo historial retención eliminar antiguas ejecuciones omitidas webhook history retention skipped runs",
   "7e4e0b984dd8e00d": "beta tab autocompletar predecir siguiente mensaje claude codex texto fantasma",
   "68cb5aca87d53d1d": "beta mcp servidor pasarela gateway iniciar sesión oauth token claude codex conector proxy",
-  "6c09c8eca7fa5da8": "Hosts de dispositivos Simlock (alfa)",
-  "f64cfb78d6194173": "beta alfa simlock callstack simulador emulador ios android grupo préstamo gateway",
   "53893f6abff70b43": "beta worktree rápido checkout clonar apfs copy-on-write caché macos velocidad",
   "7980d0b2268783f3": "enviar audio del micrófono dictado destino voz habla stt transcripción entorno máquina consentimiento privacidad nube OpenAI Grok OpenRouter",
   "e7099a2abf7a2773": "tts texto a voz hablar leer en voz alta voz reproducción Grok OpenRouter ElevenLabs",
@@ -35539,14 +34288,10 @@
   "52acf53fb73c5091": "probar micrófono audio reproducción loopback grabar nivel de entrada",
   "5d7351a5d05c8872": "Probar modelo",
   "4ee4305040332225": "probar voz habla modelo transcripción reconocimiento",
-  "6038bf222888a552": "barra lateral inactividad días sin actividad automáticamente",
   "94f4f71d712505e4": "claude contexto compactación inactivo caché tokens uso resumen reanudar",
-  "3792d438dd71b999": "pull request fusionar cerrada automáticamente barra lateral",
-  "6481013eafb34fdb": "pull request inactividad resolución automática fusionar cerrar barra lateral",
-  "f1c5283ef348ebb4": "hilo tiempo de espera actividad barra lateral",
   "06fc34ffaa476b64": "notificación sonido alerta finalización respuesta aprobación escritorio",
   "e53926e46882fb86": "notificación aviso emergente finalización respuesta aprobación error",
-  "5ac8ffe5a0115823": "locale traducción english inglés deutsch alemán español spanish français francés português portugués brasil brasileño chino 中文 japonés 日本語 coreano 한국어 ruso русский sueco swedish svenska sprache idioma langue 语言 言語 언어 язык",
+  "529f5410f2e5af78": "locale translation english chinese 中文 语言",
   "c63e9a5eafa16acb": "uso límites barras dirección usado restante cuota porcentaje",
   "c07429ef849c64c3": "marca de tiempo reloj configuración regional sistema navegador so 12 horas 24 horas",
   "91e5a5c66217e7d0": "salida token párrafo en búfer esperar turno heredado",
@@ -35577,19 +34322,13 @@
   "d5a157cc8a5c372f": "confirmación app de escritorio salir directo mantener doble clic pulsar dos veces",
   "2446344cc0192553": "títulos de hilos generados control de versiones contenido proveedor predeterminado",
   "d503b7b5c884e329": "títulos de hilos generados prompt estilo personalizado nombres renombrar regenerar",
-  "4a586e2689f2d497": "acerca de buscar actualizaciones descargar instalar actualizar versión",
-  "44d8a71d6a8af6ff": "canal de versiones estable latest nightly preliminar",
+  "bb30ba19480bd92b": "about version application",
   "57e546f4a6e5972e": "Comando t3",
   "53950e7deed2d40e": "cli terminal shell ruta instalar línea de comandos",
-  "91b2507cf21becbe": "App móvil",
-  "9fd00997254ee3c0": "teléfono tableta iPhone iPad iOS Android App Store Google Play QR",
   "85f5f7c3376675f8": "Página de bienvenida",
   "52cc0414cbdbfbcf": "bienvenida configuración primer inicio primeros pasos agentes importar proyectos",
-  "c3bdc69d53bbc007": "Política de privacidad",
-  "0c46d104588a93ed": "telemetría analítica datos de uso seguimiento legal desactivar",
   "4a235d1b7925d25e": "OTel OTLP telemetría exportar endpoints registros trazas métricas Grafana",
   "ed563ada609c0b4a": "registros trazas procesos historial de recursos fallos spans cpu memoria",
-  "6d39b0ef101b8992": "informe error problema t3 equipo enviar comentarios agentes herramientas automático cuando lo pida",
   "5201b8c26ff58c79": "atajos de teclado teclas rápidas comandos combinaciones json",
   "fd99201d73f2bd1d": "ventana captura captura de pantalla",
   "e3a45cb8f4591ace": "Incluir el texto de la app",
@@ -35608,12 +34347,6 @@
   "d0a704131bf21945": "herramientas tools mcp servidor añadir editar quitar iniciar sesión cerrar sesión oauth gateway conector token revocar",
   "152ac21fae301582": "importar mcp servidores claude codex grok cursor kiro antigravity configuración",
   "9218dce2812c9f0d": "permitir desactivar activar abrir controlar herramientas de vista previa sesiones proyecto anulación",
-  "81aca3de1b2118ca": "hosts de dispositivos ssh remoto mac mini identidad clave conexión eas expo nube simlock grupo gateway simuladores locales",
-  "13af20be1cca2a7e": "Los agentes pueden usar dispositivos",
-  "6acc981c55b72099": "permitir simulador emulador ios android controlar herramientas sesiones",
-  "d619bbb1d51bb16b": "Usar dispositivos",
-  "3b5beae9541e613b": "hub de dispositivos simulador emulador ios android instalar iniciar versión",
-  "1b2f5a8deec6762f": "simulador compatibilidad xcode android studio sdk avd runtime",
   "57f4ae0cbcf14d19": "Perfiles del navegador",
   "dde823a184dc8596": "Perfil predeterminado del navegador",
   "a271d28a9b70a68d": "vista previa tamaño ancho alto dispositivo escritorio móvil girar",
@@ -35648,13 +34381,8 @@
   "9664d6196205ab00": "exponer backend remoto emparejamiento máquina local interfaces host reiniciar",
   "e40a92cba662a890": "serve magicdns endpoint remoto seguro red",
   "da569a02e37e8e7a": "windows subsistema linux distro segundo servidor proyectos detener backend de windows reiniciar solo wsl",
-  "8e35418e7d8df684": "túnel gestionado nube otros dispositivos remoto túneles límite t3 chat",
   "cbd886a9eb4918dc": "URL de MCP",
   "7d0153532b939385": "agentes externos chatgpt claude codex alojado bot oauth servidor dirección copiar",
-  "837fdf5088c8882a": "t3 connect dispositivos aprobar denegar confiar revocar código de emparejamiento seguridad cuenta",
-  "8ff171e5aaff7018": "Retener webhooks sin conexión",
-  "60669bf712200346": "webhook automatizaciones sin conexión cola buzón t3 connect",
-  "2871d7ead7da3488": "móvil notificaciones push actividades en directo live activities nube túnel",
   "918229b38ab2c831": "Túnel de vista previa",
   "f3ad6fb1c4a347e5": "localhost loopback reenvío de puertos abrir en este dispositivo pestañas navegador transmitir seguridad port forwarding",
   "c9830652a255727f": "conexiones servidor backend local remoto acceso administrativo permisos ámbito enlaces de emparejamiento código qr clientes autorizados sesiones revocar endpoint",
@@ -35669,87 +34397,6 @@
   "f1d6eafab620f7a8": "nueva bóveda de 1password op cli cuenta",
   "3ef2f40a87c9dfca": "Hilos archivados",
   "bdf0ae3b21ae39bf": "restaurar reabrir historial eliminado proyectos",
-  "848e3a957d60d93d": "Ponle una etiqueta al host.",
-  "86b5603ea9b67297": "Introduce el origen del gateway, como https://gateway.example.ts.net:4700.",
-  "95cd621651262be3": "Mantén los límites dentro de los rangos indicados.",
-  "af80860428ffb6be": [
-    [
-      "count",
-      "plural",
-      {
-        "one": [
-          "Hasta ",
-          [
-            "count"
-          ],
-          " dispositivo a la vez, cada uno liberado tras ",
-          [
-            "minutes"
-          ],
-          " min"
-        ],
-        "other": [
-          "Hasta ",
-          [
-            "count"
-          ],
-          " dispositivos a la vez, cada uno liberado tras ",
-          [
-            "minutes"
-          ],
-          " min"
-        ]
-      }
-    ]
-  ],
-  "9ca6dc8dd0127c29": "El canal de actualizaciones no cambió.",
-  "62a91a077eb715c2": [
-    "Esta app encontró ",
-    [
-      "found"
-    ],
-    ", que es anterior a ",
-    [
-      "version"
-    ],
-    ". Inténtalo de nuevo en unos minutos."
-  ],
-  "0a00f9710fca6bfb": [
-    "Esta app no encontró ninguna compilación de ",
-    [
-      "version"
-    ],
-    " que instalar."
-  ],
-  "041ee8b4635da2e2": [
-    "Todas las máquinas conectadas ya están en ",
-    [
-      "label"
-    ],
-    "."
-  ],
-  "e8008eac68e87309": [
-    "Ninguna máquina puede cambiar a ",
-    [
-      "label"
-    ],
-    " ahora."
-  ],
-  "a771da0f0109a587": [
-    "Todas las máquinas conectadas ya están en ",
-    [
-      "label"
-    ],
-    ". Esto solo guarda el canal."
-  ],
-  "8e37da8f57090188": [
-    "Ninguna máquina puede cambiar a ",
-    [
-      "label"
-    ],
-    " ahora. Esto solo guarda el canal."
-  ],
-  "1591611d81463719": "Esta conexión no puede probar los hosts de dispositivos.",
   "abf442f5d96ccc55": "No se pudieron guardar las acciones del proyecto",
   "6e3ed65e6d847101": "No hay ninguna máquina disponible o se está guardando otro cambio de acciones.",
   "6122526b8479a6bd": "No se guardaron las acciones",
@@ -36154,7 +34801,12 @@
   "013b586a2034d312": "Reiniciar para actualizar",
   "bf51e139bf7b5f36": "No se pudo descargar la actualización",
   "f2b9f0ec0a0cdd88": "No se pudo iniciar la descarga de la actualización",
+  "d37284be709c98cf": "No se pudo instalar la actualización",
   "090e7070ddac5217": "Buscando actualizaciones…",
+  "2fcaef7c15ea7ab2": "No se pudo confirmar la actualización",
+  "a03f1edc7c67a30c": "Falló la confirmación de la actualización.",
+  "3ef224a6d1edb064": "No se pudo buscar actualizaciones",
+  "3bd99f4244a51051": "Falló la búsqueda de actualizaciones.",
   "8c7ca771b5379228": "No se pudo actualizar todo",
   "59872434619c8cae": [
     [
@@ -36224,6 +34876,32 @@
       "v": "v"
     }
   ],
+  "fb78f5321e05ec0d": [
+    "Delete all sessions and local session files in worktree \"",
+    [
+      "label"
+    ],
+    "\" (",
+    [
+      "count"
+    ],
+    ")?"
+  ],
+  "2dcfed864dea1128": "This permanently deletes all T3 Code conversation history and local native session files (~/.claude/projects/...), and cannot be undone. Worktree files on disk are kept.",
+  "08d566aa00c6ba33": [
+    "Delete all sessions and local session files in project \"",
+    [
+      "title"
+    ],
+    "\" (",
+    [
+      "count"
+    ],
+    ")?"
+  ],
+  "d85b60bf974a9633": "This permanently deletes all T3 Code conversation history and local native session files (~/.claude/projects/...), and cannot be undone. Project files on disk are kept.",
+  "450ba58267fa3018": "Failed to delete sessions",
+  "5d0b870943a4bfaa": "Delete all sessions and local files…",
   "bd552766bcbbe3b3": "App de escritorio",
   "d34613bf880c6c24": "Nada que actualizar",
   "9f1635a2f4fa4dad": [
@@ -37446,6 +36124,7 @@
     " a un modelo"
   ],
   "c36548f319d7bfff": "nuevo modelo",
+  "e2308f51e089a1a7": "Opcional",
   "734122215c56149a": [
     "Precio de ",
     [

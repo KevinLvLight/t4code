@@ -993,6 +993,11 @@ export const DESKTOP_FILE_EXCLUSIONS = [
   "!**/node_modules/@anthropic-ai/claude-agent-sdk-*/**/*",
   "!**/*.map",
   "!**/*.d.cts",
+  "!apps/server/dist/client/assets/*.glb",
+  "!apps/server/dist/client/assets/*docx*wasm*",
+  "!apps/server/dist/client/assets/*pptx*wasm*",
+  "!apps/server/dist/client/assets/*xlsx*wasm*",
+  "!apps/server/dist/client/assets/Noto*.zst",
   "!apps/desktop/resources/browser-secret",
   "!apps/desktop/resources/browser-secret/**/*",
   "!apps/desktop/prod-resources/browser-secret",
@@ -1048,6 +1053,11 @@ export const WINDOWS_SERVER_ASAR_IGNORE_GLOBS = [
   "**/node_modules/.bin",
   "**/node_modules/.bin/**",
   "**/*.map",
+  "**/apps/server/dist/client/assets/*.glb",
+  "**/apps/server/dist/client/assets/*docx*wasm*",
+  "**/apps/server/dist/client/assets/*pptx*wasm*",
+  "**/apps/server/dist/client/assets/*xlsx*wasm*",
+  "**/apps/server/dist/client/assets/Noto*.zst",
 ] as const;
 
 export function resolveWindowsServerAsarIgnoreGlobs(arch: typeof BuildArch.Type) {
@@ -2874,7 +2884,7 @@ export const createBuildConfig = Effect.fn("createBuildConfig")(function* (
             "**/node_modules/@transcribe-cpp/**/*.{dylib,so,so.*}",
             // Independent ZIP entries let the Mac updater reuse these assets across ASAR changes.
             ...(platform === "mac"
-              ? ["apps/server/dist/client/assets/*.{otf,ttf,woff,woff2,glb}"]
+              ? ["apps/server/dist/client/assets/*.{otf,ttf,woff,woff2}"]
               : []),
           ],
         }),

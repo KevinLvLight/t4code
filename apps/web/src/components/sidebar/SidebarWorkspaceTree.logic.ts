@@ -60,13 +60,21 @@ export function buildWorkspaceTree(input: {
   readonly environmentId: EnvironmentId | null;
   readonly projectGroups: readonly SidebarProjectSnapshot[];
   readonly threads: readonly EnvironmentThreadShell[];
+  readonly knownThreads?: readonly EnvironmentThreadShell[];
   readonly nativeTree: AgentSessionListTreeResult | null;
   readonly searchQuery?: string;
 }): readonly WorkspaceTreeProjectNode[] {
-  const { environmentId, projectGroups, threads, nativeTree, searchQuery = "" } = input;
+  const {
+    environmentId,
+    projectGroups,
+    threads,
+    knownThreads = threads,
+    nativeTree,
+    searchQuery = "",
+  } = input;
   const query = searchQuery.trim().toLowerCase();
 
-  const threadsById = new Set<ThreadId>(threads.map((t) => t.id));
+  const threadsById = new Set<ThreadId>(knownThreads.map((t) => t.id));
   const projectMap = new Map<
     string,
     {

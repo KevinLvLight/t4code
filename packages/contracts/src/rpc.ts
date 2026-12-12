@@ -131,8 +131,14 @@ import {
   WorkspaceTaskFolderResult,
 } from "./workspaceFolders.ts";
 import {
+  AgentSessionDeleteNativeInput,
+  AgentSessionDeleteNativeResult,
+  AgentSessionDeleteWorkspaceSessionsInput,
+  AgentSessionDeleteWorkspaceSessionsResult,
   AgentSessionDismissSessionInput,
   AgentSessionDismissSessionResult,
+  AgentSessionForkInput,
+  AgentSessionForkResult,
   AgentSessionImportInput,
   AgentSessionImportProjectChangedError,
   AgentSessionImportProjectNotFoundError,
@@ -382,27 +388,6 @@ import {
   PreviewSessionSnapshot,
 } from "./preview.ts";
 import {
-  DeviceActionInput,
-  DeviceCloseInput,
-  DeviceConfigureInput,
-  DeviceDetail,
-  DeviceDetailInput,
-  DeviceError,
-  DeviceListInput,
-  SshDeviceHostConfig,
-  DeviceEasAccount,
-  DeviceEasAccountError,
-  DeviceEasAccountInput,
-  DeviceSimlockIdentity,
-  DeviceSimlockIdentityError,
-  DeviceSimlockIdentityInput,
-  DeviceHostSummary,
-  DeviceOpenInput,
-  DeviceServiceState,
-  DeviceSession,
-  DeviceShutdownInput,
-} from "./device.ts";
-import {
   ServerConfigStreamEvent,
   DesktopUpdateCommitInput,
   OtlpEndpointCheckInput,
@@ -553,6 +538,9 @@ export const WS_METHODS = {
   agentSessionsListTree: "agentSessions.listTree",
   agentSessionsGetLineage: "agentSessions.getLineage",
   agentSessionsImportSession: "agentSessions.importSession",
+  agentSessionsForkSession: "agentSessions.forkSession",
+  agentSessionsDeleteNativeSession: "agentSessions.deleteNativeSession",
+  agentSessionsDeleteWorkspaceSessions: "agentSessions.deleteWorkspaceSessions",
   agentSessionsDismissSession: "agentSessions.dismissSession",
   assetsCreateUrl: "assets.createUrl",
   assetsPersistChatAttachments: "assets.persistChatAttachments",
@@ -622,17 +610,6 @@ export const WS_METHODS = {
   previewReportProfiles: "preview.reportProfiles",
   previewReportStatus: "preview.reportStatus",
   previewStopLocalServer: "preview.stopLocalServer",
-
-  deviceConfigure: "device.configure",
-  deviceList: "device.list",
-  deviceTestHost: "device.testHost",
-  deviceEasAccount: "device.easAccount",
-  deviceSimlockIdentity: "device.simlockIdentity",
-  deviceOpen: "device.open",
-  deviceClose: "device.close",
-  deviceShutdown: "device.shutdown",
-  deviceDetail: "device.detail",
-  deviceAction: "device.action",
 
   serverProbe: "server.probe",
   serverGetConfig: "server.getConfig",
@@ -795,7 +772,6 @@ export const WS_METHODS = {
   subscribePreviewEvents: "subscribePreviewEvents",
   subscribeHtmlPreviewTheme: "subscribeHtmlPreviewTheme",
   subscribeDiscoveredLocalServers: "subscribeDiscoveredLocalServers",
-  subscribeDeviceState: "subscribeDeviceState",
   subscribeServerConfig: "subscribeServerConfig",
   subscribeServerLifecycle: "subscribeServerLifecycle",
   subscribeAuthAccess: "subscribeAuthAccess",
@@ -1948,6 +1924,34 @@ const WsAgentSessionsImportSessionRpc = Rpc.make(WS_METHODS.agentSessionsImportS
   ]),
 });
 
+const WsAgentSessionsForkSessionRpc = Rpc.make(WS_METHODS.agentSessionsForkSession, {
+  payload: AgentSessionForkInput,
+  success: AgentSessionForkResult,
+  error: Schema.Union([
+    AgentSessionNotFoundError,
+    AgentSessionScanError,
+    EnvironmentAuthorizationError,
+  ]),
+});
+
+const WsAgentSessionsDeleteNativeSessionRpc = Rpc.make(
+  WS_METHODS.agentSessionsDeleteNativeSession,
+  {
+    payload: AgentSessionDeleteNativeInput,
+    success: AgentSessionDeleteNativeResult,
+    error: Schema.Union([AgentSessionScanError, EnvironmentAuthorizationError]),
+  },
+);
+
+const WsAgentSessionsDeleteWorkspaceSessionsRpc = Rpc.make(
+  WS_METHODS.agentSessionsDeleteWorkspaceSessions,
+  {
+    payload: AgentSessionDeleteWorkspaceSessionsInput,
+    success: AgentSessionDeleteWorkspaceSessionsResult,
+    error: Schema.Union([AgentSessionScanError, EnvironmentAuthorizationError]),
+  },
+);
+
 const WsAgentSessionsDismissSessionRpc = Rpc.make(WS_METHODS.agentSessionsDismissSession, {
   payload: AgentSessionDismissSessionInput,
   success: AgentSessionDismissSessionResult,
@@ -2278,71 +2282,6 @@ const WsSubscribeDiscoveredLocalServersRpc = Rpc.make(WS_METHODS.subscribeDiscov
     configuredUrls: Schema.optional(ConfiguredLocalServerUrls),
   }),
   success: DiscoveredLocalServerList,
-  error: EnvironmentAuthorizationError,
-  stream: true,
-});
-
-const WsDeviceTestHostRpc = Rpc.make(WS_METHODS.deviceTestHost, {
-  payload: SshDeviceHostConfig,
-  success: DeviceHostSummary,
-  error: Schema.Union([DeviceError, EnvironmentAuthorizationError]),
-});
-
-const WsDeviceEasAccountRpc = Rpc.make(WS_METHODS.deviceEasAccount, {
-  payload: DeviceEasAccountInput,
-  success: DeviceEasAccount,
-  error: Schema.Union([DeviceEasAccountError, EnvironmentAuthorizationError]),
-});
-
-const WsDeviceSimlockIdentityRpc = Rpc.make(WS_METHODS.deviceSimlockIdentity, {
-  payload: DeviceSimlockIdentityInput,
-  success: DeviceSimlockIdentity,
-  error: Schema.Union([DeviceSimlockIdentityError, EnvironmentAuthorizationError]),
-});
-
-const WsDeviceListRpc = Rpc.make(WS_METHODS.deviceList, {
-  payload: DeviceListInput,
-  success: DeviceServiceState,
-  error: Schema.Union([DeviceError, EnvironmentAuthorizationError]),
-});
-
-const WsDeviceConfigureRpc = Rpc.make(WS_METHODS.deviceConfigure, {
-  payload: DeviceConfigureInput,
-  success: DeviceServiceState,
-  error: Schema.Union([DeviceError, EnvironmentAuthorizationError]),
-});
-
-const WsDeviceOpenRpc = Rpc.make(WS_METHODS.deviceOpen, {
-  payload: DeviceOpenInput,
-  success: DeviceSession,
-  error: Schema.Union([DeviceError, EnvironmentAuthorizationError]),
-});
-
-const WsDeviceCloseRpc = Rpc.make(WS_METHODS.deviceClose, {
-  payload: DeviceCloseInput,
-  error: Schema.Union([DeviceError, EnvironmentAuthorizationError]),
-});
-
-const WsDeviceShutdownRpc = Rpc.make(WS_METHODS.deviceShutdown, {
-  payload: DeviceShutdownInput,
-  error: Schema.Union([DeviceError, EnvironmentAuthorizationError]),
-});
-
-const WsDeviceDetailRpc = Rpc.make(WS_METHODS.deviceDetail, {
-  payload: DeviceDetailInput,
-  success: DeviceDetail,
-  error: Schema.Union([DeviceError, EnvironmentAuthorizationError]),
-});
-
-const WsDeviceActionRpc = Rpc.make(WS_METHODS.deviceAction, {
-  payload: DeviceActionInput,
-  success: DeviceDetail,
-  error: Schema.Union([DeviceError, EnvironmentAuthorizationError]),
-});
-
-const WsSubscribeDeviceStateRpc = Rpc.make(WS_METHODS.subscribeDeviceState, {
-  payload: Schema.Struct({}),
-  success: DeviceServiceState,
   error: EnvironmentAuthorizationError,
   stream: true,
 });
@@ -2921,6 +2860,9 @@ export const WsRpcGroup = RpcGroup.make(
   WsAgentSessionsListTreeRpc,
   WsAgentSessionsGetLineageRpc,
   WsAgentSessionsImportSessionRpc,
+  WsAgentSessionsForkSessionRpc,
+  WsAgentSessionsDeleteNativeSessionRpc,
+  WsAgentSessionsDeleteWorkspaceSessionsRpc,
   WsAgentSessionsDismissSessionRpc,
   WsAssetsCreateUrlRpc,
   WsAssetsPersistChatAttachmentsRpc,
@@ -2977,17 +2919,6 @@ export const WsRpcGroup = RpcGroup.make(
   WsSubscribeHtmlPreviewThemeRpc,
   WsPreviewStopLocalServerRpc,
   WsSubscribeDiscoveredLocalServersRpc,
-  WsDeviceConfigureRpc,
-  WsDeviceListRpc,
-  WsDeviceTestHostRpc,
-  WsDeviceEasAccountRpc,
-  WsDeviceSimlockIdentityRpc,
-  WsDeviceOpenRpc,
-  WsDeviceCloseRpc,
-  WsDeviceShutdownRpc,
-  WsDeviceDetailRpc,
-  WsDeviceActionRpc,
-  WsSubscribeDeviceStateRpc,
   WsSubscribeServerConfigRpc,
   WsSubscribeServerLifecycleRpc,
   WsSubscribeAuthAccessRpc,

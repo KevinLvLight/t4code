@@ -77,7 +77,6 @@ import {
   useOptionalSplitView,
 } from "../../navigation/splitView.ts";
 import type { DetailRoutes } from "../../routes.ts";
-import { useDeviceSupportEnabled, useThreadDevicePreviewCount } from "../../state/device.ts";
 import { orchestrationEnvironment } from "../../state/orchestration.ts";
 import { useCanMoveThreads } from "../../state/peerLinks.ts";
 import { useServerBrowserEnabled, useThreadServerBrowserTabCount } from "../../state/preview.ts";
@@ -119,7 +118,6 @@ import {
 import { BrowserPreviewScreen, useOpenBrowserPreview } from "../browser/BrowserPreviewScreen.tsx";
 import { LocalPreviewScreen } from "../browser/LocalPreviewScreen.tsx";
 import { ThreadBrowserFloat } from "../browser/ThreadBrowserFloat.tsx";
-import { DevicePreviewScreen } from "../devices/DevicePreviewScreen.tsx";
 import { ThreadFilesInspectorPane } from "../files/FilesScreen.tsx";
 import { useThreadWorkspace } from "../files/threadWorkspace.ts";
 import { useHardwareKeyboardCommand } from "../keyboard/hardwareKeyboardCommands.ts";
@@ -314,7 +312,6 @@ type ThreadInspectorMode =
   | "terminal"
   | "agents"
   | "browser"
-  | "device"
   | "preview";
 
 export type ThreadInspectorPreviewProps = DetailRoutes["Thread"] & {
@@ -749,20 +746,10 @@ export function ThreadScreen(props?: { readonly inspectorPreview?: ThreadInspect
     threadId,
     enabled: serverBrowserEnabled,
   });
-  const deviceSupportEnabled = useDeviceSupportEnabled(environmentId);
-  const devicePreviewCount = useThreadDevicePreviewCount({
-    environmentId,
-    threadId,
-    enabled: deviceSupportEnabled,
-  });
   const openBrowserPreviewScreen = useOpenBrowserPreview(environmentId, threadId);
   const openBrowserPreview = () => {
     if (canUseInspectorColumn) toggleInspectorMode("browser");
     else openBrowserPreviewScreen();
-  };
-  const openDevicePreview = () => {
-    if (canUseInspectorColumn) toggleInspectorMode("device");
-    else navigation.push("ThreadDevicePreview", { environmentId, threadId });
   };
   const previewRevision =
     previewTarget === null
@@ -877,27 +864,6 @@ export function ThreadScreen(props?: { readonly inspectorPreview?: ThreadInspect
                       environmentId,
                       threadId,
                       ...(tabId === null ? {} : { tabId }),
-                    });
-                  },
-                }}
-              />
-            ),
-          },
-          {
-            key: "device",
-            title: m(msg({ context: "screen title" })`Devices`),
-            headerShown: false,
-            render: () => (
-              <DevicePreviewScreen
-                inspector={{
-                  environmentId,
-                  threadId,
-                  onClose: () => split?.hideInspector(),
-                  onMaximize: (deviceKey) => {
-                    navigation.push("ThreadDevicePreview", {
-                      environmentId,
-                      threadId,
-                      ...(deviceKey === null ? {} : { deviceKey }),
                     });
                   },
                 }}
@@ -1029,17 +995,6 @@ export function ThreadScreen(props?: { readonly inspectorPreview?: ThreadInspect
             systemImage: "exclamationmark.triangle",
           },
         ]),
-    ...(devicePreviewCount > 0 && inspectorPreview === undefined
-      ? [
-          {
-            id: "devices",
-            title: m(
-              msg`${plural({ count: devicePreviewCount }, { "=1": "View device", other: part`View ${{ count: devicePreviewCount }} devices` })}`,
-            ),
-            systemImage: "iphone",
-          },
-        ]
-      : []),
     ...(browserTabCount > 0 && inspectorPreview === undefined
       ? [
           {
@@ -1498,8 +1453,6 @@ export function ThreadScreen(props?: { readonly inspectorPreview?: ThreadInspect
                         openAgents();
                       } else if (id === "host-pressure" && hostPressure !== null) {
                         showThreadHostPressureNote(hostPressure);
-                      } else if (id === "devices") {
-                        openDevicePreview();
                       } else if (id === "browser") {
                         openBrowserPreview();
                       } else if (id === "git") {

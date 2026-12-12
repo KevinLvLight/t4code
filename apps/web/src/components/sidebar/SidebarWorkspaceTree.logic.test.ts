@@ -165,4 +165,56 @@ describe("buildWorkspaceTree", () => {
     expect(tree[1]!.title).toBe("unregistered");
     expect(tree[1]!.worktrees[0]!.sessions).toHaveLength(1);
   });
+
+  it("hides native sessions whose importedThreadId belongs to knownThreads outside active threads", () => {
+    const projectGroups = [makeSnapshot("proj-1", "/repo/app", "app")];
+    const pinnedThread = makeThread(
+      "t3-pinned-1",
+      "proj-1",
+      "Pinned T3 Thread",
+      null,
+      "main",
+      "2026-12-10T11:00:00.000Z",
+    );
+    const nativeTree: AgentSessionListTreeResult = {
+      scannedAt: "2026-12-10T12:00:00.000Z",
+      projects: [
+        {
+          path: TrimmedNonEmptyString.make("/repo/app"),
+          title: TrimmedNonEmptyString.make("app"),
+          projectId: ProjectId.make("proj-1"),
+          git: null,
+          worktrees: [
+            {
+              path: TrimmedNonEmptyString.make("/repo/app"),
+              isMain: true,
+              branch: "main",
+              sessions: [
+                {
+                  provider: "claudeAgent",
+                  providerInstanceId: instanceId,
+                  providerSessionId: TrimmedNonEmptyString.make("sess-pinned"),
+                  title: TrimmedNonEmptyString.make("Pinned T3 Thread"),
+                  lastActiveAt: "2026-12-10T11:00:00.000Z",
+                  messageCount: 2,
+                  importedThreadId: ThreadId.make("t3-pinned-1"),
+                  dismissed: false,
+                },
+              ],
+            },
+          ],
+        },
+      ],
+    };
+
+    const tree = buildWorkspaceTree({
+      environmentId: envId,
+      projectGroups,
+      threads: [],
+      knownThreads: [pinnedThread],
+      nativeTree,
+    });
+
+    expect(tree[0]!.worktrees[0]!.sessions).toEqual([]);
+  });
 });

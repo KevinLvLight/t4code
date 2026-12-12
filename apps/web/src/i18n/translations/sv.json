@@ -3935,50 +3935,6 @@
       }
     ]
   ],
-  "d8865a052fc68f70": [
-    [
-      "count",
-      "plural",
-      {
-        "one": [
-          "Använde enhetskontroller ",
-          [
-            "count"
-          ],
-          " gång"
-        ],
-        "other": [
-          "Använde enhetskontroller ",
-          [
-            "count"
-          ],
-          " gånger"
-        ]
-      }
-    ]
-  ],
-  "527bcefa90d24de5": [
-    [
-      "count",
-      "plural",
-      {
-        "one": [
-          "Försökte använda enhetsstyrning ",
-          [
-            "count"
-          ],
-          " gång"
-        ],
-        "other": [
-          "Försökte använda enhetsstyrning ",
-          [
-            "count"
-          ],
-          " gånger"
-        ]
-      }
-    ]
-  ],
   "44ffe89f0d8b4186": [
     [
       "count",
@@ -6353,72 +6309,6 @@
     ],
     " svarade inte på en hälsokontroll av anslutningen."
   ],
-  "be5dcef1ec279e2a": [
-    "Skärmbilden kunde inte tas (",
-    [
-      "status"
-    ],
-    "). Försök igen."
-  ],
-  "8bf1ca24166bd111": [
-    "Enhetslånet upphörde: ",
-    [
-      "reason"
-    ]
-  ],
-  "6c373bba6ca49e44": "Ingen video togs emot från enheten. Återanslut för att försöka igen.",
-  "e52ff92016010426": "Kunde inte ta emot enhetens ström. Återanslut för att försöka igen.",
-  "e742d2efbebae9a4": "Kunde inte visa enhetens ström. Återanslut för att försöka igen.",
-  "73cfb218d47b7fb4": "Videoavkodaren startades om.",
-  "52b4d993806cfd39": [
-    "Den här webbläsaren kan inte avkoda ",
-    [
-      "codec"
-    ],
-    "."
-  ],
-  "76db937530aeb1a3": [
-    "Videoavkodare: ",
-    [
-      "message"
-    ]
-  ],
-  "9689a1f05388dacc": "Den här webbläsaren kan inte spela upp enhetens WebRTC-ström.",
-  "fb333d76045b519b": "Den här enheten är inte längre tillgänglig. Öppna den igen för att fortsätta.",
-  "a39d28427152ff07": "Den här Device Hub tillhandahåller inga fasta skärmflöden för Duo.",
-  "f87190afbed03e8a": "Enhetsströmmen slutade ta emot video. Återansluter…",
-  "734a300760368b8c": [
-    "Den här webbläsaren kan inte avkoda enhetens ",
-    [
-      "codec"
-    ],
-    "-ström."
-  ],
-  "385b362d0b1d06ed": [
-    "Den här webbläsaren kan inte avkoda Duo-panelens ",
-    [
-      "codec"
-    ],
-    "-ström."
-  ],
-  "657347e47cac502f": "Videoavkodaren hängde inte med. Återansluter…",
-  "3701c1824a7a9640": "Enhetsströmmen stannade. Återansluter…",
-  "8c5e9c0debffcc50": "Anslutningen för enhetsströmmen misslyckades. Återansluter…",
-  "b0dca0cc483e966f": "Enhetsströmmen har inte hittat några nätverkskandidater än. Försöker igen…",
-  "6c7e6fd60f51a829": [
-    "Erbjudandet för enhetsströmmen misslyckades (",
-    [
-      "status"
-    ],
-    "). Försöker igen…"
-  ],
-  "4db44b94b0c2ae1c": "Enhetsströmmen returnerade ett ogiltigt svar. Försöker igen…",
-  "4097734a0f6ae3b6": "Växlar till WebRTC.",
-  "725e0b814b03df29": "Simulatorinmatning är inte tillgänglig",
-  "e76a38e390ab5ba8": "avslutat",
-  "4f334daae8d6f5fd": "Den här webbläsaren kan inte ta emot enhetens WebRTC-ström.",
-  "f1b60a28c714227b": "Den här webbläsaren kan inte avkoda Android-strömmen (WebCodecs är inte tillgängligt).",
-  "65dacd78e64ee408": "Den här webbläsaren kan inte avkoda enhetens ström (WebCodecs är inte tillgängligt).",
   "d3136d981487784d": "Din DNS eller brandvägg kanske blockerar T3 Connect. Prova ett annat nätverk, till exempel ett annat wifi eller mobildata.",
   "6fe2a1d2cdd2b639": "Den kan vara överbelastad, i viloläge eller utanför nätverket.",
   "94bf1f38fc8b649e": [
@@ -6790,46 +6680,6 @@
     " för bilagor."
   ],
   "7a852a806bf97a90": "Kunde inte nå den miljön via T3 Connect med det här kontot.",
-  "2cab5cc58b8bf952": "Versionerna av enhetsverktygen har inte kontrollerats.",
-  "faf9a54c3da0cfa0": "Enhetshubb",
-  "dd60f32ec278b01d": "Agentverktyg",
-  "59d37f458cb2ba37": "inga",
-  "6953d289ea04ff15": [
-    [
-      "name"
-    ],
-    ": installerad ",
-    [
-      "installed"
-    ],
-    "; krävs ",
-    [
-      "required"
-    ],
-    "; körs ",
-    [
-      "running"
-    ],
-    "."
-  ],
-  "ad0ab5d36745a22b": [
-    [
-      "name"
-    ],
-    ": installerad ",
-    [
-      "installed"
-    ],
-    "; krävs ",
-    [
-      "required"
-    ],
-    "."
-  ],
-  "805d4132c9755233": "Versionerna har inte kontrollerats. Återanslut värden och kontrollera versionerna.",
-  "ee8f10f9673d9aa2": "Uppdatering väntar. Nödvändiga verktyg installeras automatiskt nästa gång de används. Värden behöver nätverksåtkomst; en äldre installation används inte som reserv.",
-  "97ecf466ac79272d": "Nödvändiga verktyg installeras automatiskt när de behövs. Att kontrollera versioner installerar eller startar ingenting.",
-  "6f99299bcc321604": "Den här miljöns T3-server väljer versioner av enhetsverktygen för sig själv och sina SSH-värdar. Uppdatera den servern för att få nyare verktygsversioner; att bara uppdatera webbläsaren eller mobilappen uppdaterar inte en fjärrserver.",
   "eb6ece736b73c30b": "Ingen DPoP-signerare finns för att auktorisera miljöbegäran.",
   "1cc3606699b32265": "Kunde inte skapa auktoriseringsbeviset för miljöbegäran.",
   "80f2e896f90df81a": "Miljön är inte ansluten.",
@@ -9638,48 +9488,6 @@
       }
     ]
   ],
-  "2b1a501a3f2c347b": [
-    [
-      "status",
-      "select",
-      {
-        "completed": "Öppnade en enhet i enhetspanelen",
-        "declined": "Avböjde att öppna en enhet i enhetspanelen",
-        "failed": "Kunde inte öppna en enhet i enhetspanelen",
-        "inProgress": "Öppnar en enhet i enhetspanelen",
-        "other": "Öppnar en enhet i enhetspanelen",
-        "stopped": "Slutade öppna en enhet i enhetspanelen"
-      }
-    ]
-  ],
-  "9eb22a422b56c8e6": [
-    [
-      "status",
-      "select",
-      {
-        "completed": "Tog en skärmbild av enheten",
-        "declined": "Avböjde att ta en skärmbild av enheten",
-        "failed": "Kunde inte ta en skärmbild av enheten",
-        "inProgress": "Tar en skärmbild av enheten",
-        "other": "Tar en skärmbild av enheten",
-        "stopped": "Slutade ta en skärmbild av enheten"
-      }
-    ]
-  ],
-  "2b5c4e27ca21aaec": [
-    [
-      "status",
-      "select",
-      {
-        "completed": "Stängde en enhet",
-        "declined": "Avböjde att stänga en enhet",
-        "failed": "Kunde inte stänga en enhet",
-        "inProgress": "Stänger en enhet",
-        "other": "Stänger en enhet",
-        "stopped": "Slutade stänga en enhet"
-      }
-    ]
-  ],
   "b2f4351a8bff7cff": [
     [
       "status",
@@ -10693,10 +10501,6 @@
   "4ee5dc198fa1142b": "Ställ in förhandsvisningswebbläsarens utseende",
   "0449dbaf4b856fcd": "Starta inspelning av förhandsvisningswebbläsaren",
   "7eaa841d81fefcf1": "Stoppa inspelningen av förhandsvisningswebbläsaren",
-  "f2e60853b738f9df": "Lista simulatorer och emulatorer",
-  "e302d19ce54a659b": "Öppna en enhet i enhetspanelen",
-  "23556f5bd5185c9e": "Ta en skärmbild av enheten",
-  "0cc9f1ce3cd262ed": "Stäng en enhet",
   "db33e42cde6e999b": "Kör en schemalagd uppgift",
   "98523561eba124b7": "Hantera köade meddelanden",
   "d2979ed0d123c217": "Hantera väntande frågor",
@@ -10773,7 +10577,6 @@
   ],
   "7c987398bdf3c14d": "Resurser",
   "06377b5d61f6e8ce": "Skrivbord",
-  "b9581c6450f30308": "Enhetsverktyg",
   "e7de4d2221b810ec": "Mobil",
   "c147bd28217fd690": "Server",
   "b45f9c97ff41e89b": "Webb",
@@ -11216,7 +11019,6 @@
   "c1301f048c3acc87": "Miljön den var avsedd för är inte tillgänglig på den här enheten.",
   "6e4e458bf87aab2f": "Gå tillbaka till leverantören och försök igen.",
   "6201064c845571c1": "Återanslut till miljön och försök igen.",
-  "973ddef4f49f2163": "Enhet",
   "8d7d4c2cb1e435e6": [
     "Försöker igen med leverantören (",
     [
@@ -13816,7 +13618,6 @@
   "f50dec606ae09c8d": "Diff är bara tillgänglig för servertrådar i Git-repon.",
   "8bd90cda18ebade3": "Den här trådens gren har ingen pull request än.",
   "a6eca6c52b605d23": "Den här tråden har inga länkade objekt.",
-  "7c0ef22b4d86d3b2": "Enheter är bara tillgängliga från en tråd.",
   "812a2837be6f89a7": "Den här tråden har inga subagenter ännu.",
   "6fd6ec72335ffff3": "Session lineage is only available for server threads.",
   "55c60f20f43cc38d": "Finns bara i skrivbordsappen.",
@@ -13824,7 +13625,6 @@
   "087a6522627d7159": "Tillgängligt för Git-repon.",
   "73b40c54f292b3df": "Ingen pull request på den här grenen än.",
   "e5fd2e5bc474f6f6": "Inga länkade objekt tillgängliga.",
-  "386a6a7a91f8971f": "Tillgängligt från en tråd.",
   "af78759c2937cec5": "Inga subagenter i den här tråden ännu.",
   "f103c4875cc0841e": "Available for server threads.",
   "a431afada3e32d25": "Tillgängligt efter det första meddelandet.",
@@ -13835,8 +13635,6 @@
   "e80ac53c256085a3": "Filer",
   "40fbe6a49d8e0c2b": "Diff",
   "3b14d39c5094189f": "Länkade objekt",
-  "1764defd1d3b1deb": "Enhet",
-  "c3117cc485d775d5": "Titta på en iOS-simulator eller Android-emulator.",
   "9a471246c0b75e69": "Subagenter",
   "87c43dba480dd8e0": "Följ och öppna subagenter som körs för den här tråden.",
   "ae5363b79077fcdd": "Lineage",
@@ -13871,7 +13669,6 @@
       "title"
     ]
   ],
-  "875970433cb2726c": "Namn på enhetsflik",
   "7ce4f5a680529296": [
     [
       "title"
@@ -13883,7 +13680,6 @@
   ],
   "21eea487049664c8": "Öppna i huvudvyn",
   "5ecf4ad2b003c0c6": "Håll öppen",
-  "c8f1a564df775b96": "Byt namn",
   "59ae8adc37d6edc8": "Duplicera",
   "0d1065ad89bd06ba": "Stäng markerade flikar",
   "7e29158b49610cfd": "Stäng andra",
@@ -13900,7 +13696,6 @@
   "eb2279b8e7b7659f": "Rulla panelflikar",
   "0a4d897ac2f3206b": "Rulla flikar åt vänster",
   "325de97987514769": "Rulla flikar åt höger",
-  "a8efad3dd1cdad73": "Enhetsvärd",
   "f8eb9982a2ef2897": "Öppna en yta",
   "15c3625e1fb38d6f": "Rulla flikar åt vänster",
   "9d797b98df95cd23": "Rulla flikar åt höger",
@@ -14117,21 +13912,6 @@
     ]
   ],
   "a775ec2c21165f4b": "Det gick inte att snooza trådarna",
-  "4155b76a259950e4": [
-    "Markera som klar (",
-    [
-      "count"
-    ],
-    ")"
-  ],
-  "09c559484f1464e3": [
-    "Snooza (",
-    [
-      "count"
-    ],
-    ")"
-  ],
-  "bc5ec5a92e253965": "Anpassat…",
   "0dd9c50df357f591": [
     "Markera som oläst (",
     [
@@ -14215,8 +13995,6 @@
   "1c8202dc72ed807c": "Fästa",
   "3b9253caa570fffe": "Aktiva",
   "abfca5724188e907": "Arbetar",
-  "738ac7479292dfc6": "Snoozade",
-  "663f4b255cfd45d7": "Klara",
   "3fa8f2db539948b2": "Läser in",
   "b655b62eded46c1a": "Kunde inte läsa in äldre trådar. Försök igen",
   "9d9449dceadb1b2c": [
@@ -15339,6 +15117,7 @@
   "62430a10261a50af": "Markera tråden som klar",
   "b4ed06cfd051c3f4": "Väck tråd",
   "05c1a270adf3cba8": "Snooza",
+  "bc5ec5a92e253965": "Anpassat…",
   "8b6b79702f5776bd": "Byt namn på tråd",
   "3c857a9759c68dc6": "Genererar om…",
   "a63790d180d14271": "Generera om titel",
@@ -16001,6 +15780,13 @@
   "57f3d7b112a367d4": "Den här miljön stöder inte länkning av den här pull requesten.",
   "9133f5853fb54758": "Uppdateringen av länken avbröts.",
   "ee5d3169444bf0f9": "Det gick inte att ta bort projektet",
+  "e74d12d1f5e705c4": [
+    "Kunde inte ta bort ”",
+    [
+      "title"
+    ],
+    "”"
+  ],
   "d485924edc843cf7": "Kunde inte starta utan ett projekt",
   "21db41cd2ce37666": "Modellinställningarna sparades inte",
   "66e62841a76eeb10": "Kunde inte läsa in sparade modellinställningar. Försök igen.",
@@ -16410,18 +16196,6 @@
     " för att konfigurera dess leverantörer."
   ],
   "e005ab50ede7a5e6": "Anslut en miljö för att konfigurera dess leverantörer.",
-  "a960069362011d15": [
-    [
-      "title"
-    ],
-    " kräver en miljö som stöder det. Välj en för att fortsätta."
-  ],
-  "395a9cf785f4556b": [
-    [
-      "title"
-    ],
-    " kräver en miljö som stöder det. Anslut eller uppdatera en miljö för att fortsätta."
-  ],
   "2adef13c472c02c9": [
     [
       "title"
@@ -17122,6 +16896,96 @@
   "cd358c393d027b01": "Inga färdigheter hittades. Prova / för att bläddra bland leverantörens kommandon.",
   "9b58ae686ab3c847": "Inga matchande filer eller mappar.",
   "c073826b4a985c97": "Inget matchande kommando.",
+  "d95052e18deff1f2": [
+    "Compacting · ",
+    [
+      "used"
+    ],
+    "%"
+  ],
+  "737aab20b0e87c50": "Compacting",
+  "ef79bc942d33e84e": [
+    "Compacting context (",
+    [
+      "used"
+    ],
+    "% · ",
+    [
+      "usedShort"
+    ],
+    " / ",
+    [
+      "maxShort"
+    ],
+    ")"
+  ],
+  "ca93b2e875a42217": [
+    "Context: ",
+    [
+      "used"
+    ],
+    "% (",
+    [
+      "usedShort"
+    ],
+    " / ",
+    [
+      "maxShort"
+    ],
+    ")"
+  ],
+  "c881c77ced4aa81e": [
+    "Kontext: ",
+    [
+      "usedTokens"
+    ],
+    " token använda"
+  ],
+  "a082cfba804653ff": [
+    "Kontext: ",
+    [
+      "used"
+    ],
+    " % använt"
+  ],
+  "f70dcd91536eb023": "Kontextfönster",
+  "c82a362adb57f292": "Compacting...",
+  "0f31682a17c49180": [
+    [
+      "used"
+    ],
+    " % använt"
+  ],
+  "79a836452d013ac9": [
+    [
+      "usedTokens"
+    ],
+    " tokens"
+  ],
+  "e284d76bb8a2f715": [
+    [
+      "used"
+    ],
+    " av ",
+    [
+      "max"
+    ],
+    " token"
+  ],
+  "dd447f5d45485234": [
+    [
+      "usedTokens"
+    ],
+    " token använda"
+  ],
+  "759a779738b1c375": [
+    [
+      "remaining"
+    ],
+    " tokens remaining"
+  ],
+  "7748c2ceb28c823d": "Compacting context...",
+  "a68d5d74846411f7": "Compact context",
   "4d6e99a8f2d89906": "Öppna leverantörsinställningar",
   "4a2910e1cc245da8": "Ingen leverantör tillgänglig",
   "bfe31dadc9126bc6": "Urklipps-API:t är inte tillgängligt vid kopiering av tråd-ID:t för Codex-feedback.",
@@ -19214,44 +19078,7 @@
   "e9a32d3bc6c4b17d": "Under takten",
   "0424f7ef1bbd30f8": "Gränser",
   "4dd4656ecbf1e048": "Konfigurera",
-  "f70dcd91536eb023": "Kontextfönster",
   "000eb0d8ff801e9b": "Kontext",
-  "0f31682a17c49180": [
-    [
-      "used"
-    ],
-    " % använt"
-  ],
-  "dd447f5d45485234": [
-    [
-      "usedTokens"
-    ],
-    " token använda"
-  ],
-  "a082cfba804653ff": [
-    "Kontext: ",
-    [
-      "used"
-    ],
-    " % använt"
-  ],
-  "c881c77ced4aa81e": [
-    "Kontext: ",
-    [
-      "usedTokens"
-    ],
-    " token använda"
-  ],
-  "e284d76bb8a2f715": [
-    [
-      "used"
-    ],
-    " av ",
-    [
-      "max"
-    ],
-    " token"
-  ],
   "95937b8d260b6a03": [
     [
       "timeLeft"
@@ -21394,396 +21221,6 @@
     ". T3 Code skickar ditt svar till den lokala SSH-processen och behåller det i minnet för att återanvända det för den här värden. T3 Code skriver det inte till disk."
   ],
   "1c26f62937f27d39": "SSH-nycklar kan ersätta ett lösenord, men servern kan fortfarande kräva en verifieringskod.",
-  "542ef10ed251b050": "Vikkommandot fick timeout.",
-  "f3e4e502366e1243": "Kunde inte ändra vikläge.",
-  "0529864c1b04faee": "Vikkontroller för Android",
-  "339470bb57105486": "Vik enheten",
-  "887fed5de9d3348f": "Fäll ut enheten",
-  "42939dde597c8912": "Vik enheten",
-  "497d24b440a0a956": "Fäll ut enheten",
-  "778996e87f60995b": "Enhetskontroller",
-  "31951cb0a84889e1": "Hem",
-  "181100a4197f076c": "Tillbaka",
-  "64fa1bde8774e016": "Senaste",
-  "a9a7f56f27a80bf6": "Rotera enheten",
-  "7d0cbdc0d1d99704": "Växla enheten till ljust läge",
-  "be9b697cf325ff61": "Växla enheten till mörkt läge",
-  "886e9c70f2762a21": "Enhetens textstorlek",
-  "ec276002288a2245": "Tar skärmbild",
-  "c19d0973a245b148": "Spara skärmbild",
-  "2f0da542d4c7e9dc": "Fler enhetsåtgärder",
-  "b84fcf0d52765fd5": "Lämna tillbaka enheten till poolen",
-  "0dcdd0840deb51ab": "Stäng av enheten",
-  "20ca5cb3825b5d89": "3D-vy",
-  "9fb0b1b5ec96a578": "Platt vy",
-  "1ac7f8808875fbe3": "Koppla loss Magic Keyboard",
-  "7d86ce2f9b8d5ef9": "Anslut Magic Keyboard",
-  "ad797bc56094cf47": "Återställ 3D-vy",
-  "1b47646e9cbdde4c": "Liten",
-  "bfe26ebd9eb97d4f": "Standard",
-  "29d01a21b68f3db0": "Stor",
-  "fe5152e353840f46": "Extra stor",
-  "316ac452c3c225a4": "Stående",
-  "82a09d4d33882f96": "Liggande",
-  "6c6205b3a994634c": "Låt enheten sväva över chatten",
-  "139dbbc06b2cbf27": "Stäng enhetspanelen",
-  "7c916d3cbe84d426": "Laptopställ",
-  "6e22cbe17bed242f": "Tältställ",
-  "c509b6002233722d": "Stängd",
-  "e76f188dfd2b698f": "Bok",
-  "cc19ede7fb92f4ed": "Laptop",
-  "02580e4a29a07979": "Öppen",
-  "baee9cb9a8a0b76c": "Ställ för iPhone Duo",
-  "42da23aaecb3b0db": "Vikform",
-  "c76879f05e97c85b": "Enhetens hållning",
-  "72a261e74ed2ba03": "Interaktiv iPhone Duo i 3D. Dra på skärmen för att interagera. Dra utanför den eller svep med två fingrar för att vrida. Nyp över enheten för att öppna eller stänga gångjärnet.",
-  "444175ad551f9122": [
-    [
-      "platform"
-    ],
-    " tillgänglig"
-  ],
-  "c9a7c4cfee15373e": [
-    [
-      "platform"
-    ],
-    " inte tillgänglig"
-  ],
-  "bd7f1893452bbe75": "Enhetsstödet kunde inte starta.",
-  "d3a56bccdd98ac95": "Installerar enhetsverktyg…",
-  "2079b62d3aa8498a": "Startar enhetsverktyg…",
-  "4f612bf1873cfdc6": "Försöker igen…",
-  "e6f93efffccbd441": "Kontrollera värdanslutningen och nätverksåtkomsten och försök sedan igen. Dina enhetsinställningar är sparade.",
-  "c2f635b894a95b7a": "Steg 1 av 2: öppna enhet",
-  "6da5b0ba7637ae19": "Steg 2 av 2: anslut video",
-  "dd52aea15db9ef48": "Enheter",
-  "5416332145a621cd": "Öppnar enhet…",
-  "aaab386121a03a5d": "Startar enhet…",
-  "cce1a74db19ce7ce": "Installerar enhetsstöd…",
-  "48810c8dab78b33a": "Hittar enheter…",
-  "2d026c2e19cc1dfc": "Enhetshubben kunde inte starta.",
-  "22a16f432d5a000e": "Inga simulatorer eller emulatorer hittades i den här miljön.",
-  "44576af332be3032": "iOS-enheter",
-  "074ed33cf9045725": "Android-enheter",
-  "e24d919461c4febd": "iOS-simulatorer",
-  "64d6b4cc5c1ce06f": "Android-emulatorer",
-  "7a4354c674940f5d": "Fysisk",
-  "a61dc7b731090016": "Körs",
-  "dea79f0b74adaf77": "Stoppad",
-  "32906eedaf3f26c6": [
-    "Stoppa ",
-    [
-      "name"
-    ]
-  ],
-  "933754876d6ccd32": "Stoppa",
-  "b7fc3c8b11777d62": [
-    "Öppna ",
-    [
-      "name"
-    ]
-  ],
-  "c85769280573010d": [
-    "Starta ",
-    [
-      "name"
-    ]
-  ],
-  "3e25582e410be2d4": "Öppna",
-  "106257ae43a893f4": "Starta",
-  "72bf1ab52466d9a7": "Stäng enhetsfel",
-  "b3f6e86612461e0c": [
-    "Listorna för ",
-    [
-      "first"
-    ],
-    " och ",
-    [
-      "second"
-    ],
-    " på ",
-    [
-      "host"
-    ],
-    " kan vara ofullständiga."
-  ],
-  "69bd8e50578aa669": [
-    "Listan för ",
-    [
-      "platform"
-    ],
-    " på ",
-    [
-      "host"
-    ],
-    " kan vara ofullständig."
-  ],
-  "7ad24f3e0577a1ce": [
-    "Enhetsidentifieringen på ",
-    [
-      "host"
-    ],
-    " rapporterade en varning."
-  ],
-  "963270ea5674af4c": [
-    "Försök identifiera enheter på ",
-    [
-      "host"
-    ],
-    " igen"
-  ],
-  "8099dab8fe6291af": [
-    "Detaljer för ",
-    [
-      "host"
-    ]
-  ],
-  "af4a669aaea79520": [
-    "Stäng enhetsvarning för ",
-    [
-      "host"
-    ]
-  ],
-  "2ee553cf1dcf3374": [
-    "Startar ",
-    {
-      "i": 1,
-      "v": "v"
-    },
-    "… Det kan ta en minut."
-  ],
-  "e902f208c4e6146f": "Inga virtuella Android-enheter hittades. Skapa en i Android Studios Device Manager och uppdatera sedan.",
-  "d9a71f3db685cb0e": "Uppdatera enheter",
-  "1d372f6d555dde3c": "Stoppa alla enheter",
-  "3c8e70455c369887": "Interaktiv enhet i 3D. Dra på skärmen för att interagera. Dra utanför den eller svep med två fingrar för att vrida.",
-  "fc9a8783613f5081": "Aktivera den här miljön för att öppna simulatorer och emulatorer, oavsett om de körs här eller på en fjärrvärd för enheter.",
-  "9fa4d45e31fe286c": "Låt nya agentsessioner i den här miljön starta och styra lokala och fjärranslutna enheter, med nödvändiga verktyg konfigurerade automatiskt.",
-  "3a467d9d088f83f8": "Listan över Android-enheter kan vara ofullständig. Kontrollera enhetsvärden och försök igen.",
-  "46bd7ce240cbac30": [
-    "Stöd för ",
-    [
-      "platform"
-    ],
-    " upptäcktes inte."
-  ],
-  "875caeaf69c5bb78": [
-    "Inga ",
-    [
-      "platform"
-    ],
-    "-enheter listades eftersom enhetsidentifieringen rapporterade ett problem."
-  ],
-  "dabb89229d3981c7": "Xcode är installerat, men ingen iOS-simulator är tillgänglig. Installera en körmiljö i Xcode-inställningarna → Components.",
-  "18d65196ac0dc972": "Android SDK är installerat, men ingen Android-enhet hittades. Anslut en telefon med USB-felsökning påslagen, eller skapa en virtuell enhet i Android Studio → Device Manager.",
-  "728bf6edd6312270": [
-    [
-      "host"
-    ],
-    " startar iOS-simulatorer i molnet med Expo Simulators."
-  ],
-  "3ed7fdcf0e3fb353": [
-    [
-      "host"
-    ],
-    " startar Android-emulatorer i molnet med Expo Simulators."
-  ],
-  "dce85eef4a49db6c": [
-    "Xcode och iOS-simulatorn är tillgängliga på ",
-    [
-      "host"
-    ],
-    "."
-  ],
-  "74a3058e993f7089": "Xcode och iOS-simulatorn är tillgängliga.",
-  "2b8a379e9acdadd9": [
-    "Android SDK och emulatorn är tillgängliga på ",
-    [
-      "host"
-    ],
-    "."
-  ],
-  "97a0918368637d1a": "Android SDK är tillgängligt.",
-  "aa08d60db30c1d73": "Konfigurera enheter",
-  "66dffd5ccc368fb8": "Granska vad som körs i den här miljön innan du använder simulatorer och emulatorer.",
-  "8c17dca2ebf5a65a": "Simulatorer",
-  "fe07417ad744e88c": "Agentåtkomst",
-  "aef0117743a4cfda": "Aktivera enhetshubben",
-  "3e49cb6102c735e1": "Låt agenter styra enheter",
-  "bb13948928f4ce11": "Installerar…",
-  "f2a8281b4b9a0ea7": "Installerar enhetshubben…",
-  "6167b12a3a0fa3de": "Startar enhetshubben…",
-  "ddca2d2d63ab2f5e": "Uppdaterar enhetshubben…",
-  "c56f3a08b145b57d": "Enhetshubben är redo.",
-  "991c8c9cf2049469": "Installerar agentverktyg…",
-  "d29cec697cb73237": "Startar agentverktyg…",
-  "ac676312546f0910": "Uppdaterar agentåtkomst…",
-  "8d799de7b2485481": "Redo",
-  "2ee1dc9bd13ec6e7": [
-    {
-      "i": 1,
-      "v": "v"
-    },
-    ": ",
-    {
-      "i": 2,
-      "v": "v"
-    }
-  ],
-  "09a9981e86938b4b": "Aktivera enhetshubben",
-  "65c8a5ecb362f4c0": "Kontrollera simulatorstöd",
-  "3bc2fb870ee200fe": "Tillåt agentstyrning",
-  "e478cfb05d78e01f": "Låt det här vara avstängt för att behålla manuella enhetskontroller utan att ge agenter åtkomst.",
-  "f37363c9cbd5debf": "Du kan använda vilken plattform som helst. Att åtgärda en saknad plattform blockerar inte den andra.",
-  "d04e26fd9c37bad3": "Agentverktygen är redo.",
-  "45035e4e0f63b07a": [
-    "iPhone Duo i 3D kräver Device Hub ",
-    [
-      "version"
-    ],
-    " eller senare"
-  ],
-  "9cd201985d0a5c45": "3D är inte tillgängligt i den här webbläsaren",
-  "aaa37f908cb78ba7": "3D kräver H.264-strömmen",
-  "b2a24e0dad89f60e": "Stäng av tillgänglighetsramar för att använda 3D",
-  "3f4816ce10ab1b3d": "iOS-simulatorns skärm",
-  "c800cb87b7a3067d": "Android-emulatorns skärm",
-  "92c853549ed35b31": "Visa 3D-telefon",
-  "7eb3083321307c22": [
-    "Inmatningen kopplades från (",
-    [
-      "detail"
-    ],
-    "), återansluter…"
-  ],
-  "5225ad17156cd5c7": "Inmatningen kopplades från, återansluter…",
-  "2b998f08a74ca924": "Strömmen misslyckades.",
-  "a9c9ac8d192e9ac8": "Ansluter video…",
-  "5a0a2b331e23188f": "Platt",
-  "27333e09aaf7ce13": "Väntar på video från enheten…",
-  "ff9d14c71cfe9ba0": "Agentenhet",
-  "ad766ee78d4207ae": [
-    [
-      "tool"
-    ],
-    ": version ",
-    [
-      "version"
-    ],
-    ". Visa detaljer"
-  ],
-  "31ad731a32e4dfe4": [
-    [
-      "tool"
-    ],
-    ": inte installerad. Visa detaljer"
-  ],
-  "95dc8e41958f66ae": [
-    [
-      "tool"
-    ],
-    ": okänd version. Visa detaljer"
-  ],
-  "0ff2465b58b32b0c": "Inte installerad",
-  "43958d41c4759e96": "Okänd version",
-  "75fbeae8ec601c58": "Versioner är inte tillgängliga",
-  "43fcfd1dcb02d09d": "Versioner",
-  "5ed9495418623c58": "Körs inte",
-  "277c54422507ab47": "Inga",
-  "23ff609ac6345c85": [
-    "Hanteras av ",
-    [
-      "owner"
-    ],
-    "."
-  ],
-  "0c3df6a672267e1c": "Verktygen uppdateras automatiskt på den här värden vid behov.",
-  "05f89c8c6ec39a3f": "Körs",
-  "1e3375e17e0b0704": "Krävs",
-  "a7f7db481296601d": "Installerade",
-  "010a240f0d18e933": "Versionerna har inte kontrollerats.",
-  "ba30007427030d21": "Ingen",
-  "4c34950054e6bfaf": "Gråskala",
-  "4616108b82f69568": "Röd/grön (protanopi)",
-  "1d1ad81fc523bcc6": "Grön/röd (deuteranopi)",
-  "d30cae1f132f6fe4": "Blå/gul (tritanopi)",
-  "fa8a5a7ee922e4dc": "Stående",
-  "33422392a6f2d4e3": "Liggande vänster",
-  "f5e9ef7cbfee24ea": "Upp och ned",
-  "ca4e3950ab38133b": "Liggande höger",
-  "03db396549005c5a": "Kamera",
-  "b807a3aa7498cd0a": "Bilder",
-  "4dacb32f99ed46c8": "Kontakter",
-  "d4891938718928e2": "Kalender",
-  "64e05c99a5b244fa": "Påminnelser",
-  "737973f21881169b": "Plats",
-  "09c824c2dfe2fb8c": "Aviseringar",
-  "c4ef799443971ddd": "Rörelse",
-  "da8bd88d16c6e986": "Mediebibliotek",
-  "8e95ce5ae72c41cc": "Face ID",
-  "3beca7be805e2714": "Fysisk aktivitet",
-  "771edf0858cc6bb7": "San Francisco",
-  "be484be365626b36": "New York",
-  "96a9111bc3fa6cef": "London",
-  "29ffdc53eef2674d": "Stockholm",
-  "897ab4f1eaf1f32a": "Tokyo",
-  "b91973365a9c9ca2": "Stäng verktyg",
-  "57d944e8e35278d2": "Värddiagnostik",
-  "d18d5cca3ef8c8a0": "App",
-  "dafe71617c4db2a2": "Förgrund",
-  "df1f1c41bacb6f2f": "https://… eller myapp://",
-  "76d8d9d96e5597ac": "Öppna",
-  "0aff78eaee7cbb9e": "Paket-ID att starta",
-  "c12d7e8b5a746d3f": "Paketnamn att starta",
-  "9f601fccc54bd2e1": "Starta",
-  "2bccae03f036416f": "Simulator",
-  "48c33209546ba35a": "Emulator",
-  "6e5333e2ae0c75fd": "Utseende",
-  "f4ae9e9654a0e0dc": "Textstorlek",
-  "0b93534fb5045600": "Färgfilter",
-  "8a180a194cd718f9": "Orientering",
-  "1acdad1899cb6e45": "Rotera till…",
-  "89aff4aec6ed808a": "Minska rörelse",
-  "2af2ae942fefe0ec": "Öka kontrast",
-  "17a0b5c6314db438": "Minska genomskinlighet",
-  "99d8416db9c14812": "Visa kantlinjer",
-  "b82ec43baf55cf6d": "Nätverk",
-  "d41ca29da08b4323": "Tillgänglighet",
-  "06982c843603cbbf": "Visa elementramar ovanpå",
-  "eb6c7d708ea2dece": "Push-avisering",
-  "b4a42c255cfd77b7": "Aviseringstext",
-  "e17631514b1249e7": "Skicka",
-  "abf353ad9fc0ef97": "Okänd",
-  "0765135698602fa1": "Latitud",
-  "36a71e4aa21e0b7a": "Longitud",
-  "90487122b9954f87": "Platsförval",
-  "6bb2c8872392ed0c": "App-ID",
-  "3646ab3a86dc88c4": "Behörighet",
-  "f2231c316818985c": "Verktyg",
-  "30f0893e7ddf0666": "Läser enhetens inställningar…",
-  "a2a0374a53c10794": "Avsluta",
-  "85980d8ace94fa98": "Starta om",
-  "ece5fac73f96beae": "Ljust",
-  "7fd44b542a653a6b": "Mörkt",
-  "3e2279215690835c": "Klar",
-  "1af51695ca27cbc4": "Tonad",
-  "addfde53e4c79d62": "Öppna en app först.",
-  "281e7a169c6ed2e3": "Förval…",
-  "b25636e34aa41729": "Ange",
-  "f21eb735087bb231": "Rensa",
-  "d1d5cdab2a13c3de": "Bevilja",
-  "224e9839195b63b2": "Återkalla",
-  "8bea51fa3b1f895e": "Återställ",
-  "9ee41ab9bd4f0d86": "Händelselogg",
-  "ea2c2eef08b6ce84": "Inga händelser än.",
-  "3c36a7c887389a2b": "Det gick inte att ta en skärmbild. Försök igen.",
-  "d42b8c628ac8a27d": "Oväntat vikningssvar från Android.",
-  "c586847a4804bd0e": [
-    "Vikkommandot misslyckades (",
-    [
-      "status"
-    ],
-    ")."
-  ],
   "f3722f25e8b86480": "Ta bort kommentar",
   "af7899e312a4e8a6": "Lägg till en kommentar…",
   "2460963f1dc69e20": [
@@ -23045,6 +22482,7 @@
   "1c35fb6a7a485b6a": "Förbereder nedladdning av video…",
   "f4595aabc7a61377": "Kopierar bild…",
   "675567eb861d9bf5": "Medieåtgärden misslyckades.",
+  "4f612bf1873cfdc6": "Försöker igen…",
   "646ebaacca16926c": "Försök med videon igen",
   "2095109f28cf40e5": "Videoförhandsvisning är inte tillgänglig",
   "9fb98cdaf4b1fde3": "Läser in video",
@@ -23094,6 +22532,7 @@
       "agent"
     ]
   ],
+  "bb13948928f4ce11": "Installerar…",
   "263bbf1f89b24081": [
     "Installerar · ",
     [
@@ -23773,7 +23212,6 @@
   "7a7799c708bace36": "Bryt ut förhandsvisningen till ett separat fönster",
   "301755cead3ee48c": "Stäng separat fönster",
   "10d51e27c7200d31": "Bryt ut till separat fönster",
-  "f64edbc1f7a8bab3": "Svävande enhetsförhandsvisning",
   "1ef799371d37970d": "Spelar in förhandsvisning",
   "256a3b4f3e3f3ac8": "Öppna förhandsvisningen i högerpanelen",
   "f2e0c3c599b75efd": "Återansluter förhandsvisningen…",
@@ -26892,6 +26330,7 @@
   "e1ade8e1d15f6e0d": "Nightly-grafik",
   "e37677a15b1dc4dc": "Dev-grafik",
   "83e9890e28774019": "Versionsetikett",
+  "ba30007427030d21": "Ingen",
   "fa19d6dfe885a810": "Bekväm",
   "82489df317cb56f7": "Bred",
   "238e97d628be7d44": "Full",
@@ -27670,6 +27109,7 @@
   "1e1898a41b16669f": "Vald av T3 Code.",
   "5154ad8f04662671": "Sökväg till Codex-binärfilen",
   "3dade534f028d632": "Kunde inte läsa sökvägen till körmiljön",
+  "0ff2465b58b32b0c": "Inte installerad",
   "9fe8ab688d5a67b8": "CODEX_HOME-sökväg",
   "4992466c2c61f2c6": "Delad Codex-konfiguration, sessioner och tillstånd.",
   "cf362bc1264f9954": "Sökväg till Codex hemkatalog",
@@ -27698,44 +27138,6 @@
   "c4e68ca143d1cb28": "Byt konto",
   "d356add77d113720": "Koppla från",
   "ad6392ce4488c5dc": "Använd befintligt CLI",
-  "a7c971fa72a5be93": "T3 Connect-enheter",
-  "9cadf972da80c2d7": [
-    "Återkalla ",
-    [
-      "name"
-    ],
-    "?"
-  ],
-  "495adccdce09ec07": "Kunde inte återkalla enheten",
-  "485d8d60c22f0aaa": [
-    "Väntar på godkännande ·",
-    " ",
-    {
-      "t": "span",
-      "i": 1,
-      "c": {
-        "i": 2,
-        "v": "v"
-      }
-    }
-  ],
-  "03bb02ededb84783": [
-    {
-      "i": 1,
-      "v": "v"
-    },
-    ". Godkänn bara om enheten framför dig visar den här koden."
-  ],
-  "7c5eb60743d53f71": "Neka",
-  "4fc92c62a4361578": [
-    "Betrodd sedan",
-    " ",
-    {
-      "i": 1,
-      "v": "v"
-    }
-  ],
-  "220872060b083701": "Ingen enhet har anslutit via T3 Connect än.",
   "4de11659532e840c": "Misslyckades",
   "1bd6cbce8aeaade3": "Inte kontrollerad",
   "7c40c7c6662797ee": "Urklipps-API:t är inte tillgängligt vid kopiering av anslutningsdiagnostiken.",
@@ -27885,7 +27287,6 @@
     ],
     " från den här enheten?\nDet här glömmer dess parkoppling, autentiseringsuppgifter och cachade trådar här. Stäng av den i stället för att behålla den sparad."
   ],
-  "9601411b66e0e2a4": "Återkalla alla andra klienter?",
   "f9c7065f2fcf5c40": "Aktivera nätverksåtkomst",
   "22bc67cd349cb76e": "Det gick inte att uppdatera WSL-backenden.",
   "51ea846864fce77a": "Kunde inte ändra WSL-backenden",
@@ -28102,180 +27503,6 @@
     " min. Agenter som körs stoppas vid omstarten."
   ],
   "c56b618d212bf018": "Starta om och återta",
-  "2f712bd044f73b7d": "Kontrollerar miljöer…",
-  "3da1c6c4ef6f1238": [
-    [
-      "failed"
-    ],
-    " av ",
-    [
-      "total"
-    ],
-    " misslyckades"
-  ],
-  "9687446be04c134d": "Anslutningskontrollerna lyckades",
-  "2c451ef753d87b29": "Kontrollera åtkomst innan du sparar",
-  "64513ec98c90736a": "Lägg till enhetsvärd",
-  "75f97d2bfc2fef04": "Redigera enhetsvärd",
-  "f348940aacff7c59": [
-    "Anslut från ",
-    [
-      "environment"
-    ],
-    "."
-  ],
-  "fb08b2687233b3f1": [
-    [
-      "count",
-      "plural",
-      {
-        "one": [
-          "Anslut från ",
-          [
-            "count"
-          ],
-          " vald miljö."
-        ],
-        "other": [
-          "Anslut från ",
-          [
-            "count"
-          ],
-          " valda miljöer."
-        ]
-      }
-    ]
-  ],
-  "6d4c94c88b159c3f": "user@host eller SSH-alias",
-  "132e8b3bf51eaaf2": "Standard från SSH-konfigurationen",
-  "e16c2dd39013fc32": "Standard",
-  "9dbc8bb0779bb4c4": [
-    [
-      "summary"
-    ],
-    ". Resultat per dator"
-  ],
-  "0868ef671189f03c": "Misslyckades",
-  "11323027ec760800": "Värdar på samma dator hoppas över.",
-  "28dc849a7db65cd8": "SSH-mål",
-  "3b4e21681f58e79f": "SSH-alternativ",
-  "fb6aec30fa6cb71c": "Identitetsfil",
-  "314f73e9224b0f02": "Valfritt. Löses separat i varje miljö.",
-  "3c19380bfa6b6f38": "Testa anslutning",
-  "0b94a344e96fcd76": "Redan tillgänglig lokalt",
-  "6f07262f55e55748": "Ansluten",
-  "d0ff3301635f91ab": "Visa fel",
-  "2a2a42b92a143046": "Enhetsvärden finns inte längre.",
-  "22ae7f418a124cfb": "Spara värd",
-  "95ba87d3f22e9cdd": "Enhetslistan kan vara ofullständig",
-  "265a9156386708bf": "iOS-listan kan vara ofullständig",
-  "7d3639715128f7c7": "Android-listan kan vara ofullständig",
-  "1f8735dafa3ab66d": "Misslyckades",
-  "ad7f012e7aa29f5f": [
-    "Den här anslutningen kan inte ändra inställningar på ",
-    [
-      "environments"
-    ],
-    "."
-  ],
-  "0917ba52475693ba": "Enhetsvärden togs inte bort överallt",
-  "d5e5bfb6d22434ec": "Enhetsvärden sparades inte överallt",
-  "05e7a14f18a2bd72": "Enhetsvärden sparades inte",
-  "59b2ca74daa522a1": "Expo-värden togs inte bort överallt",
-  "a99a4d9b381db58c": "Expo-värden sparades inte överallt",
-  "45a0bc211c695e67": "Simlock-värden sparades inte överallt",
-  "45d907abe3f0b2b6": "Simlock-värden togs inte bort överallt",
-  "bbc8c49a486ca959": [
-    [
-      "count",
-      "plural",
-      {
-        "one": [
-          [
-            "host"
-          ],
-          ": ",
-          [
-            "count"
-          ],
-          " av ",
-          [
-            "total"
-          ],
-          " miljöer misslyckades"
-        ],
-        "other": [
-          [
-            "host"
-          ],
-          ": ",
-          [
-            "count"
-          ],
-          " av ",
-          [
-            "total"
-          ],
-          " miljöer misslyckades"
-        ]
-      }
-    ]
-  ],
-  "af3cbefebb560df6": [
-    [
-      "host"
-    ],
-    ": anslutningskontrollerna lyckades"
-  ],
-  "73dca59d0f6bef83": "misslyckades",
-  "fb297f2e39e7f83f": "Ansluten eller redan tillgänglig lokalt i varje vald miljö.",
-  "cbc8c349c33c0b8b": "Mer",
-  "53a7e2c8c19a08f3": "Ta bort",
-  "a111e8475a8d7c76": "Lokala simulatorer",
-  "636d82a780b3cda2": "Simulatorer och emulatorer installerade på varje miljös egen dator.",
-  "c7851820e43780a1": "Simulatorer och emulatorer installerade på den här miljöns dator.",
-  "ac96ea66e02257ee": "Testar anslutning",
-  "49fbb69dc6e9af91": "Kan inte ansluta",
-  "b29f24537a1881ef": "Enhetskällor",
-  "9c72ac25f8113732": "Tillgänglig",
-  "9cc5b1693651040e": "Inte tillgänglig",
-  "e8f6b55327ac71ed": [
-    [
-      "source"
-    ],
-    ": ",
-    [
-      "platform"
-    ],
-    " tillgänglig"
-  ],
-  "2644167696e563e0": [
-    [
-      "source"
-    ],
-    ": ",
-    [
-      "platform"
-    ],
-    " inte tillgänglig"
-  ],
-  "28ae40441a7b3ab3": [
-    [
-      "platform"
-    ],
-    " tillgänglig på vissa"
-  ],
-  "d12a179efc5bf053": [
-    [
-      "platform"
-    ],
-    " inte tillgänglig"
-  ],
-  "66d57dda38bd60f6": "Inte konfigurerad på den här datorn.",
-  "f5b66c481aa3e4df": "Redigera",
-  "3b20ef0670ae4b0b": "Dator via SSH",
-  "121ccffacb6b8c6d": "Expo-simulatorer",
-  "130b55a1410a8030": "Simlock-pool (alfa)",
   "1936a63ac805b25d": "Urklipps-API:t är inte tillgängligt vid kopiering av spårnings-ID:t.",
   "03820481d442c134": "Kunde inte kopiera spårnings-ID:t till urklipp.",
   "72a07b3f7c9cb16d": "Underprocess",
@@ -28467,50 +27694,6 @@
   "90bdd3b254b5264a": "Spann",
   "6b3e8bc1f3ded083": "Meddelande",
   "e638ba944fde98c2": "Spårning",
-  "b7081d2139dc9690": [
-    "Inloggad som ",
-    [
-      "account"
-    ],
-    " med åtkomsttoken som sparats här."
-  ],
-  "093313bf5d058a1a": [
-    "Inloggad som ",
-    [
-      "account"
-    ],
-    " med EXPO_TOKEN på servern."
-  ],
-  "3c13e8661fe5ee4c": [
-    "Inloggad som ",
-    [
-      "account"
-    ],
-    " med serverns eas login."
-  ],
-  "5f6aaaac8ca19fe2": "Ange en giltig hemlighetsreferens.",
-  "3b5d8e9f36218fc6": "Antalet inaktiva minuter måste vara mindre än sessionsminuterna.",
-  "3ef6796d2484c64f": "Ge värden en etikett och gränser inom de visade intervallen.",
-  "8b85290a208e569e": "Lägg till Expo-värd",
-  "0af5347acc9ee0af": "Redigera Expo-värd",
-  "35a8914ed3a5e295": "Expo-åtkomsttoken",
-  "e2308f51e089a1a7": "Valfritt",
-  "10836f7feddfb797": "Rensa åtkomsttoken",
-  "5b82a3d7ae2b8358": "Kontrollerar Expo-kontot…",
-  "fdebafe2d78433fd": "Kontrollera Expo-kontot innan du väljer ett projekt.",
-  "ec3eb511c34cda27": "Expo-projekt",
-  "1baa22111971cf0c": "Från trådens projekt",
-  "7dbd8301a6cf363b": "Samtidiga sessioner",
-  "77ec4337a4da955d": "Sessionsminuter",
-  "e51c447fc7c634c6": "Inaktiva minuter",
-  "b9ff041d93ad97fa": "Miljöns server loggar in på Expo och startar sessionerna. Utan token här använder den EXPO_TOKEN och sedan sin eas login.",
-  "49c88c3463114ac9": "Expo-åtkomsttoken",
-  "4fa923fdbe2e528a": "Kontrollera konto",
-  "8d048506cc1c0046": "Expo-projekt",
-  "4edb4b5da168c9b7": "Från trådens projekt",
-  "a0115a6c72e4a254": "Sessioner debiteras projektets Expo-konto. ”Från trådens projekt” läser extra.eas.projectId från projektets appkonfiguration.",
-  "0e195fc3051aab63": "Expo-simulatorer kräver ett betalt Expo-konto. En session körs i upp till 115 minuter och stoppas tidigare om den är inaktiv i det angivna antalet inaktiva minuter, så inaktiva minuter måste vara färre än sessionsminuterna.",
-  "51871067d54921fa": "När du sparar startas värden om och dess pågående sessioner stoppas.",
   "36e52cafc2686202": "Anslut till den här miljön för att ändra dess ikon.",
   "3668294eefc55e68": "Din session i den här miljön kan inte ändra dess inställningar.",
   "9296fad97c2a6585": "identifierad",
@@ -29234,17 +28417,6 @@
   "990d57f287b68a18": "När du klickar på en länk till en pull request öppnas den i T3 Code. Stäng av för att öppna länkar till pull requests som vanliga länkar, hos din Git-värd.",
   "7db68e9926f245ec": "Återställ Öppna pull requests i T3 Code till standard",
   "90aa1603550454ad": "Öppna pull requests i T3 Code",
-  "62017ef7b25bf4cd": "Enhetsinställningarna sparades inte i alla miljöer",
-  "1fa14cc049b3d8bc": [
-    "Kunde inte uppdatera ",
-    [
-      "environments"
-    ],
-    "."
-  ],
-  "b54d5742ca89d371": "Uppdatera",
-  "7d9ac56125829eb1": "Kontrollera versioner",
-  "5be9c337d69e3d16": "Agenters enhetsåtkomst",
   "94ef5d5a3b46989b": "Låt agenter i det här projektet använda den delade webbläsaren. Gäller när agentsessionen startar nästa gång.",
   "b8769de4131b9f99": "Låt agenter använda den delade webbläsaren. Projekt kan åsidosätta det.",
   "02115dc63dd76d95": "Återställ standardåtkomst för webbläsaren till standard",
@@ -29282,31 +28454,17 @@
     ]
   ],
   "0a50dcfccedd6ac3": "Anslut till en miljö för att rensa profildata",
+  "2f712bd044f73b7d": "Kontrollerar miljöer…",
   "f0d321812ac7d718": "Tar bort…",
   "f49e36698fbde6b1": "Ta bort profil",
   "f63f7adfba08c279": "Kunde inte öppna Systeminställningar",
   "973682dea38b30bc": "Öppna Integritet och säkerhet → Full skivåtkomst manuellt.",
+  "fe07417ad744e88c": "Agentåtkomst",
   "6ab3d09cfcebe160": "Surfning",
   "b67fe984ae0fbbf8": "Inspelningar",
   "fedb5397301d3392": "Fyll panelen",
   "2fdc83ad8b55eb11": "Responsiv",
   "cf05007f2ba8ad42": "Rotera",
-  "862a3e2e99dfadb6": [
-    "Öppna simulatorer och emulatorer i enhetspanelen. Hub:",
-    " ",
-    {
-      "t": "DeviceToolVersions",
-      "i": 1
-    }
-  ],
-  "151f86b6dcd56244": [
-    "Nya agentsessioner kan öppna och styra de här enheterna. agent-device:",
-    " ",
-    {
-      "t": "DeviceToolVersions",
-      "i": 1
-    }
-  ],
   "093c68324c1b1280": "Lägg till profil",
   "1f404c456e5b2a0b": "Tom profil",
   "d7671e975097e9e4": "Du har nått gränsen för antal profiler",
@@ -29409,6 +28567,7 @@
   "962a7e8880b61bed": "Projekt",
   "f5293dc1049d47c1": "Inmatningsfält",
   "356ea4cc1804d63c": "Förhandsvisning och diff",
+  "6e5333e2ae0c75fd": "Utseende",
   "4b286598d9c558e5": "Övrigt",
   "4a8e8711b4bc9801": "Inmatningsfält: motsatt köa- eller styr om-åtgärd",
   "e576e5296c0e150a": "Inmatningsfält: starta i bakgrunden",
@@ -29605,23 +28764,11 @@
   "d3866ead082d14e5": "Lägg till kortkommando",
   "d4345c90894a3220": "Öppna keybindings.json",
   "e56a8d51219efaa0": "Inga kortkommandon matchar sökningen.",
-  "30744965b7824336": "Av",
-  "67b629d0f2dcabdb": "När jag ber om det",
-  "7649181bd2173f19": "Automatisk",
-  "a0027242afc82925": "Agenter skickar ingen återkoppling till T3-teamet.",
-  "a5660eb857f3a3e2": "När du ber om det visar agenter en kort rapport om T3 Code och skickar den till T3-teamet om du godkänner den.",
-  "f3bab99c3035d8e4": "Agenter rapporterar även problem med T3 Code som de själva stöter på, till exempel ett T3-verktyg som misslyckats.",
   "9d32746c0e493ffb": "Beta",
-  "305873990baf4738": "Gruppera trådar i sidofältet i projektmappar. Fästa trådar ligger överst, och Snoozade och Klara ligger under mapparna.",
-  "ccc1e5c173b087a2": "Enkelt sidofält (gruppera per projekt)",
   "450a2adc716f74ab": "Håll den här datorns relaterade trådar samlade i sidofältet, med trådar från andra projekt och datorer. Dess agenter kan läsa och ändra grupper. Slå på det för varje dator. När det är av behåller trådarna sina grupper, men inget visar dem.",
   "2f50aa20dc2b1bf0": "Trådgrupper",
-  "d15c3375b72fa1de": "Visa trådar i mappar på två rader: rubriken och därunder de objekt du placerar på sidofältets trådkort under Utseende.",
-  "6601877529f4e924": "Mapprader på två rader",
   "3c308ae0ad70a2b1": "Högerklicka på en tråd för att öppna den i ett eget fönster.",
   "d5955ff43dc976f4": "Fristående trådfönster",
-  "53d1365efb943e75": "Dela en tråd med en gäst som följer den live i en webbläsare och skickar meddelanden som du godkänner. Logga in på T3 Connect för att använda gästlänkar.",
-  "8d64869059ad6f90": "Gästlänkar",
   "1c1929d5704758d3": "Länkade miljöer",
   "612cd1682e2c6ea7": "Kör arbetsflöden i flera steg från filer i mappen workflows i serverns T3-hemkatalog. Öppna dem från kommandopaletten. När det är av körs inget i mappen; körningar väntar tills det slås på igen.",
   "b43641ed4dc3539a": "Arbetsflöden",
@@ -29633,21 +28780,8 @@
   "ab8c13ed56c1c28b": "Föreslå nästa prompt",
   "4674823505f89562": "Agenter når HTTP MCP-servrar via T3 Code, som loggar in på dem och håller inloggningen borta från agentens konfiguration. Servrar som är inloggade någon annanstans loggar in här igen. Öppna trådar byter när deras agent startar om.",
   "889c35cc22f62748": "MCP-gateway",
-  "a9a30551ce8c448f": "Simlock-enhetsvärdar",
   "852caba091be79ab": "På en Mac klonas nya worktrees från en utcheckning som cachas i T3-hemmappen i stället för att varje fil skrivs. Använder Gits vanliga utcheckning när det inte går. Om du stänger av det tas cachen bort.",
   "eaa192350a5a77de": "Snabb utcheckning av worktree",
-  "c883c4e2a030429c": "De valda datorerna använder olika lägen för återkoppling från agenter.",
-  "81db114dcfa23e26": "Återkoppling från agenter",
-  "ec7623deed751c05": [
-    "Dela en tråd med en gäst som följer den live i en webbläsare och skickar meddelanden som du godkänner. Kräver T3 Connect: logga in och länka den här datorn under",
-    " ",
-    {
-      "t": "Link",
-      "i": 1,
-      "c": "Delning och åtkomst"
-    },
-    ". Om du stänger av det stoppas alla gästlänkar."
-  ],
   "bff0033ea41eb38e": [
     "Låt agenter här arbeta på dina andra datorer, och deras här. Aktivera det på varje dator och länka dem sedan under",
     " ",
@@ -29657,24 +28791,6 @@
       "c": "Anslutningar"
     },
     ". När det är av startar inget nytt via en länk; pågående uppgifter slutförs."
-  ],
-  "ce6a3933a976ac7e": [
-    "Låt enhetspanelen hyra simulatorer och emulatorer från din egen",
-    " ",
-    {
-      "t": "a",
-      "i": 1,
-      "c": "Simlock"
-    },
-    "-",
-    "pool, tillagd under",
-    " ",
-    {
-      "t": "Link",
-      "i": 2,
-      "c": "Enheter"
-    },
-    ". En alfaversion som kan ändras eller sluta fungera. T3 Code installerar aldrig Simlock."
   ],
   "3836976622328d61": "Vad agenter här får göra där",
   "b20c269e7ad96f42": "En agent får aldrig mer åtkomst där än sitt eget läge här. Utan full åtkomst kan den bara ändra trådar som den här länken startade, inte den datorns egna trådar, projekt eller inställningar.",
@@ -30103,15 +29219,6 @@
   "0be6b2546df12f66": "Stoppa",
   "7dbd7e8943e8931f": "Öppnar mikrofonen…",
   "efa31f38b611e912": "Kunde inte spela upp inspelningen. Försök spela in igen.",
-  "5e863511e8af63b1": "iPhone och iPad",
-  "9c44d877725e13a7": "Anslut till din server från din telefon eller surfplatta.",
-  "a70037f5ab490816": [
-    "Länk till ",
-    [
-      "store"
-    ]
-  ],
-  "cdcdc54a444a3636": "Skanna med telefonens kamera.",
   "4d8e39af5dac3ee2": "Alla språk",
   "a08041ce01ad26cd": "Sök modeller",
   "09239b357ef4f844": [
@@ -30395,13 +29502,6 @@
   "fcb3e06b291f007b": "Projekttiteln får inte vara tom",
   "beb08f0a87c17a7a": "Kunde inte byta namn på projektet",
   "fcd608ad734737d9": "Kunde inte uppdatera projektikonen",
-  "e74d12d1f5e705c4": [
-    "Kunde inte ta bort ”",
-    [
-      "title"
-    ],
-    "”"
-  ],
   "f6847180c0cc3391": [
     "Ta bort utcheckningen ",
     [
@@ -30415,6 +29515,7 @@
   "1381f649a54865d2": "Namn",
   "82b10d50406f35b8": "Det gemensamma namnet för projektgruppen i sidofältet och trådlistorna.",
   "5c0bce378e4ca231": "Återställ projektnamn till standard",
+  "7649181bd2173f19": "Automatisk",
   "6776ca527dd2a19f": "Återställ projektikon till standard",
   "5529e66f8d55eb10": "Välj en projektikon",
   "93e0eb836924340b": "Välj en fil för projektikonen",
@@ -30488,6 +29589,7 @@
   "8e73b883d41d4102": "Av",
   "f6a91589456cca50": "Godkänt",
   "c92657bb7f2293ff": "Behöver godkännande",
+  "224e9839195b63b2": "Återkalla",
   "f1e5c1be1ac92361": "Godkänn",
   "fcb5f3c4d4753326": "Den här anslutningen kan inte godkänna kommandon. Använd en klient som får använda terminalen.",
   "8e312c92e9aaa529": "Välj ett projekt för att hantera dess namn, ikon, utcheckningar och åtgärder.",
@@ -30917,6 +30019,7 @@
     ],
     "."
   ],
+  "dd52aea15db9ef48": "Enheter",
   "d9a5354fa8141ace": "Enheten är inte tillgänglig",
   "048f85ecd7dc17b2": "Återanslut enheten för att konfigurera dess leverantör, eller välj en annan enhet.",
   "1270f500ab82a525": "Inga anslutna enheter",
@@ -31417,6 +30520,7 @@
   "addc78bb457301d6": "Lagringsbyte",
   "dbcb24b060cb8669": "Logiska byte",
   "002cdca641ce0cb6": "Alla I/O-byte",
+  "abf353ad9fc0ef97": "Okänd",
   "890cdce94f210444": [
     [
       "count",
@@ -31644,9 +30748,6 @@
   ],
   "e3f32bcf2e8f7f4e": "Logiska byte per åtgärd",
   "1f9cf5bf4b81c465": "Inbyggda räknare visar vilken process som läser eller skriver. De här räknarna på applikationsnivå identifierar kända T3-åtgärder så att processtoppar kan kopplas till specifika lagrings- och loggningsvägar.",
-  "e3349eb2353ee27c": "Godkännande för nya enheter är avstängt, så en återkallad enhet som är inloggad på ditt T3 Connect-konto kan ansluta igen på egen hand.",
-  "080160002915c666": "Kräv godkännande för nya enheter",
-  "73dd0f86f5363431": "Enheten måste godkännas här innan den kan ansluta igen.",
   "7df42b68a7c35187": [
     "Återansluter: ",
     [
@@ -31744,24 +30845,6 @@
   ],
   "72d9ee76f49fdc3f": "Dölj rutter",
   "ef20582ba8216c2d": "Ta bort från den här enheten…",
-  "aaa7548f8f1caed4": [
-    "Tunneln är ansluten. Ge denna URL till en molnbaserad agent, till exempel ChatGPT: ",
-    [
-      "url"
-    ]
-  ],
-  "eda6494582f84615": [
-    "T3 Connect kan inte nås just nu. En molnbaserad agent kan använda denna URL när tunneln fungerar igen: ",
-    [
-      "url"
-    ]
-  ],
-  "1172f362d3063199": [
-    "Ge denna URL till en molnbaserad agent, till exempel ChatGPT: ",
-    [
-      "url"
-    ]
-  ],
   "f43cde9caafdd870": [
     "Ge denna URL till en agent som körs på den här datorn: ",
     [
@@ -31774,43 +30857,10 @@
       "url"
     ]
   ],
-  "b8f44a763ace96d3": "Aktivera T3 Connect",
-  "fc5549cab6822df0": "Din session har inte behörighet att hantera åtkomst till T3 Connect.",
-  "9b086ada248a0cfa": "T3 Connect länkat",
-  "74d6d38817869b6c": "T3 Connect-tunneln inaktiverad",
-  "7ef07a30b9120e57": "T3 Connect avlänkat",
-  "9ce3c5d5f38998ec": "Miljön är tillgänglig via T3 Connect.",
-  "5fe066e3511629ad": "Den hanterade tunneln togs bort. Publicering av agentaktivitet är fortfarande på.",
-  "6268eb400821094a": "Miljön är inte längre tillgänglig via T3 Connect.",
-  "5039c51daa949346": "Agentaktivitet aktiverad",
-  "bb7518996f4e5b4a": "Agentaktivitet inaktiverad",
-  "1dd3bbf9648270cd": "Miljön slutar publicera agentaktivitet.",
-  "9e1e1979787e6e67": "Webhooks hålls kvar i offlineläge",
-  "2cab47bc07d1607d": "Webhooks hålls inte längre kvar",
-  "f871334ad1caf132": "T3 Connect behåller webhook-begäranden i upp till 24 timmar medan miljön är offline.",
-  "286fdd2dd3d73246": "Begäranden till en miljö som är offline misslyckas nu. Det som redan hålls kvar levereras ändå.",
-  "edb54d5ea6d50d9e": "Logga in för att göra miljön tillgänglig för dina andra enheter via T3 Connect.",
-  "4f96b56e5ee2e4dc": "Miljön togs bort från T3 Connect. Slå på den för att länka den igen.",
-  "ab9e1df2e5b6ad0b": "T3 Connect är på, men andra enheter kan inte nå den här miljön.",
-  "62af7bbbac72b205": "T3 Connect är på. Nåbarheten har inte kontrollerats än.",
-  "fecead165d17a845": "T3 Connect är inte synkroniserat. Miljön är bara länkad för att publicera agentaktivitet, så andra enheter kan inte ansluta. Slå på T3 Connect för att reparera det.",
-  "96c9afd98d0a44c0": "Miljön togs bort från T3 Connect. Kör `t3 connect link` på värden för att länka den igen.",
-  "a34cfac991ecd766": "Kör `t3 connect link` på värden och starta sedan om T3 Code där.",
-  "6e2e0ba1e1976ebf": "Logga in för att skicka aktivitet till mobilaviseringar och liveaktiviteter.",
-  "ca17332d83eb1bd3": "Skicka aktivitet till mobilaviseringar och liveaktiviteter utan T3 Connect.",
-  "d7034d415686736e": "Publicera agentaktivitet till mobilklienter",
-  "27a7289166eacd48": "Behåll webhook-begäranden i upp till 24 timmar medan miljön är offline och leverera dem sedan. Av: T3 Connect vidarebefordrar bara begäranden och lagrar ingenting.",
-  "5f669fd5872b89f4": "Håll kvar webhook-begäranden medan miljön är offline",
-  "3d1d92c9a884cd2a": "Kräv godkännande för nya T3 Connect-enheter",
-  "3bcb3fc1a1c35db7": "Din session har inte behörighet att hantera åtkomst.",
-  "02e1b594e2acb6ed": "T3 Connect",
-  "74e07ef595e2da40": "Parkoppla den här anslutningen med både behörigheterna Visa relä och Hantera relä för att redigera de här inställningarna.",
-  "381a8aa201ad37bb": "Klicka på ”Lägg till miljö” för att parkoppla en annan miljö, eller anslut en från T3 Connect.",
   "65bd4de1da736b95": "Klicka på ”Lägg till miljö” för att parkoppla en annan miljö.",
   "579a261154e2db62": "Kopiera MCP-URL",
   "4a1e6124e121d54f": "Kopiera spårnings-ID",
   "ffd3cdd328e21c9d": "Kopiera",
-  "8693499e957364d1": "Skaffa fler tunnlar",
   "903d91cbbe864b52": "Inga sparade fjärrmiljöer",
   "b7ea7dfbb8ca647c": "Sö",
   "eaa3e59bdbab5a0c": "Må",
@@ -32062,6 +31112,7 @@
       "i": 1
     }
   ],
+  "f5b66c481aa3e4df": "Redigera",
   "f2a687289f3b3c81": "Leveranser",
   "fdf273ca647a967f": "Ta bort",
   "bb8f728be563f991": [
@@ -32166,6 +31217,7 @@
       "label"
     ]
   ],
+  "5f6aaaac8ca19fe2": "Ange en giltig hemlighetsreferens.",
   "5207923ffaa3ba45": [
     "Röst · ",
     [
@@ -32223,6 +31275,8 @@
   "26fa470bd81ee396": "De här behörigheterna gäller den här klientens aktuella anslutning.",
   "1782dacf498be3dc": "Repokonventioner",
   "06365705636b0fb8": "Conventional Commits",
+  "30744965b7824336": "Av",
+  "67b629d0f2dcabdb": "När jag ber om det",
   "f9f3f5a213e56730": "Aldrig",
   "747a2a601e144c99": "Modell för textgenerering",
   "a0eb7688cfcce321": "Modell för versionshanteringstexter",
@@ -32345,60 +31399,6 @@
   "f3941fb9826ff5bc": "Status och meddelanden",
   "a6256e93c82bea1a": "Allt",
   "44f0287ad13c4ac1": "Aldrig",
-  "2fcaef7c15ea7ab2": "Kunde inte bekräfta uppdateringen",
-  "a03f1edc7c67a30c": "Bekräftelsen av uppdateringen misslyckades.",
-  "d37284be709c98cf": "Kunde inte installera uppdateringen",
-  "922783a6b2755f58": "Installationen misslyckades.",
-  "3ef224a6d1edb064": "Kunde inte söka efter uppdateringar",
-  "3bd99f4244a51051": "Sökningen efter uppdateringar misslyckades.",
-  "a2574f8f3909bcee": "Ladda ned",
-  "4785cb44c3a35f8c": "Uppdaterad",
-  "93a0de7f3ff8287b": "Sök efter uppdateringar",
-  "68898ceffcc969e0": "Uppdatering tillgänglig.",
-  "074d225fd9ccdd66": "Programmets aktuella version.",
-  "57c78e9c8d07f649": [
-    [
-      "policy"
-    ],
-    " Nightly-versioner är inte tillgängliga; byt till Stable för att fortsätta få uppdateringar."
-  ],
-  "ca076b96fd7c5815": [
-    [
-      "policy"
-    ],
-    " Nightly-versioner är inte tillgängliga."
-  ],
-  "26ce9e63ab01b36f": [
-    [
-      "count",
-      "plural",
-      {
-        "one": [
-          [
-            "count"
-          ],
-          " dator kör fortfarande ",
-          [
-            "track"
-          ],
-          "."
-        ],
-        "other": [
-          [
-            "count"
-          ],
-          " datorer kör fortfarande ",
-          [
-            "track"
-          ],
-          "."
-        ]
-      }
-    ]
-  ],
-  "f6e315143348a1ff": "Byter den här appen och varje ansluten dator vars databas målversionen stöder.",
-  "22ebda96e6e5d30b": "Uppdateringsspår",
-  "8e331bd08e2e005e": "Byter releasekanal för den webbaserade appen.",
   "36c7621ada1896ee": "Navigeringsposter",
   "660d62a2c17be79f": "Tema",
   "0acdabe0cc54abe7": "Följ systemet",
@@ -32412,12 +31412,7 @@
   "34e6a30e96e3a25c": "Projektgruppering",
   "c1ad7ceaf68ebad5": "Projektordning",
   "557a6e22489fb58d": "Avsnittet Arbetar",
-  "2cbe9321e5d8acd4": "Markera inaktiva trådar som klara automatiskt",
-  "388f38e8ab00ab3f": "Behåll trådar med en PR",
-  "b30df6c651944a20": "Markera mergade trådar som klara automatiskt",
   "0b9bf3c26e587da8": "Återuppta efter användningsgränser",
-  "f969738f6417c716": "Snooza tills gränserna återställs",
-  "d5110e041bd41b25": "Snooze-alternativ",
   "ce4c1599719b5fd0": "Radbrytning",
   "50ae4184e50fc9f0": "Kontext i inmatningsfältet",
   "5b0e2687bc15a535": "Sidofältets trådrader",
@@ -32430,6 +31425,7 @@
   "606a5e428d8689d7": "Beteende för uppföljningar",
   "a31a6194d7041928": "Öppna subagenter och sidochattar i",
   "9ef3a733ac26bb62": "Verktygsanrop i chatten",
+  "139cd10615b7ea9f": "Expand thinking process",
   "a9790e6e86fd66cb": "Uppläsningar för skärmläsare",
   "b885cead8901c361": "Fönstertitel för skärmläsare",
   "6e01051c277edcf0": "Strömning av svar",
@@ -32456,7 +31452,7 @@
     "."
   ],
   "ca14743711c0ef6a": "Kunde inte återställa temainställningarna",
-  "6fe6f36c8f891637": "Dagar av inaktivitet innan automatisk markering som klar",
+  "09c824c2dfe2fb8c": "Aviseringar",
   "6274c9c302ffafc6": "Sidofält",
   "d3fcfd3978110b84": "Återställ projektgruppering till standard",
   "dc07aa37cbf0c321": "Projektgruppering",
@@ -32547,6 +31543,8 @@
   "67ade6d93560c517": "Skärmläsare",
   "f81a46ae2bdf1781": "Dölj kommandon, redigeringar och sökningar som agenter kör. Dölj lyckade behåller misslyckanden. Zen visar bara slutliga svar. Godkännanden, frågor och fel visas alltid.",
   "d9507e2ba61f5d8a": "Återställ verktygsanrop i chatten till standard",
+  "b62ccba87f1d82b4": "Automatically expand thinking steps and stream reasoning content inline in chat.",
+  "791284849e08aeef": "Reset expand thinking process to default",
   "c805c04e419a7bda": "Vad en skärmläsare hör från den öppna tråden: när en omgång startar, behöver dig och avslutas. Status och meddelanden lägger till vad agenten skriver före sitt sista meddelande. Allt lägger till varje steg.",
   "968e6c674606ef15": "Återställ skärmläsarmeddelanden till standard",
   "e105b889a58b66db": "Inled fönstertiteln med trådens status, till exempel Behöver godkännande, och dess namn, så att skärmläsare läser upp dem först när du byter app. Aktivitetsfält, delade skärmar och tidrapporteringsverktyg ser det också.",
@@ -32574,16 +31572,7 @@
   "45d2bd7dfbb9f73a": "Återställ baskatalog för nya projekt till standard",
   "54eb3ed5fa2972b7": "Kloner hamnar i github.com/owner/repo under mappen ovan, som ghq.",
   "87925bc70e6eb4fb": "Återställ kloning till värdmappar till standard",
-  "487cb8e319034ca3": "Snooza",
   "537b13fd9a0e132a": "Återuppta trådar automatiskt när deras användningsgränser återställs. Du kan avbryta automatisk återupptagning i varje tråd.",
-  "a2311e0445c5d648": "Snooza trådar tills deras användningsgränser återställs. Aktivera automatisk återupptagning för att fortsätta agenten efter återställningen.",
-  "c3f360650bc87130": "Markera som klar automatiskt",
-  "228fbe1ed8abbc08": "Markera en tråd som klar när dess pull request mergas. Stängda pull requests markeras fortfarande som klara automatiskt.",
-  "044afcb0ca6a65e0": "Återställ markera som klar automatiskt vid merge till standard",
-  "b15891e39aabdcdc": "Trådar i sidofältet utan aktivitet så här länge markeras automatiskt som klara.",
-  "f04a742044ab187f": "Återställ markera som klar automatiskt till standard",
-  "35529621835469c0": "All ny aktivitet markerar automatiskt en tråd som ej klar.",
-  "a615ef88ebb1a9d0": "Inaktivitet markerar inte trådar med en pull request som klara. Merge och stängning gör det fortfarande.",
   "2817cd8f9d90912d": "Textgenerering",
   "2853fd05d87932f7": "För trådtitlar och annan genererad text. Versionshantering har en egen inställning. Textgeneratorer från Leverantörer visas också här.",
   "539e8eba01e1978b": "Återställ modell för textgenerering till standard",
@@ -32610,24 +31599,14 @@
     ],
     ". Vissa inställningar och funktioner följer dess policy."
   ],
+  "074d225fd9ccdd66": "Programmets aktuella version.",
   "f21837892a7c1322": "Se dina agenter, importera projekt och konfigurera din telefon.",
   "4caaafb5bd6e5556": "Juridiskt",
-  "3f03f3e80b3c8c28": "Hur vi hanterar dina data, inklusive de pseudonyma produktanvändningsdata som T3 Code samlar in.",
-  "839480a750be0623": [
-    "Hur vi hanterar dina data. ",
-    [
-      "telemetryOff"
-    ]
-  ],
   "54519fa37a8ba2b2": "Meddelanden för beroenden, resurser och valfria verktyg som T3 Code använder.",
-  "e39a57514be028e9": "Granska",
-  "7c0512387c3a42ea": "Stable",
-  "3476687eaa175b32": "Nightly",
-  "0dde92a0e2d0258a": "Senaste",
   "cbf6a6bbc17e75e1": "Visa ett popup-meddelande när en annan tråd blir klar, misslyckas eller behöver indata eller godkännande medan appen har fokus.",
   "83ca942c7163904f": "Slå ihop matchande repon från olika miljöer.",
   "609da998ca13521e": "Ordningen på projekt i sidofältets projektväljare och kommandopaletten.",
-  "b4c541137a76b351": "Fäll in arbetande och övervakande trådar i avsnittet Arbetar. De återvänder överst i inkorgen när de behöver dig. Det enkla sidofältet i Labs har inget avsnitt Arbetar.",
+  "cdfd32ad4d328c61": "Fold working and monitoring threads into a Working section. They return to the top of the inbox when they need you.",
   "e815f49e5abedcfd": "Fråga innan en tråd lossas från avsnittet för fästa trådar.",
   "41210f99adeeba78": "Kräv ett andra klick på arkiveringsåtgärden innan en tråd arkiveras.",
   "84f3d2cefc8d2a74": "Fråga innan en tråd och dess chatthistorik tas bort.",
@@ -32647,7 +31626,6 @@
   "126a28a1ad4b2d57": "Anslut en miljö för att välja dess modell för textgenerering.",
   "5fe5a45199fa9c07": "Inga leverantörer för textgenerering tillgängliga.",
   "99ceba64591c9257": "Visa diagnostik",
-  "66647e8c8123a51f": "Visa policy",
   "6d59e1e516e53d17": "Visa licenser",
   "717fd012104018c8": "Arkiverat",
   "d797fbfe831c7e34": "Öppna alla miljöer",
@@ -32923,85 +31901,6 @@
   "fa7abddc6635a0c7": "Förhandsvisning",
   "25432b92f63341de": "Slumpa",
   "819b8358f449c6c2": "Radhöjd",
-  "c29d5f2a4c4e6870": "Lägg till Simlock-värd",
-  "7e36fa960692e061": "Redigera Simlock-värd",
-  "f605747d4ffbc063": "Varje vald miljös server hyr enheter från din Simlock-gateway med sin egen agenttoken och släpper dem när de stängs.",
-  "7f192f48583b5dd5": "Miljöns server hyr enheter från din Simlock-gateway och släpper dem när de stängs.",
-  "911b93b1f5237e0a": [
-    "Agenttoken · ",
-    [
-      "label"
-    ]
-  ],
-  "497919553714c876": "Agenttoken",
-  "884e8ccb9b7453fb": "Samtidiga enheter",
-  "39c1d8fd019489ba": "Hyrminuter",
-  "52b2b7d96f633199": "En hyra upphör efter hyrminuterna även om enheten används.",
-  "42da61ecf8b5e15a": "En hyra upphör efter hyrminuterna även om enheten används. När du sparar startas värden om, vilket släpper dess enheter.",
-  "4ec0de91eee41e29": [
-    "Använder den här datorns agent-device-token (",
-    [
-      "signedInAs"
-    ],
-    ")."
-  ],
-  "589fd089a068b764": [
-    "Godkänd som ",
-    [
-      "signedInAs"
-    ],
-    "."
-  ],
-  "b4490fea03b670c8": "Rensa agenttoken",
-  "5e2462b7cffbb1ec": "Gateway-URL",
-  "421783b2de6419f4": [
-    "Hyr, styr och strömmar enheter. Skapa en per miljö med",
-    " ",
-    {
-      "t": "code",
-      "i": 1,
-      "c": "simlock --gateway token create --role agent"
-    },
-    ", eller lämna tomt för att lägga till den senare. En tom token använder datorns",
-    " ",
-    {
-      "t": "code",
-      "i": 2,
-      "c": "AGENT_DEVICE_DAEMON_AUTH_TOKEN"
-    },
-    " när dess",
-    " ",
-    {
-      "t": "code",
-      "i": 3,
-      "c": "AGENT_DEVICE_DAEMON_BASE_URL"
-    },
-    " är den här gatewayen."
-  ],
-  "74f3dd9df612bf6b": [
-    "Hyr, styr och strömmar enheter. Skapa en med",
-    " ",
-    {
-      "t": "code",
-      "i": 1,
-      "c": "simlock --gateway token create --role agent"
-    },
-    ", eller lämna tomt för att lägga till den senare. En tom token använder datorns",
-    " ",
-    {
-      "t": "code",
-      "i": 2,
-      "c": "AGENT_DEVICE_DAEMON_AUTH_TOKEN"
-    },
-    " när dess",
-    " ",
-    {
-      "t": "code",
-      "i": 3,
-      "c": "AGENT_DEVICE_DAEMON_BASE_URL"
-    },
-    " är den här gatewayen."
-  ],
   "aea955d43377a7fc": "Kontrollerar ögonblicksbilder…",
   "47c140553625f808": "Stöds inte på den här plattformen.",
   "b86ef3ff81126e2d": "Slå på detta för att konfigurera ögonblicksbilder.",
@@ -33137,6 +32036,7 @@
   "ac7de7ef2de8a7ff": "Konfigurera ögonblicksbilder",
   "69a369f4b19909de": "Skärminspelning",
   "aa1b8a90a7b8453e": "Fånga fönstret du använder.",
+  "d41ca29da08b4323": "Tillgänglighet",
   "ee651b1d47da38e8": "Ta med text och kontroller från den fångade appen.",
   "29f56c2d422b090a": "Valfritt. Ta med text och kontroller från den fångade appen.",
   "53f76ee2090045cd": "Behörigheter för kortkommandon",
@@ -33156,68 +32056,6 @@
   "cb2d986e3d65b30a": "Ingår i T3 Code. Ingen nedladdning behövs.",
   "e67452f247cc5272": "Inaktivera tillägget",
   "199401965e68b97b": "Ta bort fångsthjälpen",
-  "1da20f6040c60f86": [
-    [
-      "count",
-      "plural",
-      {
-        "one": "timme",
-        "other": "timmar"
-      }
-    ]
-  ],
-  "4982cc81f15d2b83": [
-    [
-      "count",
-      "plural",
-      {
-        "one": "dag",
-        "other": "dagar"
-      }
-    ]
-  ],
-  "14c0cbf099871015": "Om",
-  "449d7c48b8113f6a": "I dag",
-  "e5ff1b8fe8ba62ee": "Val i varje snooze-meny, närmast först. Veckodagar betyder nästa efter i dag.",
-  "afdaed9cb0f89a4b": "Återställ alternativ för snooze till standard",
-  "66a753ad66627601": "Har passerat för i dag",
-  "39ec5f23729e7744": "Dubblett av ett alternativ ovan",
-  "63bd95277a1e654f": "Samma tid som ett alternativ ovan",
-  "82d83c6a4bb63a77": [
-    "Snooze-alternativ ",
-    [
-      "number"
-    ]
-  ],
-  "278d44d3935722d1": [
-    "Ta bort snooze-alternativ ",
-    [
-      "number"
-    ]
-  ],
-  "2ac620aaa9462e5e": "Menyerna erbjuder bara Anpassat…",
-  "ae45aa87831dc0de": [
-    "Menyn nu: ",
-    [
-      "options"
-    ]
-  ],
-  "ddeef0c04500cfb2": "När",
-  "826fef78c75deb51": "kl.",
-  "f2fa64d0e10aef83": "Tid",
-  "1da5390b7fc0b145": "Minska",
-  "a9d12fc831bed0a8": "Antal",
-  "fb81ab8ccef840ae": "Öka",
-  "dfaf91038762f8cb": "Enhet",
-  "61c679fe5bf0e3ee": "Lägg till alternativ",
-  "deba65f5e2f62288": [
-    "Upp till ",
-    {
-      "i": 1,
-      "v": "v"
-    },
-    " alternativ"
-  ],
   "1d75773b5a1e5557": "Dolt konto",
   "963b4ce2bc568961": [
     "Växla synlighet för versionshanteringskonton: ",
@@ -33683,6 +32521,7 @@
   "a075d846d0c9faef": "Mapp där nya worktrees skapas, på valfri enhet, till exempel D:\\worktrees eller ~/worktrees. Befintliga worktrees ligger kvar där de är. Lämna tomt för att använda T3-hemmappen.",
   "d8db23c37e3b4683": "Återställ plats för worktrees till standard",
   "06488e13efb35ebc": "Plats för worktrees",
+  "bfe26ebd9eb97d4f": "Standard",
   "95e2dbc011342486": [
     "Minska ",
     [
@@ -34783,60 +33622,6 @@
       "title"
     ]
   ],
-  "f185179de4cad4e1": [
-    "Kunde inte hitta den senaste versionen av ",
-    [
-      "label"
-    ],
-    " i miljöns npm-register."
-  ],
-  "6809d46f90948c8f": "Kontrollerar versioner…",
-  "9009d3dd5fa62bb6": [
-    "Kunde inte byta till ",
-    [
-      "label"
-    ]
-  ],
-  "c92ee2b4eb62994b": [
-    "Appen laddade inte ned något, varken ",
-    [
-      "version"
-    ],
-    " eller nyare."
-  ],
-  "f33eefd0ed491c5f": [
-    "Appen laddade ned ",
-    [
-      "downloaded"
-    ],
-    ", inte ",
-    [
-      "version"
-    ],
-    " eller nyare."
-  ],
-  "203b0c7de6b8a59b": [
-    "Byta till ",
-    [
-      "label"
-    ],
-    "?"
-  ],
-  "b12bea69716ccd10": "Appens uppdateringar är avstängda här, så installera om den själv för att byta.",
-  "b5e89aa812a44aa8": "Om T3 Code inte öppnas igen efter omstarten öppnar du det igen.",
-  "af1ffbe630449b72": [
-    "Byt till ",
-    [
-      "label"
-    ]
-  ],
-  "3f2a49a89d19f97d": [
-    "Byt till ",
-    {
-      "i": 1,
-      "v": "v"
-    }
-  ],
   "72c93eccca3a0af2": "Inga användningskällor har konfigurerats.",
   "2a942f0bc16dcc63": "HTTP-källa för kvoter",
   "d0c48c036ea14b08": [
@@ -35133,38 +33918,6 @@
     ],
     "” används två gånger."
   ],
-  "5f56e603cfa1d39e": "Flera värdar matchar det här SSH-målet. Välj miljön för att redigera dess värdar.",
-  "95718a00df63ac3d": "Expo-simulatorer",
-  "7d2a93d7aab29b08": [
-    "Upp till ",
-    [
-      "sessions",
-      "plural",
-      {
-        "one": [
-          [
-            "sessions"
-          ],
-          " session"
-        ],
-        "other": [
-          [
-            "sessions"
-          ],
-          " sessioner"
-        ]
-      }
-    ],
-    " samtidigt, var och en stoppas efter ",
-    [
-      "maxMinutes"
-    ],
-    " min eller ",
-    [
-      "idleMinutes"
-    ],
-    " inaktiva min"
-  ],
   "d0e96f3fe761fab8": "Anpassad API-slutpunkt",
   "8666717172688da8": "Kontrollerar leverantörsstatus",
   "e855a298a345f695": "Väntar på att servern rapporterar detaljer om installation och autentisering.",
@@ -35392,6 +34145,7 @@
   "aba29d437ae25c42": "Inställningar",
   "6eefc4a4a2fea182": "Kod",
   "b35682794f0edef1": "Anslutningar",
+  "cbc8c349c33c0b8b": "Mer",
   "b9ffed6cd6a28aed": [
     [
       "label"
@@ -35442,25 +34196,19 @@
   "c545435b9a68df44": "kombinera matchande repon miljöer sidofält",
   "39194bef4bf64ce3": "dölj visa sidofält flikar pull requests ärenden användning",
   "097214df6550b5b2": "sortera projekt sidofält manuellt skapade senaste",
-  "f1057208d1899124": "snooza förval tider senare i kväll i morgon nästa vecka påminn snooze",
-  "79cc709a153be9b7": "användning kvot hastighetsbegränsning återställning vakna återhämta fortsätt",
   "97159b8f9c3349a4": "användning kvot hastighetsbegränsning återställning återhämta fortsätt",
   "cac7d70a0cd22347": "dölj fäll ihop pågående bevakning trådar inkorg sidofält hylla",
-  "743dda5e37bdd614": "beta mappar projektträd klassiskt sidofält",
   "cb6e8342b756a092": "beta grupp relaterade trådar sidofält datorer",
-  "43eeee8c6cc810b8": "beta enkelt sidofält mapprader flera rader gren pull request detaljer",
   "0419a86dcbff1088": "beta popout lossa flytande fristående tråd fönster",
   "87826b0c9c56666e": "dölj verktygsanrop kommandon redigeringar sökningar arbetslogg aktivitet tyst chatt zen bara slutliga svar",
+  "0e12f243c8b5edf6": "thinking reasoning thought process expand stream show live default",
   "c5fe746ec731243f": "tillgänglighet a11y skärmläsare nvda jaws voiceover orca skärmläsaren tal meddela läs upp meddelanden aktivitet steg",
   "6a6e92b79568d715": "tillgänglighet a11y skärmläsare nvda jaws voiceover orca skärmläsaren fönstertitel fliktitel alt tab aktivitetsfält trådstatus ordning arbetar godkännande",
-  "88a0f175a2ee5030": "beta dela gäst bjud in länk kollega titta t3 connect tunnel",
   "5100b41c18d510a4": "beta länka en annan dator vps peer agenter arbetar där delegera",
   "250a9fc4b7e8bbda": "beta arbetsflöde workflow beständiga körningar automatisering steg schema webhook mapp",
   "ad9c3407cab83d7a": "arbetsflöde historik lagring ta bort gamla överhoppade körningar webhook workflow history retention skipped runs",
   "7e4e0b984dd8e00d": "beta tabb autokomplettering förutsäg nästa meddelande claude codex spöktext",
   "68cb5aca87d53d1d": "beta mcp server gateway logga in oauth token claude codex anslutning proxy",
-  "6c09c8eca7fa5da8": "Simlock-enhetsvärdar (alfa)",
-  "f64cfb78d6194173": "beta alpha simlock callstack simulator emulator ios android pool lån gateway",
   "53893f6abff70b43": "beta snabb worktree utcheckning klon apfs copy-on-write cache macos hastighet",
   "7980d0b2268783f3": "skicka mikrofonljud diktering mål tal röst stt transkribering miljö dator samtycke integritet moln OpenAI Grok OpenRouter",
   "e7099a2abf7a2773": "tts text till tal uppläsning läs upp röst uppspelning Grok OpenRouter ElevenLabs",
@@ -35481,14 +34229,10 @@
   "52acf53fb73c5091": "testa mikrofon ljud uppspelning loopback spela in indatanivå",
   "5d7351a5d05c8872": "Testa modell",
   "4ee4305040332225": "testa röst tal modell transkribering igenkänning",
-  "6038bf222888a552": "sidofält inaktivitet dagar ingen aktivitet automatiskt",
   "94f4f71d712505e4": "claude kontext komprimering inaktiv cache token användning sammanfattning återuppta",
-  "3792d438dd71b999": "pull request merge stängd automatiskt sidofält",
-  "6481013eafb34fdb": "pull request inaktivitet markera som klar automatiskt merge stäng sidofält",
-  "f1c5283ef348ebb4": "tråd tidsgräns aktivitet sidofält",
   "06fc34ffaa476b64": "avisering ljud varning slutförd indata godkännande skrivbord",
   "e53926e46882fb86": "avisering toast popup slutförd indata godkännande fel",
-  "5ac8ffe5a0115823": "språk lokal översättning svenska swedish english engelska deutsch tyska español spanska français franska português portugisiska brasil brasiliansk kinesiska 中文 japanska 日本語 koreanska 한국어 ryska русский sprache idioma langue 语言 言語 언어 язык",
+  "529f5410f2e5af78": "locale translation english chinese 中文 语言",
   "c63e9a5eafa16acb": "användning gränser staplar riktning använt återstående kvot procent",
   "c07429ef849c64c3": "tidsstämpel klocka språk system webbläsare os 12 timmar 24 timmar",
   "91e5a5c66217e7d0": "utdata token stycke buffrad vänta omgång äldre",
@@ -35519,19 +34263,13 @@
   "d5a157cc8a5c372f": "bekräftelse skrivbordsapp avsluta direkt håll dubbelklicka tryck två gånger",
   "2446344cc0192553": "genererade trådtitlar versionshantering innehåll standardleverantör",
   "d503b7b5c884e329": "genererade trådtitlar prompt anpassad stil namngivning byt namn generera om",
-  "4a586e2689f2d497": "om sök efter uppdateringar ladda ner installera uppgradera version",
-  "44d8a71d6a8af6ff": "versionskanal stabil latest nightly förhandsversion",
+  "bb30ba19480bd92b": "about version application",
   "57e546f4a6e5972e": "Kommandot t3",
   "53950e7deed2d40e": "cli terminal skal sökväg installera kommandorad",
-  "91b2507cf21becbe": "Mobilapp",
-  "9fd00997254ee3c0": "telefon surfplatta iPhone iPad iOS Android App Store Google Play QR",
   "85f5f7c3376675f8": "Välkomstsida",
   "52cc0414cbdbfbcf": "introduktion konfiguration första start kom igång agenter importera projekt",
-  "c3bdc69d53bbc007": "Integritetspolicy",
-  "0c46d104588a93ed": "telemetri analys användningsdata spårning juridiskt avböj",
   "4a235d1b7925d25e": "OTel OTLP telemetri export slutpunkter loggar spår mätvärden Grafana",
   "ed563ada609c0b4a": "loggar spår processer resurshistorik fel spans cpu minne",
-  "6d39b0ef101b8992": "rapport bugg problem t3 team skicka återkoppling agenter verktyg automatiskt när jag ber om det",
   "5201b8c26ff58c79": "kortkommandon snabbtangenter kommandon tangentbindningar json",
   "fd99201d73f2bd1d": "fönster fånga skärmbild",
   "e3a45cb8f4591ace": "Ta med apptext",
@@ -35550,12 +34288,6 @@
   "d0a704131bf21945": "verktyg tools mcp server lägg till redigera ta bort logga in logga ut oauth gateway koppling token återkalla",
   "152ac21fae301582": "importera mcp servrar claude codex grok cursor kiro antigravity konfiguration",
   "9218dce2812c9f0d": "tillåt inaktivera aktivera öppna styr förhandsvisning verktyg sessioner projekt åsidosätt",
-  "81aca3de1b2118ca": "enhetsvärdar ssh fjärr mac mini identitet nyckel anslutning eas expo moln simlock pool gateway lokala simulatorer",
-  "13af20be1cca2a7e": "Agenter kan använda enheter",
-  "6acc981c55b72099": "tillåt simulator emulator ios android styr verktyg sessioner",
-  "d619bbb1d51bb16b": "Använd enheter",
-  "3b5beae9541e613b": "enhetshubb simulator emulator ios android installera starta version",
-  "1b2f5a8deec6762f": "simulatorstöd xcode android studio sdk avd körmiljö",
   "57f4ae0cbcf14d19": "Webbläsarprofiler",
   "dde823a184dc8596": "Standardprofil för webbläsaren",
   "a271d28a9b70a68d": "förhandsvisning storlek bredd höjd enhet skrivbord mobil rotera",
@@ -35590,13 +34322,8 @@
   "9664d6196205ab00": "exponera backend fjärr parkoppling lokal dator gränssnitt värd starta om",
   "e40a92cba662a890": "serve magicdns slutpunkt fjärr säkert nätverk",
   "da569a02e37e8e7a": "windows subsystem linux distro andra server projekt stoppa windows backend starta om bara wsl",
-  "8e35418e7d8df684": "hanterad tunnel moln andra enheter fjärr tunnlar gräns t3 chat",
   "cbd886a9eb4918dc": "MCP-URL",
   "7d0153532b939385": "externa agenter chatgpt claude codex molnbaserad bot oauth server adress kopiera",
-  "837fdf5088c8882a": "t3 connect enheter godkänn neka lita på återkalla parkopplingskod säkerhet konto",
-  "8ff171e5aaff7018": "Håll kvar webhooks i offlineläge",
-  "60669bf712200346": "webhook automatiseringar offline kö brevlåda t3 connect",
-  "2871d7ead7da3488": "mobil pushaviseringar liveaktiviteter live activities moln tunnel",
   "918229b38ab2c831": "Förhandsgranskningstunnel",
   "f3ad6fb1c4a347e5": "localhost loopback portvidarebefordran öppna på den här enheten webbläsarflikar strömma säkerhet port forwarding",
   "c9830652a255727f": "anslutningar server backend lokal fjärråtkomst administrativa behörigheter omfång parkopplingslänkar qr-kod auktoriserade klienter sessioner återkalla slutpunkt",
@@ -35611,87 +34338,6 @@
   "f1d6eafab620f7a8": "nytt 1password valv op cli konto",
   "3ef2f40a87c9dfca": "Arkiverade trådar",
   "bdf0ae3b21ae39bf": "återställ öppna igen borttagen historik projekt",
-  "848e3a957d60d93d": "Ge värden en etikett.",
-  "86b5603ea9b67297": "Ange gatewayens ursprung, till exempel https://gateway.example.ts.net:4700.",
-  "95cd621651262be3": "Håll gränserna inom de visade intervallen.",
-  "af80860428ffb6be": [
-    [
-      "count",
-      "plural",
-      {
-        "one": [
-          "Upp till ",
-          [
-            "count"
-          ],
-          " enhet samtidigt, var och en släpps efter ",
-          [
-            "minutes"
-          ],
-          " min"
-        ],
-        "other": [
-          "Upp till ",
-          [
-            "count"
-          ],
-          " enheter samtidigt, var och en släpps efter ",
-          [
-            "minutes"
-          ],
-          " min"
-        ]
-      }
-    ]
-  ],
-  "9ca6dc8dd0127c29": "Uppdateringsspåret ändrades inte.",
-  "62a91a077eb715c2": [
-    "Appen hittade ",
-    [
-      "found"
-    ],
-    ", som är äldre än ",
-    [
-      "version"
-    ],
-    ". Försök igen om några minuter."
-  ],
-  "0a00f9710fca6bfb": [
-    "Appen hittade ingen version av ",
-    [
-      "version"
-    ],
-    " att installera."
-  ],
-  "041ee8b4635da2e2": [
-    "Alla anslutna datorer har redan ",
-    [
-      "label"
-    ],
-    "."
-  ],
-  "e8008eac68e87309": [
-    "Ingen dator kan byta till ",
-    [
-      "label"
-    ],
-    " nu."
-  ],
-  "a771da0f0109a587": [
-    "Alla anslutna datorer har redan ",
-    [
-      "label"
-    ],
-    ". Detta sparar bara spåret."
-  ],
-  "8e37da8f57090188": [
-    "Ingen dator kan byta till ",
-    [
-      "label"
-    ],
-    " nu. Detta sparar bara spåret."
-  ],
-  "1591611d81463719": "Den här anslutningen kan inte testa enhetsvärdar.",
   "abf442f5d96ccc55": "Kunde inte spara projektåtgärder",
   "6e3ed65e6d847101": "Ingen tillgänglig dator, eller en annan åtgärdsändring håller på att sparas.",
   "6122526b8479a6bd": "Åtgärderna sparades inte",
@@ -36095,7 +34741,12 @@
   "013b586a2034d312": "Starta om för att uppdatera",
   "bf51e139bf7b5f36": "Kunde inte ladda ned uppdateringen",
   "f2b9f0ec0a0cdd88": "Kunde inte starta nedladdningen av uppdateringen",
+  "d37284be709c98cf": "Kunde inte installera uppdateringen",
   "090e7070ddac5217": "Söker efter uppdateringar…",
+  "2fcaef7c15ea7ab2": "Kunde inte bekräfta uppdateringen",
+  "a03f1edc7c67a30c": "Bekräftelsen av uppdateringen misslyckades.",
+  "3ef224a6d1edb064": "Kunde inte söka efter uppdateringar",
+  "3bd99f4244a51051": "Sökningen efter uppdateringar misslyckades.",
   "8c7ca771b5379228": "Kunde inte uppdatera allt",
   "59872434619c8cae": [
     [
@@ -36165,6 +34816,32 @@
       "v": "v"
     }
   ],
+  "fb78f5321e05ec0d": [
+    "Delete all sessions and local session files in worktree \"",
+    [
+      "label"
+    ],
+    "\" (",
+    [
+      "count"
+    ],
+    ")?"
+  ],
+  "2dcfed864dea1128": "This permanently deletes all T3 Code conversation history and local native session files (~/.claude/projects/...), and cannot be undone. Worktree files on disk are kept.",
+  "08d566aa00c6ba33": [
+    "Delete all sessions and local session files in project \"",
+    [
+      "title"
+    ],
+    "\" (",
+    [
+      "count"
+    ],
+    ")?"
+  ],
+  "d85b60bf974a9633": "This permanently deletes all T3 Code conversation history and local native session files (~/.claude/projects/...), and cannot be undone. Project files on disk are kept.",
+  "450ba58267fa3018": "Failed to delete sessions",
+  "5d0b870943a4bfaa": "Delete all sessions and local files…",
   "bd552766bcbbe3b3": "Skrivbordsapp",
   "d34613bf880c6c24": "Inget att uppdatera",
   "9f1635a2f4fa4dad": [
@@ -37355,6 +36032,7 @@
     " till modell"
   ],
   "c36548f319d7bfff": "ny modell",
+  "e2308f51e089a1a7": "Valfritt",
   "734122215c56149a": [
     "Pris för ",
     [

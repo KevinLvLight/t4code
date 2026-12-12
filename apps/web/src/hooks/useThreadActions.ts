@@ -268,6 +268,42 @@ function clearDeletedThreadPanelState(ref: ScopedThreadRef) {
   removeThreadDetailsExpanded(ref);
 }
 
+export function cleanupDeletedThreadsClientState(
+  environmentId: EnvironmentId,
+  deletedThreadIds: readonly ThreadId[],
+) {
+  if (deletedThreadIds.length === 0) return;
+  const draftStore = useComposerDraftStore.getState();
+  const clearTerminalUiState = useTerminalUiStateStore.getState().clearTerminalUiState;
+  const sideChats = readThreadShells().filter(
+    (entry) =>
+      entry.environmentId === environmentId &&
+      entry.lineage.sideChat === true &&
+      entry.lineage.parentThreadId !== null &&
+      deletedThreadIds.includes(entry.lineage.parentThreadId),
+  );
+  const allIds = new Set<ThreadId>([
+    ...deletedThreadIds,
+    ...sideChats.map((entry) => entry.id),
+  ]);
+  for (const threadId of allIds) {
+    const ref = scopeThreadRef(environmentId, threadId);
+    const shell = readThreadShell(ref);
+    expireThreadUndos(ref, [...LIST_PLACEMENT_UNDO_KINDS, "archive"]);
+    releaseComposerDraftUploads(ref);
+    draftStore.clearDraftThread(ref);
+    if (shell) {
+      draftStore.clearProjectDraftThreadById(
+        scopeProjectRef(environmentId, shell.projectId),
+        ref,
+      );
+    }
+    clearTerminalUiState(ref);
+    clearDeletedThreadPanelState(ref);
+  }
+  refreshArchivedThreadsForEnvironment(environmentId);
+}
+
 /** A No project thread that already has its own folder, on a server that can promote it. */
 export function canTurnThreadIntoProject(threadRef: ScopedThreadRef): boolean {
   const thread = readThreadShell(threadRef);

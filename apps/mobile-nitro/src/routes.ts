@@ -171,12 +171,6 @@ export type DetailRoutes = AddProjectRoutes & {
     readonly threadId: ThreadId;
     readonly tabId?: string;
   };
-  /** The thread's interactive iOS Simulator / Android Emulator streams. */
-  ThreadDevicePreview: {
-    readonly environmentId: EnvironmentId;
-    readonly threadId: ThreadId;
-    readonly deviceKey?: string;
-  };
   /** An environment's localhost page in this device's webview, through its preview tunnel. */
   ThreadLocalPreview: { readonly environmentId: EnvironmentId; readonly url: string };
   /** apps/mobile's review comment sheet for the line selection the review screen holds. */

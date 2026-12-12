@@ -18,6 +18,7 @@ import {
   BotIcon,
   ChevronDownIcon,
   ChevronRightIcon,
+  CornerUpLeftIcon,
   GitBranchIcon,
   GitForkIcon,
   HistoryIcon,
@@ -32,12 +33,14 @@ import { requestSidebarSessionLocate } from "~/components/sidebar/sidebarLocate"
 import { cn } from "~/lib/utils";
 import { buildThreadRouteParams } from "~/threadRoutes";
 import {
+  agentSessionForkSession,
   agentSessionGetLineage,
   agentSessionImportSession,
   agentSessionListTree,
 } from "~/state/agentSessions";
 import { useQuietThreadProjection, useQuietThreadShell } from "~/state/entities";
 import { useAtomCommand } from "~/state/use-atom-command";
+import { requestScrollToForkPoint } from "./forkPointScroll";
 
 interface SessionLineagePanelProps {
   readonly threadRef: ScopedThreadRef;
@@ -49,7 +52,7 @@ type ProjectionProviderThreads = NonNullable<
   ReturnType<typeof useQuietThreadProjection>
 >["projection"]["providerThreads"];
 
-function resolveSessionIdentity(
+export function resolveSessionIdentity(
   threadId: ThreadId,
   providerThreads: ProjectionProviderThreads | undefined,
   activeProviderThreadId: string | null | undefined,
@@ -171,7 +174,9 @@ export function SessionLineagePanel({ threadRef }: SessionLineagePanelProps) {
   const isLoading = lineageAtom !== null && (lineageResult.waiting || lineageResult._tag === "Initial");
 
   const importSession = useAtomCommand(agentSessionImportSession);
+  const forkSession = useAtomCommand(agentSessionForkSession);
   const [openingId, setOpeningId] = useState<string | null>(null);
+  const [forking, setForking] = useState(false);
   const [expandedSubagents, setExpandedSubagents] = useState<ReadonlySet<string>>(() => new Set());
   const [showInherited, setShowInherited] = useState(false);
 
@@ -224,6 +229,109 @@ export function SessionLineagePanel({ threadRef }: SessionLineagePanelProps) {
     },
     [handleRefresh, importSession, navigate, openingId, registry, threadRef.environmentId],
   );
+
+  const handleJumpToForkPoint = useCallback(
+    async (node: AgentSessionLineageNode) => {
+      if (!node.forkedFromSessionId || !data) return;
+      const parentNode = data.tree.find(
+        (candidate) => candidate.providerSessionId === node.forkedFromSessionId,
+      );
+      if (!parentNode) return;
+      if (parentNode.importedThreadId) {
+        requestScrollToForkPoint({
+          threadId: parentNode.importedThreadId,
+          providerSessionId: parentNode.providerSessionId,
+          summary: node.forkPointSummary ?? null,
+          timestamp: node.forkPointTimestamp ?? null,
+        });
+        void navigate({
+          to: "/$environmentId/$threadId",
+          params: buildThreadRouteParams(
+            scopeThreadRef(threadRef.environmentId, parentNode.importedThreadId),
+          ),
+        });
+        return;
+      }
+      if (openingId !== null) return;
+      setOpeningId(parentNode.providerSessionId);
+      try {
+        const result = await importSession({
+          environmentId: threadRef.environmentId,
+          input: {
+            projectPath: parentNode.projectPath,
+            worktreePath: parentNode.worktreePath ?? null,
+            branch: parentNode.branch ?? null,
+            provider: parentNode.provider,
+            providerInstanceId: parentNode.providerInstanceId,
+            providerSessionId: parentNode.providerSessionId,
+          },
+        });
+        if (result._tag === "Success") {
+          requestScrollToForkPoint({
+            threadId: result.value.threadId,
+            providerSessionId: parentNode.providerSessionId,
+            summary: node.forkPointSummary ?? null,
+            timestamp: node.forkPointTimestamp ?? null,
+          });
+          registry.refresh(
+            agentSessionListTree({ environmentId: threadRef.environmentId, input: {} }),
+          );
+          if (lineageAtom) {
+            registry.refresh(lineageAtom);
+          }
+          void navigate({
+            to: "/$environmentId/$threadId",
+            params: buildThreadRouteParams(
+              scopeThreadRef(threadRef.environmentId, result.value.threadId),
+            ),
+          });
+        }
+      } finally {
+        setOpeningId((current) => (current === parentNode.providerSessionId ? null : current));
+      }
+    },
+    [
+      data,
+      importSession,
+      lineageAtom,
+      navigate,
+      openingId,
+      registry,
+      threadRef.environmentId,
+    ],
+  );
+
+  const handleForkCurrent = useCallback(async () => {
+    if (forking || !identity || !data?.current) return;
+    setForking(true);
+    try {
+      const result = await forkSession({
+        environmentId: threadRef.environmentId,
+        input: {
+          provider: identity.provider,
+          providerInstanceId: identity.providerInstanceId,
+          providerSessionId: TrimmedNonEmptyString.make(identity.providerSessionId),
+          projectPath: data.current.projectPath,
+          worktreePath: data.current.worktreePath ?? null,
+          branch: data.current.branch ?? null,
+        },
+      });
+      if (result._tag === "Success") {
+        handleRefresh();
+        registry.refresh(
+          agentSessionListTree({ environmentId: threadRef.environmentId, input: {} }),
+        );
+        void navigate({
+          to: "/$environmentId/$threadId",
+          params: buildThreadRouteParams(
+            scopeThreadRef(threadRef.environmentId, result.value.threadId),
+          ),
+        });
+      }
+    } finally {
+      setForking(false);
+    }
+  }, [data?.current, forkSession, forking, handleRefresh, identity, navigate, registry, threadRef.environmentId]);
 
   const handleLocateNode = useCallback(
     (target: {
@@ -313,105 +421,140 @@ export function SessionLineagePanel({ threadRef }: SessionLineagePanelProps) {
           <section className="flex flex-col gap-2">
             <div className="flex items-center justify-between text-[11px] font-medium text-muted-foreground">
               <span>1. 血缘树（Fork / 派生）</span>
+              {data && data.tree.length > 0 ? <span>共 {data.tree.length} 个</span> : null}
             </div>
             <div className="flex flex-col gap-1.5 rounded-lg border border-border/60 bg-card/40 p-2.5">
-              {data && data.ancestors.length > 0 ? (
-                data.ancestors.map((anc, idx) => (
+              {(data && data.tree.length > 0
+                ? data.tree
+                : [
+                    {
+                      provider: identity.provider,
+                      providerInstanceId: identity.providerInstanceId,
+                      providerSessionId: identity.providerSessionId,
+                      title: data?.current?.title ?? shell?.title ?? identity.providerSessionId,
+                      projectPath: data?.current?.projectPath ?? "",
+                      worktreePath: data?.current?.worktreePath ?? null,
+                      branch: data?.current?.branch ?? null,
+                      lastActiveAt: data?.current?.lastActiveAt ?? null,
+                      messageCount: data?.current?.messageCount ?? 0,
+                      importedThreadId: threadRef.threadId,
+                      parentSessionId: null,
+                      depth: 0,
+                    },
+                  ]
+              ).map((treeNode) => {
+                const isCurrent = treeNode.providerSessionId === identity.providerSessionId;
+                return (
                   <div
-                    key={anc.providerSessionId}
-                    style={{ marginLeft: `${idx * 10}px` }}
-                    className={cn(idx > 0 && "border-l border-border/60 pl-2")}
+                    key={treeNode.providerSessionId}
+                    style={{ marginLeft: `${treeNode.depth * 10}px` }}
+                    className={cn(
+                      treeNode.depth > 0 &&
+                        (isCurrent
+                          ? "border-l-2 border-primary/40 pl-2"
+                          : "border-l border-border/60 pl-2"),
+                    )}
                   >
-                    <LineageNodeCard
-                      badge={idx === 0 ? "根会话" : idx === data.ancestors.length - 1 ? "父会话" : `L${idx + 1} 上级`}
-                      node={anc}
-                      opening={openingId === anc.providerSessionId}
-                      onLocate={() => handleLocateNode(anc)}
-                      onOpen={() => void handleOpenNode(anc)}
-                    />
-                  </div>
-                ))
-              ) : (
-                <div className="px-1 text-[11px] text-muted-foreground/75">根会话（无父级 Fork）</div>
-              )}
-
-              <div
-                style={{ marginLeft: `${(data?.ancestors.length ?? 0) * 10}px` }}
-                className="border-l-2 border-primary/40 pl-2.5"
-              >
-                <div className="flex items-center justify-between gap-2 rounded-md border border-primary/30 bg-primary/8 px-2.5 py-1.5">
-                  <div className="min-w-0 flex-1">
-                    <div className="flex items-center gap-1.5">
-                      <span className="rounded bg-primary/15 px-1 py-0.5 text-[10px] font-medium text-primary">
-                        当前
-                      </span>
-                      <span className="truncate font-medium text-foreground">
-                        {data?.current?.title ?? shell?.title ?? identity.providerSessionId}
-                      </span>
-                    </div>
-                    <div className="mt-0.5 flex items-center gap-2 text-[10px] text-muted-foreground">
-                      <span className="font-mono">{identity.providerSessionId.slice(0, 8)}</span>
-                      {data?.current ? <span>{data.current.messageCount} 条消息</span> : null}
-                    </div>
-                  </div>
-                  <button
-                    type="button"
-                    title="在左侧工作区树中定位"
-                    onClick={() =>
-                      handleLocateNode({
-                        provider: identity.provider,
-                        providerInstanceId: identity.providerInstanceId,
-                        providerSessionId: identity.providerSessionId,
-                        importedThreadId: threadRef.threadId,
-                      })
-                    }
-                    className="inline-flex shrink-0 items-center gap-0.5 rounded px-1.5 py-1 text-[10px] font-medium text-muted-foreground hover:bg-accent hover:text-foreground"
-                  >
-                    <LocateFixedIcon className="size-3" />
-                    <span>定位</span>
-                  </button>
-                </div>
-
-                {data && data.descendants.length > 0 ? (
-                  <div className="mt-1.5 flex flex-col gap-1.5 pl-2">
-                    {data.descendants.map((desc) => (
-                      <div
-                        key={desc.providerSessionId}
-                        style={{ marginLeft: `${(desc.depth - 1) * 10}px` }}
-                        className={cn(desc.depth > 1 && "border-l border-border/60 pl-2")}
-                      >
-                        <LineageNodeCard
-                          badge={desc.depth === 1 ? "子 Fork" : `L${desc.depth} Fork`}
-                          node={desc}
-                          opening={openingId === desc.providerSessionId}
-                          onLocate={() => handleLocateNode(desc)}
-                          onOpen={() => void handleOpenNode(desc)}
-                        />
+                    {isCurrent ? (
+                      <div className="flex items-center justify-between gap-2 rounded-md border border-primary/30 bg-primary/8 px-2.5 py-1.5">
+                        <div className="min-w-0 flex-1">
+                          <div className="flex items-center gap-1.5">
+                            <span className="rounded bg-primary/15 px-1 py-0.5 text-[10px] font-medium text-primary">
+                              当前
+                            </span>
+                            <span className="truncate font-medium text-foreground">
+                              {treeNode.title}
+                            </span>
+                          </div>
+                          <div className="mt-0.5 flex items-center gap-2 text-[10px] text-muted-foreground">
+                            <span className="font-mono">{treeNode.providerSessionId.slice(0, 8)}</span>
+                            <span>{treeNode.messageCount} 条消息</span>
+                          </div>
+                          {treeNode.forkedFromSessionId ? (
+                            <div className="mt-0.5 flex items-center gap-1.5 text-[10px] text-muted-foreground/90">
+                              <span className="truncate">
+                                分叉点:{" "}
+                                {treeNode.forkPointSummary ??
+                                  treeNode.forkedFromMessageUuid?.slice(0, 8) ??
+                                  treeNode.forkedFromSessionId.slice(0, 8)}
+                              </span>
+                              {treeNode.forkPointTimestamp ? (
+                                <span className="shrink-0 text-muted-foreground/70">
+                                  · {formatShortTime(treeNode.forkPointTimestamp)}
+                                </span>
+                              ) : null}
+                            </div>
+                          ) : null}
+                        </div>
+                        <div className="flex shrink-0 items-center gap-1">
+                          {treeNode.forkedFromSessionId ? (
+                            <button
+                              type="button"
+                              title="跳转到父会话的分叉位置"
+                              onClick={() => void handleJumpToForkPoint(treeNode)}
+                              className="inline-flex shrink-0 items-center gap-0.5 rounded px-1.5 py-1 text-[10px] font-medium text-primary hover:bg-primary/10"
+                            >
+                              <CornerUpLeftIcon className="size-3" />
+                              <span>父级位置</span>
+                            </button>
+                          ) : null}
+                          {identity.provider === "claudeAgent" && data?.current ? (
+                            <button
+                              type="button"
+                              disabled={forking}
+                              title="从当前会话创建原生 Fork 分支"
+                              onClick={() => void handleForkCurrent()}
+                              className="inline-flex shrink-0 items-center gap-1 rounded px-1.5 py-1 text-[10px] font-medium text-muted-foreground hover:bg-accent hover:text-foreground disabled:opacity-50"
+                            >
+                              {forking ? (
+                                <Loader2Icon className="size-3 animate-spin" />
+                              ) : (
+                                <GitForkIcon className="size-3" />
+                              )}
+                              <span>Fork</span>
+                            </button>
+                          ) : null}
+                          <button
+                            type="button"
+                            title="在左侧工作区树中定位"
+                            onClick={() =>
+                              handleLocateNode({
+                                provider: identity.provider,
+                                providerInstanceId: identity.providerInstanceId,
+                                providerSessionId: identity.providerSessionId,
+                                importedThreadId: threadRef.threadId,
+                              })
+                            }
+                            className="inline-flex shrink-0 items-center gap-0.5 rounded px-1.5 py-1 text-[10px] font-medium text-muted-foreground hover:bg-accent hover:text-foreground"
+                          >
+                            <LocateFixedIcon className="size-3" />
+                            <span>定位</span>
+                          </button>
+                        </div>
                       </div>
-                    ))}
-                  </div>
-                ) : null}
-              </div>
-
-              {data && data.siblings.length > 0 ? (
-                <div className="mt-1 border-t border-border/50 pt-1.5">
-                  <div className="mb-1 px-1 text-[10px] font-medium text-muted-foreground">
-                    同父兄弟 Fork ({data.siblings.length})
-                  </div>
-                  <div className="flex flex-col gap-1">
-                    {data.siblings.map((sibling) => (
+                    ) : (
                       <LineageNodeCard
-                        key={sibling.providerSessionId}
-                        badge="兄弟"
-                        node={sibling}
-                        opening={openingId === sibling.providerSessionId}
-                        onLocate={() => handleLocateNode(sibling)}
-                        onOpen={() => void handleOpenNode(sibling)}
+                        badge={
+                          treeNode.depth === 0
+                            ? "根会话"
+                            : treeNode.depth === 1
+                              ? "Fork"
+                              : `L${treeNode.depth} Fork`
+                        }
+                        node={treeNode}
+                        opening={openingId === treeNode.providerSessionId}
+                        onLocate={() => handleLocateNode(treeNode)}
+                        onJumpToForkPoint={
+                          treeNode.forkedFromSessionId
+                            ? () => void handleJumpToForkPoint(treeNode)
+                            : undefined
+                        }
+                        onOpen={() => void handleOpenNode(treeNode)}
                       />
-                    ))}
+                    )}
                   </div>
-                </div>
-              ) : null}
+                );
+              })}
             </div>
           </section>
 
@@ -544,6 +687,7 @@ function LineageNodeCard(props: {
   readonly node: AgentSessionLineageNode;
   readonly opening: boolean;
   readonly onLocate: () => void;
+  readonly onJumpToForkPoint?: (() => void) | undefined;
   readonly onOpen: () => void;
 }) {
   return (
@@ -559,8 +703,28 @@ function LineageNodeCard(props: {
           <span className="font-mono">{props.node.providerSessionId.slice(0, 8)}</span>
           {props.node.lastActiveAt ? <span>{formatShortTime(props.node.lastActiveAt)}</span> : null}
         </div>
+        {props.node.forkedFromSessionId ? (
+          <div className="mt-0.5 flex items-center gap-1.5 text-[10px] text-muted-foreground/85">
+            <span className="truncate">
+              分叉点:{" "}
+              {props.node.forkPointSummary ??
+                props.node.forkedFromMessageUuid?.slice(0, 8) ??
+                props.node.forkedFromSessionId.slice(0, 8)}
+            </span>
+          </div>
+        ) : null}
       </div>
       <div className="flex shrink-0 items-center gap-0.5">
+        {props.onJumpToForkPoint ? (
+          <button
+            type="button"
+            title="跳转到父会话的分叉位置"
+            onClick={props.onJumpToForkPoint}
+            className="inline-flex items-center gap-0.5 rounded px-1.5 py-1 text-[10px] font-medium text-muted-foreground hover:bg-accent hover:text-foreground"
+          >
+            <CornerUpLeftIcon className="size-3" />
+          </button>
+        ) : null}
         <button
           type="button"
           title="在左侧工作区树中定位"

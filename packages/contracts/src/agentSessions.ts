@@ -198,6 +198,10 @@ export const AgentSessionLineageNode = Schema.Struct({
   lastActiveAt: Schema.NullOr(IsoDateTime),
   messageCount: NonNegativeInt,
   importedThreadId: Schema.NullOr(ThreadId),
+  forkedFromSessionId: Schema.optional(Schema.NullOr(TrimmedNonEmptyString)),
+  forkedFromMessageUuid: Schema.optional(Schema.NullOr(TrimmedNonEmptyString)),
+  forkPointSummary: Schema.optional(Schema.NullOr(TrimmedNonEmptyString)),
+  forkPointTimestamp: Schema.optional(Schema.NullOr(IsoDateTime)),
 });
 export type AgentSessionLineageNode = typeof AgentSessionLineageNode.Type;
 
@@ -207,6 +211,13 @@ export const AgentSessionLineageDescendantNode = Schema.Struct({
   depth: NonNegativeInt,
 });
 export type AgentSessionLineageDescendantNode = typeof AgentSessionLineageDescendantNode.Type;
+
+export const AgentSessionLineageTreeNode = Schema.Struct({
+  ...AgentSessionLineageNode.fields,
+  parentSessionId: Schema.NullOr(TrimmedNonEmptyString),
+  depth: NonNegativeInt,
+});
+export type AgentSessionLineageTreeNode = typeof AgentSessionLineageTreeNode.Type;
 
 export const AgentSessionSubagentPreviewMessage = Schema.Struct({
   role: Schema.Literals(["user", "assistant"]),
@@ -239,7 +250,64 @@ export const AgentSessionLineageResult = Schema.Struct({
   children: Schema.Array(AgentSessionLineageNode),
   descendants: Schema.Array(AgentSessionLineageDescendantNode),
   siblings: Schema.Array(AgentSessionLineageNode),
+  tree: Schema.Array(AgentSessionLineageTreeNode),
   subagents: Schema.Array(AgentSessionSubagentItem),
   titleHistory: Schema.Array(AgentSessionTitleChange),
 });
 export type AgentSessionLineageResult = typeof AgentSessionLineageResult.Type;
+
+export const AgentSessionForkInput = Schema.Struct({
+  provider: AgentSessionSource,
+  providerInstanceId: ProviderInstanceId,
+  providerSessionId: TrimmedNonEmptyString,
+  projectPath: TrimmedNonEmptyString,
+  worktreePath: Schema.optional(Schema.NullOr(TrimmedNonEmptyString)),
+  branch: Schema.optional(Schema.NullOr(Schema.String)),
+  title: Schema.optional(Schema.NullOr(TrimmedNonEmptyString)),
+  upToMessageId: Schema.optional(Schema.NullOr(TrimmedNonEmptyString)),
+  upToMessageHint: Schema.optional(
+    Schema.NullOr(
+      Schema.Struct({
+        text: Schema.String,
+        timestamp: Schema.optional(Schema.NullOr(Schema.String)),
+      }),
+    ),
+  ),
+});
+export type AgentSessionForkInput = typeof AgentSessionForkInput.Type;
+
+export const AgentSessionForkResult = Schema.Struct({
+  projectId: ProjectId,
+  threadId: ThreadId,
+  providerSessionId: TrimmedNonEmptyString,
+});
+export type AgentSessionForkResult = typeof AgentSessionForkResult.Type;
+
+export const AgentSessionDeleteNativeInput = Schema.Struct({
+  provider: AgentSessionSource,
+  providerInstanceId: ProviderInstanceId,
+  providerSessionId: TrimmedNonEmptyString,
+});
+export type AgentSessionDeleteNativeInput = typeof AgentSessionDeleteNativeInput.Type;
+
+export const AgentSessionDeleteNativeResult = Schema.Struct({
+  deletedFiles: NonNegativeInt,
+});
+export type AgentSessionDeleteNativeResult = typeof AgentSessionDeleteNativeResult.Type;
+
+export const AgentSessionDeleteWorkspaceSessionsInput = Schema.Struct({
+  projectPath: TrimmedNonEmptyString,
+  projectIds: Schema.optional(Schema.Array(ProjectId)),
+  worktreePath: Schema.optional(Schema.NullOr(TrimmedNonEmptyString)),
+  isMainWorktree: Schema.optional(Schema.Boolean),
+});
+export type AgentSessionDeleteWorkspaceSessionsInput =
+  typeof AgentSessionDeleteWorkspaceSessionsInput.Type;
+
+export const AgentSessionDeleteWorkspaceSessionsResult = Schema.Struct({
+  deletedThreads: NonNegativeInt,
+  deletedFiles: NonNegativeInt,
+  deletedThreadIds: Schema.Array(ThreadId),
+});
+export type AgentSessionDeleteWorkspaceSessionsResult =
+  typeof AgentSessionDeleteWorkspaceSessionsResult.Type;

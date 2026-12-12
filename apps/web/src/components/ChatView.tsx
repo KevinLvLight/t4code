@@ -112,6 +112,7 @@ import {
   ProviderInteractionMode,
   resolveIdleCompaction,
   RuntimeMode,
+  TrimmedNonEmptyString,
 } from "@t3tools/contracts";
 import {
   canResumeThread,
@@ -351,7 +352,6 @@ import { ExpandedImageDialogHost, openExpandedImagePreview } from "./chat/Expand
 import { pendingDraftWork } from "./chat/pendingDraftWork";
 import {
   BranchRestoreConfirmHost,
-  DeviceSetupDialogHost,
   openBranchRestoreConfirm,
   PullRequestThreadDialogHost,
   RevertConfirmHost,
@@ -438,6 +438,12 @@ import {
 import { useLocalStorage } from "~/hooks/useLocalStorage";
 import { useComposerHandleContext } from "../composerHandleContext";
 import { appAtomRegistry } from "../rpc/atomRegistry";
+import {
+  agentSessionForkSession,
+  agentSessionGetLineage,
+  agentSessionListTree,
+} from "../state/agentSessions";
+import { resolveSessionIdentity } from "./chat/SessionLineagePanel";
 import { assetEnvironment } from "../state/assets";
 import {
   readEnvironmentScope,
@@ -2303,7 +2309,7 @@ export default function ChatView(props: ChatViewProps) {
     activeThreadRef &&
     activePreviewMiniPlayer &&
     previewMiniPlayerVisible &&
-    (activePreviewMiniPlayer.source.kind === "device" || canOperatePreview)
+    canOperatePreview
       ? activePreviewMiniPlayer
       : null;
   const canvasPreview = useThreadPreviewCanvasSource(activeThreadRef, shownPreviewMiniPlayer);
@@ -2800,7 +2806,6 @@ export default function ChatView(props: ChatViewProps) {
     : null;
   const {
     activateRightPanelSurfaceStable,
-    addDeviceSurfaceStable,
     addDiffSurfaceStable,
     addFilesSurfaceStable,
     addPullRequestSurfaceStable,
@@ -2826,7 +2831,6 @@ export default function ChatView(props: ChatViewProps) {
     activeProject,
     activeRightPanelSurface,
     activePreviewState,
-    serverSettings: serverConfig?.settings ?? null,
     pullRequestPanelTarget,
     threadPanelPresentation,
     isServerThread,
@@ -3387,6 +3391,62 @@ export default function ChatView(props: ChatViewProps) {
       composerDraftTarget,
       setThreadError,
     });
+  const forkNativeSessionCommand = useAtomCommand(agentSessionForkSession);
+  const nativeSessionIdentity = activeThread
+    ? resolveSessionIdentity(
+        activeThread.id,
+        serverProjection?.providerThreads,
+        serverProjection?.thread.activeProviderThreadId,
+      )
+    : null;
+  const canForkFromMessage =
+    nativeSessionIdentity?.provider === "claudeAgent" &&
+    Boolean(activeProject?.workspaceRoot ?? activeThread?.worktreePath);
+  const onForkFromMessageStable = useStableCallback(async (message: ChatMessage) => {
+    if (!activeThread || !nativeSessionIdentity || nativeSessionIdentity.provider !== "claudeAgent") {
+      return;
+    }
+    const projectPath = activeProject?.workspaceRoot ?? activeThread.worktreePath;
+    if (!projectPath) return;
+    const forked = await forkNativeSessionCommand({
+      environmentId: activeThread.environmentId,
+      input: {
+        provider: nativeSessionIdentity.provider,
+        providerInstanceId: nativeSessionIdentity.providerInstanceId,
+        providerSessionId: nativeSessionIdentity.providerSessionId,
+        projectPath: TrimmedNonEmptyString.make(projectPath),
+        worktreePath: activeThread.worktreePath
+          ? TrimmedNonEmptyString.make(activeThread.worktreePath)
+          : null,
+        branch: activeThread.branch ?? null,
+        upToMessageHint: {
+          text: message.text ?? "",
+          timestamp: message.updatedAt,
+        },
+      },
+    });
+    if (forked._tag === "Success") {
+      appAtomRegistry.refresh(
+        agentSessionListTree({ environmentId: activeThread.environmentId, input: {} }),
+      );
+      appAtomRegistry.refresh(
+        agentSessionGetLineage({
+          environmentId: activeThread.environmentId,
+          input: {
+            provider: nativeSessionIdentity.provider,
+            providerInstanceId: nativeSessionIdentity.providerInstanceId,
+            providerSessionId: nativeSessionIdentity.providerSessionId,
+          },
+        }),
+      );
+      void navigate({
+        to: "/$environmentId/$threadId",
+        params: buildThreadRouteParams(
+          scopeThreadRef(activeThread.environmentId, forked.value.threadId),
+        ),
+      });
+    }
+  });
   const onCompactContext = () => {
     if (compactDisabled) return;
     void sendStandaloneCommand("/compact", gt`Failed to compact context.`);
@@ -3946,9 +4006,6 @@ export default function ChatView(props: ChatViewProps) {
       ref={setWorkspaceLayoutElement}
       className="relative flex min-h-0 min-w-0 flex-1 overflow-hidden bg-background"
     >
-      {embedded ? null : (
-        <DeviceSetupDialogHost threadKey={activeThreadKey} threadRef={activeThreadRef} />
-      )}
       {rightPanelControlsAtRoot && !embedded ? panelLayoutControls : null}
       <div
         className={cn(
@@ -4143,6 +4200,9 @@ export default function ChatView(props: ChatViewProps) {
                   onOpenToolDiff={parentPanel?.openToolDiff ?? onOpenToolDiffStable}
                   // A fork would promote the side chat.
                   {...(embedded ? {} : { onForkFromRun: onForkFromRunStable })}
+                  {...(embedded || !canForkFromMessage
+                    ? {}
+                    : { onForkFromMessage: onForkFromMessageStable })}
                   onOpenThread={onOpenRelatedThreadStable}
                   parentThreadLink={parentThreadLink}
                   workflowOpening={workflowOpening}
@@ -4371,6 +4431,8 @@ export default function ChatView(props: ChatViewProps) {
                                 projectName={activeProject?.title}
                                 compactThreadUnavailable={compactThreadUnavailable}
                                 compactDisabled={compactDisabled}
+                                contextWindow={activeContextWindow}
+                                isCompacting={isCompacting}
                                 resolvedTheme={resolvedTheme}
                                 settings={settings}
                                 keybindings={keybindings}
@@ -4696,10 +4758,6 @@ export default function ChatView(props: ChatViewProps) {
           onCloseSurface={closeRightPanelSurfaceStable}
           onCloseSelectedSurfaces={closeSelectedRightPanelSurfaces}
           onOpenInMainView={openSurfaceInMainView}
-          onRenameDevice={(surfaceId, title) => {
-            if (activeThreadRef)
-              useRightPanelStore.getState().renameDevice(activeThreadRef, surfaceId, title);
-          }}
           onCloseOtherSurfaces={closeOtherRightPanelSurfacesStable}
           onCloseSurfacesToRight={closeRightPanelSurfacesToRightStable}
           onCloseAllSurfaces={closeAllRightPanelSurfacesStable}
@@ -4713,7 +4771,6 @@ export default function ChatView(props: ChatViewProps) {
           onAddFiles={addFilesSurfaceStable}
           onAddPullRequest={addPullRequestSurfaceStable}
           onAddPullRequests={addPullRequestsSurfaceStable}
-          onAddDevice={addDeviceSurfaceStable}
           onAddSubagents={isServerThread ? addSubagentsSurfaceStable : undefined}
           onAddLineage={isServerThread ? addLineageSurfaceStable : undefined}
           onAddSideChat={sideChatsOffered ? openSideChatStable : undefined}
@@ -4723,7 +4780,6 @@ export default function ChatView(props: ChatViewProps) {
           filesAvailable={activeProject !== null}
           pullRequestAvailable={pullRequestSurfaceAvailable}
           pullRequestsAvailable={linkedItemsSurfaceAvailable}
-          deviceAvailable={activeThreadRef !== null}
           subagentsAvailable={subagentsSurfaceAvailable}
           subagentsStatus={subagentsTabStatus}
           lineageAvailable={isServerThread && activeThreadRef !== null}

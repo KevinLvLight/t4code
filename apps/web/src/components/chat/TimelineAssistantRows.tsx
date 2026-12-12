@@ -148,8 +148,10 @@ export function SentMessageTimelineRow({
 
 function AssistantForkButton({
   projectedItem,
+  message,
 }: {
   readonly projectedItem: NonNullable<Extract<TimelineRow, { kind: "message" }>["projectedItem"]>;
+  readonly message: ChatMessage;
 }) {
   const ctx = use(TimelineRowCtx);
   const gt = useGT();
@@ -165,7 +167,9 @@ function AssistantForkButton({
   });
 
   const onForkFromRun = ctx.onForkFromRun;
-  if (!canFork || onForkFromRun === undefined || projectedItem.item.runId === null) return null;
+  if (!canFork || onForkFromRun === undefined || projectedItem.item.runId === null) {
+    return <AssistantNativeForkButton message={message} />;
+  }
   const runId = projectedItem.item.runId;
 
   return (
@@ -190,6 +194,34 @@ function AssistantForkButton({
           <T>Fork from this response</T>
         </>
       }
+    >
+      <GitForkIcon className={cn("size-3", busy && "motion-safe:animate-pulse")} />
+    </SharedTooltipTrigger>
+  );
+}
+
+function AssistantNativeForkButton({ message }: { readonly message: ChatMessage }) {
+  const ctx = use(TimelineRowCtx);
+  const [busy, setBusy] = useState(false);
+  const onForkFromMessage = ctx.onForkFromMessage;
+  if (!onForkFromMessage || message.streaming) return null;
+
+  return (
+    <SharedTooltipTrigger
+      render={
+        <Button
+          type="button"
+          size="xs"
+          variant="ghost"
+          disabled={busy}
+          onClick={() => {
+            setBusy(true);
+            void onForkFromMessage(message).finally(() => setBusy(false));
+          }}
+          aria-label="从此处 Fork 会话"
+        />
+      }
+      label="从此处 Fork 会话"
     >
       <GitForkIcon className={cn("size-3", busy && "motion-safe:animate-pulse")} />
     </SharedTooltipTrigger>
@@ -251,9 +283,11 @@ function AssistantMessageMeta({
         showCopyButton={showCopyButton}
         streaming={copyStreaming}
       />
-      {projectedItem?.item.type === "assistant_message" ? (
-        <AssistantForkButton projectedItem={projectedItem} />
-      ) : null}
+      {projectedItem?.item.type === "assistant_message" && projectedItem.item.runId !== null ? (
+        <AssistantForkButton projectedItem={projectedItem} message={message} />
+      ) : (
+        <AssistantNativeForkButton message={message} />
+      )}
       {!message.streaming && projectedItem ? (
         <AssistantReplyButton message={message} itemId={projectedItem.sourceItemId} />
       ) : null}

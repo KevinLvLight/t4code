@@ -23,6 +23,7 @@ export type ThreadActionMenuId =
   | "unsnooze"
   | GroupMenuId
   | "rename"
+  | "fork-native"
   | "regenerate-title"
   | "mark-unread"
   | "share-guest"
@@ -34,7 +35,8 @@ export type ThreadActionMenuId =
   | "copy-thread"
   | "copy-thread-id"
   | "archive"
-  | "delete";
+  | "delete"
+  | "delete-native";
 
 /** `group` opens the dialog. `group:<id>` joins that group. `groups` is the submenu itself. */
 export type GroupMenuId = "groups" | "group" | `group:${string}` | "ungroup";
@@ -143,6 +145,10 @@ export interface ThreadActionMenuState {
   readonly canMoveWorkspace?: boolean;
   /** A No project thread with its own folder, on a server that can promote it. */
   readonly canTurnIntoProject?: boolean;
+  readonly canForkNative?: boolean;
+  readonly canDeleteNative?: boolean;
+  readonly showProjectSettings?: boolean;
+  readonly showArchive?: boolean;
 }
 
 /** Local navigation, read markers, and copying remain available to read-only clients. */
@@ -312,6 +318,9 @@ export function buildThreadActionMenuItems(
       disabled: state.canRename === false,
       separatorBefore: true,
     },
+    ...(state.canForkNative
+      ? [{ id: "fork-native" as const, label: "Fork 会话", icon: "git-fork" }]
+      : []),
     ...(state.supports.titleRegeneration
       ? [
           {
@@ -421,20 +430,36 @@ export function buildThreadActionMenuItems(
         { id: "copy-thread-id", label: resolve(msg("Thread ID")), icon: "hash" },
       ],
     },
-    { id: "project-settings", label: resolve(msg("Project settings")), icon: "settings" },
-    {
-      id: "archive",
-      label: resolve(msg("Archive thread")),
-      icon: "archive",
-      disabled: state.isRunning,
-      separatorBefore: true,
-    },
+    ...(state.showProjectSettings !== false
+      ? [{ id: "project-settings" as const, label: resolve(msg("Project settings")), icon: "settings" }]
+      : []),
+    ...(state.showArchive !== false
+      ? [
+          {
+            id: "archive" as const,
+            label: resolve(msg("Archive thread")),
+            icon: "archive",
+            disabled: state.isRunning,
+            separatorBefore: true,
+          },
+        ]
+      : []),
     {
       id: "delete",
       label: resolve(msg({ context: "verb, delete the thread" })`Delete`),
       destructive: true,
       icon: "trash",
     },
+    ...(state.canDeleteNative
+      ? [
+          {
+            id: "delete-native" as const,
+            label: "删除本地会话文件…",
+            destructive: true,
+            icon: "trash-2",
+          },
+        ]
+      : []),
   ];
   return state.canOperate
     ? items

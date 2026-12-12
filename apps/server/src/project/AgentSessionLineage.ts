@@ -5,6 +5,7 @@ import * as NodeReadline from "node:readline";
 import type {
   AgentSessionLineageDescendantNode,
   AgentSessionLineageNode,
+  AgentSessionLineageTreeNode,
   AgentSessionSubagentItem,
   AgentSessionSubagentPreviewMessage,
   AgentSessionTitleChange,
@@ -102,15 +103,26 @@ async function forEachJsonlLine(
   }
 }
 
+interface ClaudeForkMeta {
+  readonly parentSessionId: string | null;
+  readonly messageUuid: string | null;
+  readonly forkPointSummary: string | null;
+  readonly forkPointTimestamp: string | null;
+}
+
 async function inspectClaudeMainFile(
   filePath: string,
   targetSessionId: string,
   mtimeMs: number | null,
 ): Promise<{
-  parentSessionId: string | null;
+  forkMeta: ClaudeForkMeta;
   titleHistory: Array<AgentSessionTitleChange>;
 }> {
   let parentSessionId: string | null = null;
+  let messageUuid: string | null = null;
+  let forkPointSummary: string | null = null;
+  let forkPointTimestamp: string | null = null;
+  let lastVisibleMessage: { summary: string; timestamp: string | null } | null = null;
   const titleHistory: Array<AgentSessionTitleChange> = [];
   let recordedFirstPrompt = false;
 
@@ -131,12 +143,53 @@ async function inspectClaudeMainFile(
   };
 
   await forEachJsonlLine(filePath, (rec) => {
-    const sid = typeof rec.sessionId === "string" ? rec.sessionId.trim() : "";
-    if (sid.length > 0 && sid !== targetSessionId) {
-      parentSessionId = sid;
+    const forkedFromObj =
+      typeof rec.forkedFrom === "object" && rec.forkedFrom !== null
+        ? (rec.forkedFrom as { sessionId?: unknown; messageUuid?: unknown })
+        : undefined;
+    const forkedFrom = forkedFromObj?.sessionId;
+    if (
+      typeof forkedFrom === "string" &&
+      forkedFrom.trim().length > 0 &&
+      forkedFrom.trim() !== targetSessionId
+    ) {
+      parentSessionId = forkedFrom.trim();
+      if (
+        typeof forkedFromObj?.messageUuid === "string" &&
+        forkedFromObj.messageUuid.trim().length > 0
+      ) {
+        messageUuid = forkedFromObj.messageUuid.trim();
+      }
+    } else {
+      const sid = typeof rec.sessionId === "string" ? rec.sessionId.trim() : "";
+      if (sid.length > 0 && sid !== targetSessionId) {
+        parentSessionId = sid;
+      }
     }
     const ts = toIsoTimestamp(rec.timestamp, mtimeMs);
     const type = rec.type;
+    if (
+      (type === "user" || type === "assistant") &&
+      rec.isSidechain !== true &&
+      rec.isMeta !== true &&
+      typeof rec.message === "object" &&
+      rec.message !== null
+    ) {
+      const rawText = truncatePreview(extractRawText((rec.message as { content?: unknown }).content));
+      if (rawText.length > 0 && !rawText.startsWith("<")) {
+        const shortText = rawText.length > 80 ? `${rawText.slice(0, 77)}...` : rawText;
+        lastVisibleMessage = { summary: shortText, timestamp: ts };
+        if (parentSessionId && (!messageUuid || rec.uuid === messageUuid)) {
+          forkPointSummary = shortText;
+          forkPointTimestamp = ts;
+        }
+      } else if (parentSessionId && messageUuid && rec.uuid === messageUuid) {
+        forkPointTimestamp = ts;
+        if (!forkPointSummary && lastVisibleMessage) {
+          forkPointSummary = lastVisibleMessage.summary;
+        }
+      }
+    }
     if (type === "ai-title" && typeof rec.aiTitle === "string") {
       pushTitle("ai_title", rec.aiTitle, ts);
     } else if (type === "custom-title" && typeof rec.customTitle === "string") {
@@ -158,25 +211,82 @@ async function inspectClaudeMainFile(
     }
   });
 
-  return { parentSessionId, titleHistory };
+  return {
+    forkMeta: {
+      parentSessionId,
+      messageUuid,
+      forkPointSummary: forkPointSummary ?? (parentSessionId ? lastVisibleMessage?.summary ?? null : null),
+      forkPointTimestamp: forkPointTimestamp ?? (parentSessionId ? lastVisibleMessage?.timestamp ?? null : null),
+    },
+    titleHistory,
+  };
 }
 
-const CLAUDE_SESSION_ID_REGEX = /"sessionId"\s*:\s*"([^"]+)"/;
+const CLAUDE_FORKED_FROM_REGEX = /"forkedFrom"\s*:\s*\{([^}]*)\}/;
+const CLAUDE_FORKED_FROM_SESSION_REGEX = /"sessionId"\s*:\s*"([^"]+)"/;
+const CLAUDE_FORKED_FROM_MSG_REGEX = /"messageUuid"\s*:\s*"([^"]+)"/;
+const CLAUDE_SESSION_ID_REGEX = /"sessionId"\s*:\s*"([^"]+)"/g;
 
-async function readClaudeDirectParent(
+async function readClaudeForkMeta(
   filePath: string,
   ownSessionId: string,
-): Promise<string | null> {
+  mtimeMs: number | null,
+): Promise<ClaudeForkMeta> {
   let parentSessionId: string | null = null;
+  let messageUuid: string | null = null;
+  let forkPointSummary: string | null = null;
+  let forkPointTimestamp: string | null = null;
+  let lastVisibleMessage: { summary: string; timestamp: string | null } | null = null;
   const stream = NodeFS.createReadStream(filePath, { encoding: "utf8" });
   const rl = NodeReadline.createInterface({ input: stream, crlfDelay: Infinity });
   try {
     for await (const line of rl) {
+      if (line.includes('"forkedFrom"')) {
+        const blockMatch = CLAUDE_FORKED_FROM_REGEX.exec(line);
+        const block = blockMatch?.[1] ?? "";
+        const forkedSid = CLAUDE_FORKED_FROM_SESSION_REGEX.exec(block)?.[1]?.trim();
+        const forkedMsg = CLAUDE_FORKED_FROM_MSG_REGEX.exec(block)?.[1]?.trim();
+        if (forkedSid && forkedSid !== ownSessionId) {
+          parentSessionId = forkedSid;
+          if (forkedMsg) messageUuid = forkedMsg;
+          if (line.includes('"message"') && (line.includes('"user"') || line.includes('"assistant"'))) {
+            try {
+              const rec = JSON.parse(line) as Record<string, unknown>;
+              const ts = toIsoTimestamp(rec.timestamp, mtimeMs);
+              if (
+                (rec.type === "user" || rec.type === "assistant") &&
+                rec.isSidechain !== true &&
+                rec.isMeta !== true &&
+                typeof rec.message === "object" &&
+                rec.message !== null
+              ) {
+                const rawText = truncatePreview(
+                  extractRawText((rec.message as { content?: unknown }).content),
+                );
+                if (rawText.length > 0 && !rawText.startsWith("<")) {
+                  const shortText = rawText.length > 80 ? `${rawText.slice(0, 77)}...` : rawText;
+                  lastVisibleMessage = { summary: shortText, timestamp: ts };
+                  if (!messageUuid || rec.uuid === messageUuid) {
+                    forkPointSummary = shortText;
+                    forkPointTimestamp = ts;
+                  }
+                } else if (messageUuid && rec.uuid === messageUuid) {
+                  forkPointTimestamp = ts;
+                }
+              }
+            } catch {
+              // ignore malformed line
+            }
+          }
+          continue;
+        }
+      }
       if (!line.includes('"sessionId"')) continue;
-      const match = CLAUDE_SESSION_ID_REGEX.exec(line);
-      const sid = match?.[1]?.trim();
-      if (sid && sid !== ownSessionId) {
-        parentSessionId = sid;
+      for (const match of line.matchAll(CLAUDE_SESSION_ID_REGEX)) {
+        const sid = match[1]?.trim();
+        if (sid && sid !== ownSessionId) {
+          parentSessionId = sid;
+        }
       }
     }
   } catch {
@@ -185,7 +295,12 @@ async function readClaudeDirectParent(
     rl.close();
     stream.destroy();
   }
-  return parentSessionId;
+  return {
+    parentSessionId,
+    messageUuid,
+    forkPointSummary: forkPointSummary ?? (parentSessionId ? lastVisibleMessage?.summary ?? null : null),
+    forkPointTimestamp: forkPointTimestamp ?? (parentSessionId ? lastVisibleMessage?.timestamp ?? null : null),
+  };
 }
 
 const buildLineageHierarchy = Effect.fn("AgentSessionLineage.buildHierarchy")(function* (input: {
@@ -272,7 +387,38 @@ const buildLineageHierarchy = Effect.fn("AgentSessionLineage.buildHierarchy")(fu
   });
   yield* collectDescendants(input.currentSessionId, 1);
 
-  return { ancestors, parent, children, descendants, siblings };
+  const rootId = ancestors[0]?.providerSessionId ?? input.currentSessionId;
+  const tree: Array<AgentSessionLineageTreeNode> = [];
+  const treeVisited = new Set<string>();
+  const collectTree = Effect.fn("AgentSessionLineage.collectTree")(function* (
+    sessionId: string,
+    parentSessionId: string | null,
+    depth: number,
+  ): Effect.fn.Return<void> {
+    if (treeVisited.has(sessionId)) return;
+    const node = yield* getNode(sessionId);
+    if (!node) return;
+    treeVisited.add(sessionId);
+    tree.push({
+      ...node,
+      parentSessionId: parentSessionId ? TrimmedNonEmptyString.make(parentSessionId) : null,
+      depth,
+    });
+    const childIds = childrenOf.get(sessionId) ?? [];
+    const childNodes: Array<AgentSessionLineageNode> = [];
+    for (const cid of childIds) {
+      if (treeVisited.has(cid)) continue;
+      const childNode = yield* getNode(cid);
+      if (childNode) childNodes.push(childNode);
+    }
+    childNodes.sort((a, b) => (b.lastActiveAt ?? "").localeCompare(a.lastActiveAt ?? ""));
+    for (const childNode of childNodes) {
+      yield* collectTree(childNode.providerSessionId, sessionId, depth + 1);
+    }
+  });
+  yield* collectTree(rootId, null, 0);
+
+  return { ancestors, parent, children, descendants, siblings, tree };
 });
 
 async function inspectSubagentJsonl(
@@ -442,13 +588,14 @@ export const computeSessionLineage = Effect.fn("AgentSessionLineage.compute")(fu
         children: [],
         descendants: [],
         siblings: [],
+        tree: [],
         subagents: [],
         titleHistory: [],
       };
     }
 
-    const current = yield* input.buildNode(target);
-    const { parentSessionId, titleHistory } = yield* Effect.promise(() =>
+    const rawCurrent = yield* input.buildNode(target);
+    const { forkMeta: targetForkMeta, titleHistory } = yield* Effect.promise(() =>
       inspectClaudeMainFile(target.filePath, input.providerSessionId, target.mtimeMs),
     );
 
@@ -462,19 +609,41 @@ export const computeSessionLineage = Effect.fn("AgentSessionLineage.compute")(fu
     const sameDirTranscripts = input.transcripts.filter(
       (t) => path.dirname(t.filePath) === targetDir && t.filePath !== target.filePath,
     );
-    const parentOf = new Map<string, string | null>([[input.providerSessionId, parentSessionId]]);
+    const forkMetaBySessionId = new Map<string, ClaudeForkMeta>([
+      [input.providerSessionId, targetForkMeta],
+    ]);
+    const parentOf = new Map<string, string | null>([
+      [input.providerSessionId, targetForkMeta.parentSessionId],
+    ]);
     for (const candidate of sameDirTranscripts) {
       const candidateId = path.basename(candidate.filePath, ".jsonl");
-      const candidateParent = yield* Effect.promise(() =>
-        readClaudeDirectParent(candidate.filePath, candidateId),
+      const candidateMeta = yield* Effect.promise(() =>
+        readClaudeForkMeta(candidate.filePath, candidateId, candidate.mtimeMs),
       );
-      parentOf.set(candidateId, candidateParent);
+      forkMetaBySessionId.set(candidateId, candidateMeta);
+      parentOf.set(candidateId, candidateMeta.parentSessionId);
     }
-    const { ancestors, parent, children, descendants, siblings } = yield* buildLineageHierarchy({
+    const decorateNode = (node: AgentSessionLineageNode): AgentSessionLineageNode => {
+      const meta = forkMetaBySessionId.get(node.providerSessionId);
+      if (!meta || !meta.parentSessionId) return node;
+      return {
+        ...node,
+        forkedFromSessionId: TrimmedNonEmptyString.make(meta.parentSessionId),
+        forkedFromMessageUuid: meta.messageUuid ? TrimmedNonEmptyString.make(meta.messageUuid) : null,
+        forkPointSummary: meta.forkPointSummary
+          ? TrimmedNonEmptyString.make(meta.forkPointSummary)
+          : null,
+        forkPointTimestamp: meta.forkPointTimestamp,
+      };
+    };
+    const current = decorateNode(rawCurrent);
+    const buildDecoratedNode: LineageNodeBuilder = (ref) =>
+      Effect.map(input.buildNode(ref), decorateNode);
+    const { ancestors, parent, children, descendants, siblings, tree } = yield* buildLineageHierarchy({
       currentSessionId: input.providerSessionId,
       parentOf,
       bySessionId,
-      buildNode: input.buildNode,
+      buildNode: buildDecoratedNode,
     });
 
     // Scan <sessionId>/subagents/*.jsonl
@@ -504,7 +673,7 @@ export const computeSessionLineage = Effect.fn("AgentSessionLineage.compute")(fu
       return (b.lastActiveAt ?? "").localeCompare(a.lastActiveAt ?? "");
     });
 
-    return { current, ancestors, parent, children, descendants, siblings, subagents, titleHistory };
+    return { current, ancestors, parent, children, descendants, siblings, tree, subagents, titleHistory };
   }
 
   if (input.provider === "codex") {
@@ -521,6 +690,7 @@ export const computeSessionLineage = Effect.fn("AgentSessionLineage.compute")(fu
         children: [],
         descendants: [],
         siblings: [],
+        tree: [],
         subagents: [],
         titleHistory: [],
       };
@@ -541,7 +711,7 @@ export const computeSessionLineage = Effect.fn("AgentSessionLineage.compute")(fu
       const cMeta = yield* Effect.promise(() => readCodexSessionMeta(candidate.filePath));
       parentOf.set(cid, cMeta.forkedFromId ?? cMeta.historyBaseId);
     }
-    const { ancestors, parent, children, descendants, siblings } = yield* buildLineageHierarchy({
+    const { ancestors, parent, children, descendants, siblings, tree } = yield* buildLineageHierarchy({
       currentSessionId: input.providerSessionId,
       parentOf,
       bySessionId: byCodexId,
@@ -575,7 +745,7 @@ export const computeSessionLineage = Effect.fn("AgentSessionLineage.compute")(fu
       }),
     ).pipe(Effect.ignore);
 
-    return { current, ancestors, parent, children, descendants, siblings, subagents: [], titleHistory };
+    return { current, ancestors, parent, children, descendants, siblings, tree, subagents: [], titleHistory };
   }
 
   return {
@@ -585,6 +755,7 @@ export const computeSessionLineage = Effect.fn("AgentSessionLineage.compute")(fu
     children: [],
     descendants: [],
     siblings: [],
+    tree: [],
     subagents: [],
     titleHistory: [],
   };

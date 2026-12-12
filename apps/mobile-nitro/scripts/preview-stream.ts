@@ -1,8 +1,8 @@
 // @effect-diagnostics nodeBuiltinImport:off - a build step script, not app code.
-// Builds apps/mobile's browser preview viewer (preview-stream.browser.ts) and device stream viewer
-// (device-stream.browser.ts) into IIFEs their WebViews run, like apps/mobile's metro config does,
-// and writes them as string modules. The outputs are git-ignored; `start`, `bundle:check` and
-// `prepare:native` run this first, so run it by hand before an Xcode build of a fresh checkout:
+// Builds apps/mobile's browser preview viewer (preview-stream.browser.ts) into an IIFE its
+// WebView runs, like apps/mobile's metro config does, and writes it as a string module. The
+// output is git-ignored; `start`, `bundle:check` and `prepare:native` run this first, so run it
+// by hand before an Xcode build of a fresh checkout:
 //   vp run preview-stream
 import * as NodeFSP from "node:fs/promises";
 import * as NodePath from "node:path";
@@ -18,11 +18,6 @@ const targets = [
     entry: NodePath.resolve(nitroRoot, "../mobile/src/features/browser/preview-stream.browser.ts"),
     name: "T3PreviewStream",
     destination: NodePath.join(nitroRoot, "src/features/browser/previewStream.generated.ts"),
-  },
-  {
-    entry: NodePath.resolve(nitroRoot, "../mobile/src/features/devices/device-stream.browser.ts"),
-    name: "T3DeviceStream",
-    destination: NodePath.join(nitroRoot, "src/features/devices/deviceStream.generated.ts"),
   },
 ] as const;
 

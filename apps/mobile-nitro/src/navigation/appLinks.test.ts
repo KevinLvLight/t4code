@@ -50,11 +50,6 @@ describe("parseAppLink", () => {
       environmentId: "env",
       runId: "run",
     });
-    expect(parseAppLink("t3nitro://threads/env/thread/device")).toEqual({
-      kind: "thread-device",
-      environmentId: "env",
-      threadId: "thread",
-    });
     expect(parseAppLink("t3nitro://settings/thread-rows")).toEqual({
       kind: "settings",
       screen: { name: "ThreadRows" },
@@ -121,11 +116,6 @@ describe("parseAppLink", () => {
       conversationThreadId: "child-1",
       revision: "r2",
       title: "Linear",
-    });
-    expect(parseAppLink("t3code://threads/env-1/thread-1/devices")).toEqual({
-      kind: "thread-device",
-      environmentId: "env-1",
-      threadId: "thread-1",
     });
   });
 
