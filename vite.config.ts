@@ -6,7 +6,6 @@ import { cachedTestInclude, cachedTestTasks } from "./scripts/lib/cached-tests.t
 import { cliTestFiles } from "./scripts/lib/cli-test-files.ts";
 
 const TEST_EXCLUDE = [
-  "**/.repos/**",
   "**/.t3/**",
   "**/node_modules/**",
   "**/dist/**",
@@ -190,10 +189,7 @@ export default defineConfig({
   },
   fmt: {
     ignorePatterns: [
-      ".repos/**",
       "infra/task-cache/vendor/**",
-      // Macroscope requires one glob per line; Markdown formatting corrupts it.
-      ".macroscope/ignore.md",
       ".alchemy",
       "dist",
       "dist-electron",
@@ -216,19 +212,9 @@ export default defineConfig({
       "*.icon/**",
     ],
     sortPackageJson: {},
-    overrides: [
-      {
-        files: [".devcontainer/devcontainer.json"],
-        options: {
-          trailingComma: "none",
-        },
-      },
-    ],
   },
   lint: {
     ignorePatterns: [
-      ".repos",
-      ".repos/**",
       "infra/task-cache/vendor/**",
       "dist",
       "dist-electron",
@@ -551,8 +537,6 @@ export default defineConfig({
           "**/*.{test,spec}.{ts,tsx,js,jsx,mts,cts,mjs,cjs}",
           "**/testkit/**",
           "**/_generated/**",
-          // Real user quotes stay verbatim.
-          "apps/marketing/src/lib/tweets.ts",
         ],
         rules: { "t3code/no-em-dash-copy": "error" },
       },

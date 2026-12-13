@@ -40,7 +40,7 @@ import * as Stream from "effect/Stream";
 import { Argument, Command, Flag } from "effect/cli";
 import { ChildProcess, ChildProcessSpawner } from "effect/process";
 
-import { decide, readWorkspace } from "../.github/scripts/ci-changes.cjs";
+import { decide, readWorkspace } from "./lib/ci-changes.cjs";
 import { vitePlusCommand } from "./check-changed-command.ts";
 
 const GiB = 1024 ** 3;
@@ -321,10 +321,7 @@ const override = Effect.fn("checkChanged.override")(function* (
 });
 
 // Tests that read a doc; a changed doc has no test beside it to select them.
-export const docReaderTests = (files: ReadonlyArray<string>) =>
-  files.includes("docs/user/t3-connect-troubleshooting.md")
-    ? ["apps/server/src/cloud/ConnectReachability.test.ts"]
-    : [];
+export const docReaderTests = (_files: ReadonlyArray<string>): ReadonlyArray<string> => [];
 
 const checkChanged = Effect.fn("checkChanged")(function* (input: {
   readonly ref: Option.Option<string>;
