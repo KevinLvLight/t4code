@@ -1,9 +1,8 @@
 import { thrownErrorMessage } from "@t3tools/client-runtime/errors";
 import { m as resolveMessage } from "~/i18n/messages";
 import { ProcessSignalActions } from "./ProcessSignalActions";
-import { resolveUsageAccess } from "@t3tools/client-runtime/state/usage-access";
 import { environmentSession } from "../../state/session";
-import { AuthOrchestrationOperateScope } from "@t3tools/contracts";
+import { AuthDiagnosticsReadScope, AuthOrchestrationOperateScope } from "@t3tools/contracts";
 import { readEnvironmentScope, useEnvironmentScope } from "../../state/session";
 import { AuthEnvironmentMaintainScope } from "@t3tools/contracts";
 import { RefreshIcon } from "~/components/ui/refresh-icon";
@@ -754,15 +753,7 @@ function DiagnosticsSettingsBody() {
     environmentId === null ? null : environmentSession.sessionStateAtom(environmentId),
     m,
   );
-  const diagnosticsAccess = resolveUsageAccess(
-    {
-      connectionPhase: environment?.connection.phase ?? "available",
-      session: session.data,
-      hasSessionError: session.error !== null,
-    },
-    m,
-  );
-  const canReadDiagnostics = diagnosticsAccess.canReadDiagnostics;
+  const canReadDiagnostics = useEnvironmentScope(environmentId, AuthDiagnosticsReadScope);
   const signalServerProcess = useAtomCommand(serverEnvironment.signalProcess, {
     reportFailure: false,
   });
@@ -953,9 +944,11 @@ function DiagnosticsSettingsBody() {
         <p className="text-sm text-muted-foreground">
           {environmentId === null
             ? gt`Connect an environment to see diagnostics.`
-            : diagnosticsAccess.isPending
+            : session.isPending
               ? gt`Checking diagnostics access…`
-              : diagnosticsAccess.error}
+              : session.error
+                ? gt`Could not read diagnostics access.`
+                : gt`Your current permissions do not include diagnostics access.`}
         </p>
       </SettingsPageContainer>
     );

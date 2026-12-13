@@ -133,7 +133,7 @@ const CAN_SET_UP = { canInstall: true, canAuthenticate: true } as const;
 const NO_CHATGPT_CONNECTION = /Sign in with ChatGPT|Continue with ChatGPT|ChatGPT account|sharing/i;
 
 function agent(
-  id: "claudeAgent" | "codex" | "antigravity",
+  id: "claudeAgent" | "codex" | "pi",
   displayName: string,
   overrides: Partial<ServerProvider> = {},
 ): ServerProvider {
@@ -224,17 +224,16 @@ async function click(label: string) {
 }
 
 // The mocked modules read `state`, so every test starts by replacing all of it.
-// Antigravity is off until turned on; these computers have it on unless a test says otherwise.
-const ANTIGRAVITY_ON = {
-  [ProviderInstanceId.make("antigravity")]: {
-    driver: ProviderDriverKind.make("antigravity"),
+const PI_ON = {
+  [ProviderInstanceId.make("pi")]: {
+    driver: ProviderDriverKind.make("pi"),
     enabled: true,
   },
 };
 
 function setup(
   providers: ReadonlyArray<ServerProvider>,
-  providerInstances: object = ANTIGRAVITY_ON,
+  providerInstances: object = PI_ON,
 ) {
   const session: AuthSessionState = {
     authenticated: true,
@@ -330,7 +329,7 @@ const codexDeviceCode: Partial<ProviderAuthState> = {
 
 it("starts with three closed rows, then installs every agent at once and opens the first", async () => {
   setup([
-    agent("antigravity", "Antigravity", notInstalled),
+    agent("pi", "Pi", notInstalled),
     agent("codex", "Codex", notInstalled),
     agent("claudeAgent", "Claude Code", notInstalled),
   ]);
@@ -338,7 +337,7 @@ it("starts with three closed rows, then installs every agent at once and opens t
 
   expect(pageText()).toContain("Set up your agents. Install, sign in, paste a code.");
   const names = [...document.querySelectorAll("span.font-medium")].map((node) => node.textContent);
-  expect(names.slice(0, 3)).toEqual(["Claude Code", "Codex", "Antigravity"]);
+  expect(names.slice(0, 3)).toEqual(["Claude Code", "Codex", "Pi"]);
   // Projects wait for an agent.
   expect(pageText()).toContain("Projects · after your first agent is ready");
   expect(pageText()).not.toContain("Bring in your projects");
@@ -365,7 +364,7 @@ it("signs in to Claude Code with a pasted code, opening claude.ai only when aske
   setup([
     agent("claudeAgent", "Claude Code", signedOut),
     agent("codex", "Codex", notInstalled),
-    agent("antigravity", "Antigravity", notInstalled),
+    agent("pi", "Pi", notInstalled),
   ]);
   signInsStartWith({ claudeAgent: claudeBrowser(true) });
   await using _screen = await mountWelcome();
@@ -402,7 +401,7 @@ it("signs in to Claude Code with a pasted code, opening claude.ai only when aske
     setProviders([
       agent("claudeAgent", "Claude Code", { auth: { status: "authenticated", label: "Max plan" } }),
       agent("codex", "Codex", notInstalled),
-      agent("antigravity", "Antigravity", notInstalled),
+      agent("pi", "Pi", notInstalled),
     ]);
   });
   expect(pageText()).toContain("You're set. 1 agent ready.");
@@ -444,7 +443,7 @@ it("opens the next agent once one is ready: a device code for Codex", async () =
   setup([
     agent("claudeAgent", "Claude Code", signedOut),
     agent("codex", "Codex", signedOut),
-    agent("antigravity", "Antigravity"),
+    agent("pi", "Pi"),
   ]);
   signInsStartWith({ claudeAgent: claudeBrowser(true), codex: codexDeviceCode });
   await using _screen = await mountWelcome();
@@ -459,7 +458,7 @@ it("opens the next agent once one is ready: a device code for Codex", async () =
     setProviders([
       agent("claudeAgent", "Claude Code"),
       agent("codex", "Codex", signedOut),
-      agent("antigravity", "Antigravity"),
+      agent("pi", "Pi"),
     ]);
   });
   await vi.waitFor(() => expect(state.startProviderAuth).toHaveBeenCalledTimes(2));
@@ -602,28 +601,28 @@ it("shows why an install could not start, and never treats or stops another inst
   expect(state.cancelProviderInstall).not.toHaveBeenCalled();
 });
 
-it("leaves the install step when Antigravity's install stream goes back to its managed runtime", async () => {
-  setup([agent("antigravity", "Antigravity", notInstalled), agent("claudeAgent", "Claude Code")]);
+it("leaves the install step when Pi's install stream goes back to its managed runtime", async () => {
+  setup([agent("pi", "Pi", notInstalled), agent("claudeAgent", "Claude Code")]);
   signInsStartWith({});
   await using _screen = await mountWelcome();
 
-  await click("Set up Antigravity");
+  await click("Set up Pi");
   await vi.waitFor(() => expect(state.startProviderInstall).toHaveBeenCalled());
   state.refreshProviders.mockClear();
   // The operation's own end never reaches the page: the stream shows the managed runtime again.
-  await act(async () => setInstall("antigravity", install({ operationId: null, phase: "idle" })));
+  await act(async () => setInstall("pi", install({ operationId: null, phase: "idle" })));
   await vi.waitFor(() => expect(state.refreshProviders).toHaveBeenCalled());
   expect(pageText()).not.toContain("Installing");
   expect(state.startProviderAuth).not.toHaveBeenCalled();
   await act(async () =>
     setProviders([
-      agent("antigravity", "Antigravity", signedOut),
+      agent("pi", "Pi", signedOut),
       agent("claudeAgent", "Claude Code"),
     ]),
   );
   // The sign-in step is current: it starts by itself.
   await vi.waitFor(() =>
-    expect(state.startProviderAuth.mock.calls[0]?.[0].input.instanceId).toBe("antigravity"),
+    expect(state.startProviderAuth.mock.calls[0]?.[0].input.instanceId).toBe("pi"),
   );
 });
 
@@ -655,7 +654,7 @@ it("offers Set up again for a finished agent whose status changes, keeping the o
   setup([
     agent("claudeAgent", "Claude Code", signedOut),
     agent("codex", "Codex", signedOut),
-    agent("antigravity", "Antigravity"),
+    agent("pi", "Pi"),
   ]);
   signInsStartWith({ claudeAgent: claudeBrowser(true), codex: codexDeviceCode });
   await using _screen = await mountWelcome();
@@ -666,7 +665,7 @@ it("offers Set up again for a finished agent whose status changes, keeping the o
     setProviders([
       agent("claudeAgent", "Claude Code"),
       agent("codex", "Codex", signedOut),
-      agent("antigravity", "Antigravity"),
+      agent("pi", "Pi"),
     ]),
   );
   await vi.waitFor(() => expect(pageText()).toContain("K7QF-2MXD"));
@@ -674,7 +673,7 @@ it("offers Set up again for a finished agent whose status changes, keeping the o
     setProviders([
       agent("claudeAgent", "Claude Code", signedOut),
       agent("codex", "Codex", signedOut),
-      agent("antigravity", "Antigravity"),
+      agent("pi", "Pi"),
     ]),
   );
   expect(pageText()).toContain("K7QF-2MXD");

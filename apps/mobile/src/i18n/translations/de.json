@@ -7806,17 +7806,17 @@
   "ece7c59acc26a52f": "Deltas werden aufgelöst",
   "72ff7998c0bc5796": "Dateien werden ausgecheckt",
   "f999afca00c8768e": "Stockt",
-  "1c0b60942485e277": [
+  "ac99ed5e12660573": [
     [
       "organization"
     ],
-    " verwaltet die Updates von T3 Code."
+    " manages T4 Code updates."
   ],
-  "3790963245580be2": [
+  "488f045354c31828": [
     [
       "organization"
     ],
-    " verwaltet die Updates von T3 Code. Nur stabile Versionen können installiert werden."
+    " manages T4 Code updates. Only stable releases can be installed."
   ],
   "78f24f0bffc911e5": [
     [
@@ -7895,7 +7895,7 @@
   "173fdc5b4643db9d": "Auf diesem Rechner nicht installiert.",
   "844111bf06abda7b": "Benötigt Zugriff auf den Schlüsselbund, um die Cookies zu lesen.",
   "5200d1e06ba2b6af": "Kein Verschlüsselungsschlüssel in deinem Schlüsselbund. Melde dich einmal in diesem Browser an und versuche es dann erneut.",
-  "5ca851d41763ed6e": "Gib T3 Code in Systemeinstellungen → Datenschutz & Sicherheit den Festplattenvollzugriff und versuche es dann erneut.",
+  "aaaa7273e34e004b": "Give T4 Code Full Disk Access in System Settings → Privacy & Security, then retry.",
   "0014fd338f658c7e": "Beende zuerst den Browser, damit seine Cookie-Datenbank gelesen werden kann.",
   "a9c9b92f663fa340": "Der Import aus diesem Browser ist auf dieser Plattform nicht möglich.",
   "d8429a8868b599d8": "Auf den System-Schlüsselbund konnte nicht zugegriffen werden. Stelle sicher, dass der Schlüsselbund deines Desktops läuft und entsperrt ist, und versuche es dann erneut.",
@@ -8436,7 +8436,6 @@
     " aus"
   ],
   "b1b6544a2908aef6": "Issues",
-  "883cb1fd1467ce6f": "Nutzung",
   "a4656c0da1840e7b": [
     [
       "names"
@@ -13403,12 +13402,12 @@
     ],
     " zu verbinden."
   ],
-  "c74f5d4944999841": [
-    "Dieser Client benötigt einen neueren Server. Aktualisiere T3 Code auf ",
+  "ffa3ca40ef0f8a62": [
+    "This client requires a newer server. Update T4 Code on ",
     [
       "host"
     ],
-    ", um dich zu verbinden."
+    " to connect."
   ],
   "061db4286660c980": "Dieses Gerät ist offline",
   "7ada273df5553bca": "Dieses Gerät lädt noch seine T3-Connect-Anmeldung",
@@ -13418,11 +13417,11 @@
     ],
     " wartet darauf, dass jemand dieses Gerät genehmigt"
   ],
-  "48914c27b7c236c1": [
+  "e5a44e2c30672737": [
     [
       "host"
     ],
-    " verwendet eine ältere T3-Code-Version"
+    " runs an older T4 Code"
   ],
   "1264a8595d7f54c0": "Die Uhr dieses Geräts geht falsch",
   "4b3c32488aeb6888": [
@@ -13439,20 +13438,20 @@
     ],
     " wurde widerrufen"
   ],
-  "2c0262f6931c8c4d": [
-    "T3 Code auf ",
+  "af7ad4328a5e20ed": [
+    "T4 Code on ",
     [
       "host"
     ],
-    " hat die Anmeldung dieses Geräts nicht erhalten"
+    " did not receive this device's sign-in"
   ],
   "96b19540d3b0d48b": "T3 Connect hat den Anmeldenachweis dieses Geräts abgelehnt",
-  "133b5b6c6db541b9": [
-    "T3 Code auf ",
+  "e5f8d57128f04647": [
+    "T4 Code on ",
     [
       "host"
     ],
-    " hat den Anmeldenachweis dieses Geräts abgelehnt"
+    " rejected this device's sign-in proof"
   ],
   "7f1fbbeca06af652": [
     [
@@ -13482,19 +13481,19 @@
     ],
     " ist offline"
   ],
-  "ff7dd3aab2eb7853": [
-    "Der Tunnel funktioniert, aber T3 Code auf ",
+  "8b7116a46ae290d6": [
+    "Tunnel works, but T4 Code on ",
     [
       "host"
     ],
-    " hat nicht geantwortet"
+    " did not answer"
   ],
-  "d5e292bd317ce0f5": [
-    "T3 Code auf ",
+  "aa9600894e79f62f": [
+    "T4 Code on ",
     [
       "host"
     ],
-    " hat eine unerwartete Antwort gesendet"
+    " sent an unexpected answer"
   ],
   "1eaee247ae41504e": [
     "Die Tunneladresse von ",
@@ -13546,19 +13545,19 @@
       "host"
     ]
   ],
-  "51ae508ed80acee6": [
-    "T3 Code auf ",
+  "896340aa49144554": [
+    "T4 Code on ",
     [
       "host"
     ],
-    " hat dieses Gerät nicht akzeptiert"
+    " did not accept this device"
   ],
-  "0bdc021cb93821d7": [
-    "T3 Code auf ",
+  "3eb4029d8d7eda4c": [
+    "T4 Code on ",
     [
       "host"
     ],
-    " hat nicht geantwortet"
+    " did not answer"
   ],
   "bb54c41bcdcd711b": [
     "Prüfe auf ",
@@ -13567,9 +13566,9 @@
     ],
     " Einstellungen > Freigabe & Zugriff oder führe `t3 connect status` aus."
   ],
-  "b3fb340aca1c3cf1": "Verbinde dieses Gerät mit dem Internet. T3 Code verbindet sich von selbst neu.",
-  "6c121f1343c70355": "Warte einen Moment. T3 Code versucht es von selbst erneut.",
-  "50aa3d832d08ed63": "Wenn es weiter wartet, lade T3 Code auf diesem Gerät neu oder starte es neu.",
+  "e6ac78ed6a2c8a5c": "Connect this device to the internet. T4 Code reconnects on its own.",
+  "77d068eccbff916d": "Wait a moment. T4 Code retries on its own.",
+  "5ba34be8cbe7cbbe": "If it keeps waiting, reload or restart T4 Code on this device.",
   "d8acbd125d2486c5": [
     "Öffne auf einem Gerät, das bereits mit ",
     [
@@ -13599,8 +13598,8 @@
     ],
     " aus."
   ],
-  "2cdb53a074eaf3e2": [
-    "Aktualisiere T3 Code auf ",
+  "751312fb07baed07": [
+    "Update T4 Code on ",
     [
       "host"
     ],
@@ -13680,15 +13679,15 @@
     ],
     " Einstellungen > Freigabe & Zugriff und aktiviere T3 Connect."
   ],
-  "5aa542d96a0586e4": "Warte eine Minute. T3 Code versucht es von selbst erneut.",
-  "da20a85d67fc4a71": "Warte ein paar Minuten. T3 Code versucht es von selbst erneut.",
+  "957efa3891724527": "Wait a minute. T4 Code retries on its own.",
+  "089f23875c7ea6da": "Wait a few minutes. T4 Code retries on its own.",
   "e3f82d69d5f4af68": "Wenn es weiter fehlschlägt, kopiere die Diagnosedaten und melde den Fehler.",
-  "22c061bbf746d551": [
-    "Stelle sicher, dass ",
+  "e726b3c2335ade17": [
+    "Make sure ",
     [
       "host"
     ],
-    " wach ist und T3 Code darauf läuft."
+    " is awake and T4 Code is running on it."
   ],
   "39eb7a38b5f05efa": [
     "Ein VPN oder Tailscale-Exit-Node auf ",
@@ -13697,12 +13696,12 @@
     ],
     " kann den Tunnel blockieren (Port 7844). Deaktiviere ihn oder lass den Tunnel zu."
   ],
-  "3819e28f9f4791d8": [
-    "Öffne T3 Code auf ",
+  "b8aa57b471b42f01": [
+    "Open or restart T4 Code on ",
     [
       "host"
     ],
-    " oder starte es neu."
+    "."
   ],
   "9bf7e48e6694d2cf": [
     "Stelle sicher, dass ",
@@ -13711,7 +13710,7 @@
     ],
     " wach und online ist."
   ],
-  "66be29976146fa46": "Starte T3 Code auf diesem Gerät neu.",
+  "4bdfe923c456c816": "Restart T4 Code on this device.",
   "a06bdd94d9a766d7": [
     "Wenn es weiter fehlschlägt, entferne ",
     [
@@ -13742,12 +13741,12 @@
     ],
     ", der die benötigten Berechtigungen enthält."
   ],
-  "a424fe10a4cfed9d": [
-    "T3 Code auf ",
+  "c9c852c5d76ada9c": [
+    "T4 Code on ",
     [
       "host"
     ],
-    " hat die Anmeldung dieses Geräts nicht akzeptiert. Versuche es erneut oder melde dich bei T3 Connect ab und wieder an."
+    " did not accept this device's sign-in. Retry, or sign out of T3 Connect and sign in again."
   ],
   "a13e24621d73dee1": [
     "Die Anmeldung dieses Geräts bei ",
@@ -13760,12 +13759,12 @@
     ],
     "."
   ],
-  "af6e26f55b8534f4": [
-    "Stelle sicher, dass T3 Code auf ",
+  "c5a9d517f24bc92d": [
+    "Make sure T4 Code is running on ",
     [
       "host"
     ],
-    " läuft."
+    "."
   ],
   "908211dc25baaa25": "Versuche es erneut. Wenn es weiter fehlschlägt, kopiere die Diagnosedaten.",
   "febd60fc49e52e52": [
@@ -13774,8 +13773,8 @@
       "host"
     ]
   ],
-  "77cf0dd437e97fc8": [
-    "T3 Code auf ",
+  "6ff8fea2a918ebed": [
+    "T4 Code on ",
     [
       "host"
     ]
@@ -13810,16 +13809,16 @@
     ],
     " sind nicht verfügbar."
   ],
-  "14c3786a3f156c23": [
-    "Unter dieser Adresse läuft jetzt eine andere T3 Code-Installation (",
+  "413c35dfde39e2a4": [
+    "This address now runs a different T4 Code install (",
     [
       "actual"
     ],
-    ", nicht ",
+    ", not ",
     [
       "expected"
     ],
-    "). Entferne diese Verbindung und füge sie erneut hinzu."
+    "). Remove this connection and add it again."
   ],
   "57b997ea239b01eb": "Die Umgebung hat keine Zugangsdaten für diese Anfrage erhalten.",
   "4e35f20768655e8d": "Die Umgebungssitzung ist abgelaufen.",
@@ -13866,12 +13865,12 @@
     ],
     ")."
   ],
-  "c8b5aa11f271a13f": [
-    "T3 Code auf ",
+  "d63e7ff64548cf3c": [
+    "T4 Code on ",
     [
       "host"
     ],
-    " war zu beschäftigt, um zu antworten."
+    " was too busy to answer."
   ],
   "8abbb805af80b2a5": "Die Kopplungsdaten sind ungültig.",
   "f0d1a3ad1f6a872f": [
@@ -13884,7 +13883,7 @@
   "a00650204a67f954": "Nur eine Adresse, die T3 Connect gefunden hat, kann direkt gekoppelt werden.",
   "3706b4712aa54731": "Verbinde dich mit dieser Umgebung, bevor du direkt koppelst.",
   "4d46008614db6682": "Verbinde dich über T3 Connect mit dieser Umgebung, bevor du direkt koppelst.",
-  "19ec7f443ee94399": "Aktualisiere T3 Code in dieser Umgebung, um direkt zu koppeln.",
+  "309d8a807861bfaf": "Update T4 Code on this environment to pair directly.",
   "2f27f3ecb9bf8c15": [
     "Die Umgebung konnte keinen Kopplungscode ausstellen: ",
     [
@@ -13897,18 +13896,18 @@
   "9e0bfb0117e752dd": "Die URL der Umgebung ist ungültig.",
   "78b74c9039fcde9a": "Nur gespeicherte Bearer-Umgebungen können bearbeitet werden.",
   "3aebd53b885b54da": "Die gespeicherten Bearer-Zugangsdaten sind nicht verfügbar.",
-  "b621c5f18bf15dbe": [
-    "Aktualisiere T3 Code auf ",
+  "abb81af015781236": [
+    "Update T4 Code on ",
     [
       "host"
     ],
-    " manuell; es kann sich nicht selbst aktualisieren."
+    " manually; it cannot update itself."
   ],
-  "eb5348123c451d7e": [
+  "fe55d40abcd1cd4b": [
     [
       "host"
     ],
-    " ist nicht mit einer kompatiblen T3-Code-Version zurückgekommen."
+    " did not come back on a compatible T4 Code version."
   ],
   "967e098b5f1cd486": "Verfügbar",
   "e5178e2feb17b236": "Verbinde...",
@@ -14130,7 +14129,7 @@
     ],
     " zurückgegeben."
   ],
-  "9aaa21da01497d8d": "Eine Weile offline, daher wurde der T3-Connect-Tunnel entfernt. Starte T3 Code auf diesem Computer und aktualisiere es auf die neueste Version, um die Verbindung wiederherzustellen.",
+  "778380b57481361e": "Offline for a while, so its T3 Connect tunnel was removed. Start T4 Code on that computer and update it to the latest version to reconnect.",
   "2047a3b7ca77f365": "Der DPoP-Nachweisschlüssel des Relays konnte nicht geladen werden.",
   "9516251633488486": "Zeitüberschreitung beim Austausch des DPoP-Zugriffstokens des Relays.",
   "1860144bdea16f13": "Zeitüberschreitung beim Auflisten der Relay-Umgebungen.",
@@ -14810,14 +14809,14 @@
     ],
     " gruppierte Projekteinträge entfernt."
   ],
-  "883dcb0264d65bf1": "Diese Threads und alle archivierten Threads werden aus T3 Code gelöscht. Anbietersitzungen bleiben erhalten.",
-  "f8991a490732b907": "Alle archivierten Threads werden aus T3 Code gelöscht. Anbietersitzungen bleiben erhalten.",
+  "119c2dfb575fde79": "Those threads and any archived threads are deleted from T4 Code. Provider sessions are kept.",
+  "11013d22dbeea886": "Any archived threads are deleted from T4 Code. Provider sessions are kept.",
   "bebcd316dae945d9": "Dadurch werden nur die Projekteinträge entfernt, nicht die Dateien auf der Festplatte.",
   "35dbd4fa0d95b57e": "Andere Einträge in diesem gruppierten Projekt sind nicht betroffen.",
   "0e54bead1984a4c7": "Diese Aktion kann nicht rückgängig gemacht werden.",
   "dfed99393c514126": "Diese Umgebungssitzung ist abgelaufen. Lade die Seite neu oder kopple dieses Gerät erneut.",
   "e86e515f1ecc08b7": "Diese Umgebungssitzung wurde widerrufen. Kopple dieses Gerät erneut, um den Zugriff wiederherzustellen.",
-  "fc2ffe5f298d89fa": "Diese Umgebungssitzung ist nicht mehr gültig (invalid_credential). Lade die Seite neu oder beende T3 Code und öffne es erneut.",
+  "0493ba6cd4bdc4fb": "This environment session is no longer valid (invalid_credential). Refresh the page or quit and reopen T4 Code.",
   "f35ed412353e4761": "Die Umgebung hat nicht auf die PR-Anfrage geantwortet.",
   "fbd8f6c6e68baa18": "Die Umgebung wurde entfernt.",
   "d08ccb18ce9f350f": "Die HTTP-Verbindung der Umgebung ist nicht bereit.",
@@ -15322,7 +15321,7 @@
   "86fd5e56fce46f08": "Konfigurierter Hook",
   "983f531acc51c3c2": "Warum werde ich das gefragt?",
   "2f74dfe54d8347e3": "Vollzugriff überspringt Genehmigungen, aber eine Nachfrageregel in den Einstellungen des Agenten trifft auf diese Aktion zu, daher fragt er trotzdem. Entferne diese Regel oder schränke sie ein, um diese Nachfragen zu beenden.",
-  "ec72bcb7a2beb08b": "Vollzugriff überspringt Genehmigungen, aber der Agent hält trotzdem für einige eigene Sicherheitsprüfungen an, die keine Einstellung überspringen kann, etwa beim Löschen eines Pfads, den er nicht prüfen kann. T3 Code kann diese nicht abschalten. Prüfe also die Anfrage und genehmige sie, wenn sie deinen Erwartungen entspricht.",
+  "1d0de62afd4cec6a": "Full access skips approvals, but the agent still stops for a few safety checks of its own that no setting can skip, such as a delete whose path it can't verify. T4 Code can't turn these off, so check the request and approve it if it's what you expect.",
   "1c7d050a23500052": [
     [
       "count",
@@ -15594,37 +15593,6 @@
   "45fefda8ed839d5d": "Der Thread konnte nicht synchronisiert werden.",
   "da591440b6b0d949": "Frühere Aktivitäten konnten nicht geladen werden.",
   "716d2957c562c136": "Der Arbeitsverlauf hat sich geändert. Lade ihn erneut.",
-  "97041f24cb34b781": "Das Reset-Guthaben konnte nicht verwendet werden.",
-  "581c0a331106a4b4": "Der Zugriff dieser Verbindung auf Diagnose und Nutzung konnte nicht geprüft werden.",
-  "89e943b7b71b1bef": "Diese Verbindung hat keinen Zugriff auf Diagnose und Nutzung.",
-  "9f57a1daf0a75a15": "Sitzungsverlauf und Anmeldung",
-  "a8c1a1e41c6653b5": "Nutzungsdatenbank und Go-Schlüssel",
-  "38d3b175ee996092": "Kontonutzung von Cursor",
-  "991b6ef93df44316": "Sitzungsverlauf",
-  "ffe2543835965fb9": [
-    [
-      "provider"
-    ],
-    " wird aktualisiert…"
-  ],
-  "5bf4e4a7d3901fc7": [
-    [
-      "count"
-    ],
-    " Anbieter werden aktualisiert…"
-  ],
-  "8f1d27e2eb919df2": [
-    [
-      "environment"
-    ],
-    " wird aktualisiert…"
-  ],
-  "08450a53b35a1bec": [
-    [
-      "count"
-    ],
-    " Umgebungen werden aktualisiert…"
-  ],
   "e47bff1f4fec4e62": [
     "Der Versionskontrollvorgang „",
     [
@@ -18233,210 +18201,11 @@
     ],
     " gelesen"
   ],
-  "730cbd27813906fc": [
-    [
-      "count",
-      "plural",
-      {
-        "one": [
-          [
-            "count"
-          ],
-          " fehlerhafter oder inkonsistenter Nutzungseintrag wurde übersprungen; die Nutzung ist möglicherweise unvollständig."
-        ],
-        "other": [
-          [
-            "count"
-          ],
-          " fehlerhafte oder inkonsistente Nutzungseinträge wurden übersprungen; die Nutzung ist möglicherweise unvollständig."
-        ]
-      }
-    ]
-  ],
-  "67bad58a4e1ae0f0": [
-    [
-      "environment"
-    ],
-    " verwendet eine ältere Serverversion und wird nicht in die Summen einbezogen."
-  ],
-  "7d822069545a9d88": [
-    "Dieser Client ist älter als der Server auf ",
-    [
-      "environment"
-    ],
-    "; seine Nutzung wird nicht in die Summen einbezogen."
-  ],
-  "c0866aaf188ceac1": [
-    "heute ",
-    [
-      "hour"
-    ]
-  ],
-  "0104ebdbc1ec7df1": [
-    "gestern ",
-    [
-      "hour"
-    ]
-  ],
-  "d940d01c67aba38b": "Gesamt",
-  "94edf69eaf5edc87": "Gesamte Nutzung deines Tarifs in diesem Abrechnungszeitraum.",
-  "9de99270831274a7": "Cursor-Modelle",
-  "897828fd7229e34a": "Grok, Composer und Auto nutzen dieses Kontingent.",
-  "d434264a12bbb47c": "Andere Modelle",
-  "8fd193dc021bfb86": "Nutzungskontingent für Modelle von Drittanbietern wie Claude, GPT und Gemini.",
-  "0f3a7823d6ec8641": [
-    [
-      "provider"
-    ],
-    " auf ",
-    [
-      "environment"
-    ]
-  ],
-  "bab82f0afb2e27af": "Erlaube den Nutzungszugriff, um die Limits dieses Agenten anzuzeigen.",
-  "8d4299c18369f2e4": "Dieses Konto hat keine Abonnementlimits.",
-  "b44af9ec1c794684": "Limits konnten nicht gelesen werden.",
-  "7f885e0e9626b3d2": "Keine Limits gemeldet.",
-  "0c6e1cc420310b66": [
-    [
-      "source"
-    ],
-    ": Keine Codex-, Claude- oder Grok-Konten. Übersprungen: ",
-    [
-      "providers"
-    ],
-    "."
-  ],
-  "ae26cde57e70ff51": [
-    [
-      "source"
-    ],
-    ": Keine Konten gemeldet."
-  ],
-  "b8b564f4038a8c82": [
-    [
-      "days"
-    ],
-    " T. ",
-    [
-      "hours"
-    ],
-    " Std."
-  ],
-  "f721d8b0131c9d36": [
-    [
-      "label"
-    ],
-    " · noch ",
-    [
-      "count"
-    ],
-    " · läuft ab in ",
-    [
-      "expires"
-    ]
-  ],
-  "14ee7ef93475b6cf": [
-    [
-      "label"
-    ],
-    " · noch ",
-    [
-      "count"
-    ]
-  ],
-  "f9caec72d5132aad": "Einlösen",
-  "ba8e8fdf3b1af88d": [
-    [
-      "label"
-    ],
-    ": ",
-    [
-      "description"
-    ],
-    " Dies kann nicht rückgängig gemacht werden."
-  ],
-  "749971a0806cfceb": "Keine Reset-Guthaben angespart",
-  "aabca63ff16b7016": [
-    [
-      "count"
-    ],
-    " angespart · läuft ab in ",
-    [
-      "expires"
-    ]
-  ],
-  "3ad4d91af683023d": [
-    [
-      "count"
-    ],
-    " angespart"
-  ],
-  "b0c838db2850912e": [
-    [
-      "count",
-      "plural",
-      {
-        "one": [
-          [
-            "count"
-          ],
-          " Reset-Guthaben angespart · nächstes läuft ab in ",
-          [
-            "expires"
-          ]
-        ],
-        "other": [
-          [
-            "count"
-          ],
-          " Reset-Guthaben angespart · nächstes läuft ab in ",
-          [
-            "expires"
-          ]
-        ]
-      }
-    ]
-  ],
-  "6b8d559d76312da4": [
-    [
-      "count",
-      "plural",
-      {
-        "one": [
-          [
-            "count"
-          ],
-          " Reset-Guthaben angespart"
-        ],
-        "other": [
-          [
-            "count"
-          ],
-          " Reset-Guthaben angespart"
-        ]
-      }
-    ]
-  ],
-  "c654435483563cc5": "Reset einlösen",
-  "6db8626a6ba79629": "Dadurch wird ein Guthaben auf deinem Konto eingelöst und die aktuellen Rate-Limit-Zeitfenster werden zurückgesetzt. Dies kann nicht rückgängig gemacht werden.",
-  "83f1507db48c66df": "wird jetzt zurückgesetzt",
-  "39adbae8d6cc5a6e": [
-    "in ",
-    [
-      "duration"
-    ]
-  ],
-  "ef8e07afd76da1f0": [
-    "↻ ",
-    [
-      "duration"
-    ]
-  ],
   "816a5b426cba009e": "Archiv",
   "16da8b4d8924a6a2": "Chat",
   "e16a5f04ad34bea6": "Geplante Aufgabe bearbeiten",
   "fc4d22d805be5987": "Konto",
+  "883cb1fd1467ce6f": "Nutzung",
   "62a91d7d9601d676": "UI-Komponenten",
   "2fbd421139ce3c29": "Zurück",
   "515074fe681f38bb": "Zur Startseite",

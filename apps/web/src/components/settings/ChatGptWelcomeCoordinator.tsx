@@ -1,7 +1,8 @@
 import { useAtomValue } from "@effect/atom-react";
-import { usesChatGptSharing } from "@t3tools/shared/usageLimits";
+import { usesChatGptSharing } from "@t3tools/shared/chatGptSharing";
 import { T, Var } from "gt-react";
 import { useState } from "react";
+import { useAppBaseName } from "../../hooks/useAppBranding";
 import { environmentPresentations } from "../../state/presentation";
 import { OpenAI } from "../Icons";
 import { Button } from "../ui/button";
@@ -28,6 +29,7 @@ function readAcknowledgedProfiles(): string[] {
 }
 
 export function ChatGptWelcomeCoordinator() {
+  const appName = useAppBaseName();
   const presentations = useAtomValue(environmentPresentations.presentationsAtom);
   const providersByEnvironment = useAtomValue(environmentPresentations.providersByEnvironmentAtom);
   const [acknowledged, setAcknowledged] = useState(readAcknowledgedProfiles);
@@ -70,8 +72,8 @@ export function ChatGptWelcomeCoordinator() {
           </DialogTitle>
           <DialogDescription>
             <T>
-              Eligible usage in T3 Code uses your ChatGPT plan. Manage your shared usage and any
-              credit settings in ChatGPT.
+              Eligible usage in <Var>{appName}</Var> uses your ChatGPT plan. Manage your shared
+              usage and any credit settings in ChatGPT.
             </T>
           </DialogDescription>
           <p className="text-xs text-muted-foreground">

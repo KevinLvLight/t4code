@@ -1,5 +1,6 @@
 import type { AgentMcpServer, EnvironmentId, McpServerConfig } from "@t3tools/contracts";
-import { T, useGT, useMessages } from "gt-react";
+import { T, useGT, useMessages, Var } from "gt-react";
+import { useAppBaseName } from "../../hooks/useAppBranding";
 import { PlusIcon, XIcon } from "lucide-react";
 import { useId, useRef, useState } from "react";
 
@@ -105,6 +106,7 @@ function McpServerForm({
   readonly onClose: () => void;
 }) {
   const gt = useGT();
+  const appName = useAppBaseName();
   const m = useMessages();
   const formId = useId();
   const save = useAtomCommand(serverEnvironment.updateSettings, { reportFailure: false });
@@ -172,11 +174,13 @@ function McpServerForm({
             ? gt`Add an MCP server`
             : mode.kind === "edit"
               ? gt`Edit ${{ server: mode.name }}`
-              : gt`Add ${{ server: mode.name }} to T3 Code`}
+              : gt`Add ${{ server: mode.name }} to ${{ appName }}`}
         </DialogTitle>
         <DialogDescription>
           {mode.kind === "import" ? (
-            <T>Every agent gets it from T3 Code. The agent's own config stays as it is.</T>
+            <T>
+              Every agent gets it from <Var>{appName}</Var>. The agent's own config stays as it is.
+            </T>
           ) : (
             <T>Every agent in this environment gets it.</T>
           )}
@@ -204,7 +208,7 @@ function McpServerForm({
           </Field>
           {mode.kind === "add" ? (
             <ToggleGroup
-              aria-label={gt`How T3 Code reaches it`}
+              aria-label={gt`How ${{ appName }} reaches it`}
               value={[draft.kind]}
               onValueChange={(values) => {
                 const kind = values[0];
@@ -320,12 +324,12 @@ function McpServerForm({
                 {draft.oauth.manual ? (
                   <T>
                     Use a client you registered with the server, for servers such as Google's that
-                    don't let T3 Code register one.
+                    don't let <Var>{appName}</Var> register one.
                   </T>
                 ) : (
                   <T>
-                    T3 Code registers a client itself when the server signs in with OAuth and allows
-                    it.
+                    <Var>{appName}</Var> registers a client itself when the server signs in with
+                    OAuth and allows it.
                   </T>
                 )}
               </p>
@@ -399,7 +403,7 @@ function McpServerForm({
           ) : null}
           {mode.kind === "import" && mode.server.dropped.length > 0 ? (
             <p className="text-xs text-muted-foreground">
-              {gt`T3 Code doesn't keep these settings: ${{ settings: mode.server.dropped.join(", ") }}.`}
+              {gt`${{ appName }} doesn't keep these settings: ${{ settings: mode.server.dropped.join(", ") }}.`}
             </p>
           ) : null}
           {removed ? (
@@ -445,11 +449,14 @@ function Field({
 }
 
 function ProblemText({ problem }: { readonly problem: McpServerDraftProblem }) {
+  const appName = useAppBaseName();
   const message = (() => {
     switch (problem.field) {
       case "name":
         return problem.reason === "taken" ? (
-          <T>T3 Code already has a server with this name.</T>
+          <T>
+            <Var>{appName}</Var> already has a server with this name.
+          </T>
         ) : (
           <T>Use lowercase letters, digits, - and _, starting with a letter.</T>
         );

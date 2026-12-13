@@ -7864,17 +7864,17 @@
   "ece7c59acc26a52f": "Löser deltan",
   "72ff7998c0bc5796": "Checkar ut filer",
   "f999afca00c8768e": "Har stannat",
-  "1c0b60942485e277": [
+  "ac99ed5e12660573": [
     [
       "organization"
     ],
-    " hanterar uppdateringar av T3 Code."
+    " manages T4 Code updates."
   ],
-  "3790963245580be2": [
+  "488f045354c31828": [
     [
       "organization"
     ],
-    " hanterar uppdateringar av T3 Code. Bara stabila versioner kan installeras."
+    " manages T4 Code updates. Only stable releases can be installed."
   ],
   "78f24f0bffc911e5": [
     [
@@ -7952,7 +7952,7 @@
   "173fdc5b4643db9d": "Inte installerad på den här datorn.",
   "844111bf06abda7b": "Behöver åtkomst till nyckelringen för att läsa sina cookies.",
   "5200d1e06ba2b6af": "Ingen krypteringsnyckel i nyckelringen. Logga in i webbläsaren en gång och försök sedan igen.",
-  "5ca851d41763ed6e": "Ge T3 Code Full skivåtkomst i Systeminställningar → Integritet och säkerhet och försök sedan igen.",
+  "aaaa7273e34e004b": "Give T4 Code Full Disk Access in System Settings → Privacy & Security, then retry.",
   "0014fd338f658c7e": "Avsluta webbläsaren först så att dess cookie-databas kan läsas.",
   "a9c9b92f663fa340": "Import från den här webbläsaren går inte på den här plattformen.",
   "d8429a8868b599d8": "Systemets nyckelring kunde inte nås. Kontrollera att skrivbordets nyckelring körs och är upplåst och försök sedan igen.",
@@ -8482,7 +8482,6 @@
     " av"
   ],
   "b1b6544a2908aef6": "Ärenden",
-  "883cb1fd1467ce6f": "Användning",
   "a4656c0da1840e7b": [
     [
       "names"
@@ -13551,12 +13550,12 @@
     ],
     "."
   ],
-  "c74f5d4944999841": [
-    "Den här klienten kräver en nyare server. Uppdatera T3 Code på ",
+  "ffa3ca40ef0f8a62": [
+    "This client requires a newer server. Update T4 Code on ",
     [
       "host"
     ],
-    " för att ansluta."
+    " to connect."
   ],
   "061db4286660c980": "Den här enheten är offline",
   "7ada273df5553bca": "Den här enheten läser fortfarande in sin T3 Connect-inloggning",
@@ -13566,11 +13565,11 @@
     ],
     " väntar på att någon ska godkänna den här enheten"
   ],
-  "48914c27b7c236c1": [
+  "e5a44e2c30672737": [
     [
       "host"
     ],
-    " kör en äldre T3 Code"
+    " runs an older T4 Code"
   ],
   "1264a8595d7f54c0": "Den här enhetens klocka går fel",
   "4b3c32488aeb6888": [
@@ -13587,20 +13586,20 @@
     ],
     " har återkallats"
   ],
-  "2c0262f6931c8c4d": [
-    "T3 Code på ",
+  "af7ad4328a5e20ed": [
+    "T4 Code on ",
     [
       "host"
     ],
-    " tog inte emot den här enhetens inloggning"
+    " did not receive this device's sign-in"
   ],
   "96b19540d3b0d48b": "T3 Connect avvisade den här enhetens inloggningsbevis",
-  "133b5b6c6db541b9": [
-    "T3 Code på ",
+  "e5f8d57128f04647": [
+    "T4 Code on ",
     [
       "host"
     ],
-    " avvisade den här enhetens inloggningsbevis"
+    " rejected this device's sign-in proof"
   ],
   "7f1fbbeca06af652": [
     [
@@ -13629,19 +13628,19 @@
     ],
     " är offline"
   ],
-  "ff7dd3aab2eb7853": [
-    "Tunneln fungerar, men T3 Code på ",
+  "8b7116a46ae290d6": [
+    "Tunnel works, but T4 Code on ",
     [
       "host"
     ],
-    " svarade inte"
+    " did not answer"
   ],
-  "d5e292bd317ce0f5": [
-    "T3 Code på ",
+  "aa9600894e79f62f": [
+    "T4 Code on ",
     [
       "host"
     ],
-    " skickade ett oväntat svar"
+    " sent an unexpected answer"
   ],
   "1eaee247ae41504e": [
     "Tunneladressen för ",
@@ -13691,19 +13690,19 @@
       "host"
     ]
   ],
-  "51ae508ed80acee6": [
-    "T3 Code på ",
+  "896340aa49144554": [
+    "T4 Code on ",
     [
       "host"
     ],
-    " godtog inte den här enheten"
+    " did not accept this device"
   ],
-  "0bdc021cb93821d7": [
-    "T3 Code på ",
+  "3eb4029d8d7eda4c": [
+    "T4 Code on ",
     [
       "host"
     ],
-    " svarade inte"
+    " did not answer"
   ],
   "bb54c41bcdcd711b": [
     "Öppna Inställningar > Delning och åtkomst på ",
@@ -13712,9 +13711,9 @@
     ],
     " eller kör `t3 connect status`."
   ],
-  "b3fb340aca1c3cf1": "Anslut den här enheten till internet. T3 Code återansluter av sig själv.",
-  "6c121f1343c70355": "Vänta en stund. T3 Code försöker igen av sig själv.",
-  "50aa3d832d08ed63": "Om den fortsätter att vänta, läs in igen eller starta om T3 Code på den här enheten.",
+  "e6ac78ed6a2c8a5c": "Connect this device to the internet. T4 Code reconnects on its own.",
+  "77d068eccbff916d": "Wait a moment. T4 Code retries on its own.",
+  "5ba34be8cbe7cbbe": "If it keeps waiting, reload or restart T4 Code on this device.",
   "d8acbd125d2486c5": [
     "Öppna Inställningar > Delning och åtkomst på en enhet som redan är ansluten till ",
     [
@@ -13744,8 +13743,8 @@
     ],
     "."
   ],
-  "2cdb53a074eaf3e2": [
-    "Uppdatera T3 Code på ",
+  "751312fb07baed07": [
+    "Update T4 Code on ",
     [
       "host"
     ],
@@ -13825,15 +13824,15 @@
     ],
     " och aktivera T3 Connect."
   ],
-  "5aa542d96a0586e4": "Vänta en minut. T3 Code försöker igen av sig själv.",
-  "da20a85d67fc4a71": "Vänta några minuter. T3 Code försöker igen av sig själv.",
+  "957efa3891724527": "Wait a minute. T4 Code retries on its own.",
+  "089f23875c7ea6da": "Wait a few minutes. T4 Code retries on its own.",
   "e3f82d69d5f4af68": "Om det fortsätter att misslyckas, kopiera diagnostiken och rapportera det.",
-  "22c061bbf746d551": [
-    "Se till att ",
+  "e726b3c2335ade17": [
+    "Make sure ",
     [
       "host"
     ],
-    " är vaken och att T3 Code körs på den."
+    " is awake and T4 Code is running on it."
   ],
   "39eb7a38b5f05efa": [
     "Ett VPN eller en Tailscale-exitnod på ",
@@ -13842,8 +13841,8 @@
     ],
     " kan blockera tunneln (port 7844). Stäng av det eller tillåt tunneln."
   ],
-  "3819e28f9f4791d8": [
-    "Öppna eller starta om T3 Code på ",
+  "b8aa57b471b42f01": [
+    "Open or restart T4 Code on ",
     [
       "host"
     ],
@@ -13856,7 +13855,7 @@
     ],
     " är vaken och online."
   ],
-  "66be29976146fa46": "Starta om T3 Code på den här enheten.",
+  "4bdfe923c456c816": "Restart T4 Code on this device.",
   "a06bdd94d9a766d7": [
     "Om det fortsätter att misslyckas, ta bort ",
     [
@@ -13887,12 +13886,12 @@
     ],
     " som ger de behörigheter som behövs."
   ],
-  "a424fe10a4cfed9d": [
-    "T3 Code på ",
+  "c9c852c5d76ada9c": [
+    "T4 Code on ",
     [
       "host"
     ],
-    " godtog inte den här enhetens inloggning. Försök igen, eller logga ut från T3 Connect och logga in igen."
+    " did not accept this device's sign-in. Retry, or sign out of T3 Connect and sign in again."
   ],
   "a13e24621d73dee1": [
     "Den här enhetens inloggning till ",
@@ -13905,8 +13904,8 @@
     ],
     "."
   ],
-  "af6e26f55b8534f4": [
-    "Se till att T3 Code körs på ",
+  "c5a9d517f24bc92d": [
+    "Make sure T4 Code is running on ",
     [
       "host"
     ],
@@ -13919,8 +13918,8 @@
       "host"
     ]
   ],
-  "77cf0dd437e97fc8": [
-    "T3 Code på ",
+  "6ff8fea2a918ebed": [
+    "T4 Code on ",
     [
       "host"
     ]
@@ -13955,16 +13954,16 @@
     ],
     " är inte tillgänglig."
   ],
-  "14c3786a3f156c23": [
-    "Den här adressen kör nu en annan T3 Code-installation (",
+  "413c35dfde39e2a4": [
+    "This address now runs a different T4 Code install (",
     [
       "actual"
     ],
-    ", inte ",
+    ", not ",
     [
       "expected"
     ],
-    "). Ta bort anslutningen och lägg till den igen."
+    "). Remove this connection and add it again."
   ],
   "57b997ea239b01eb": "Miljön tog inte emot några autentiseringsuppgifter för den här begäran.",
   "4e35f20768655e8d": "Miljösessionen har gått ut.",
@@ -14011,12 +14010,12 @@
     ],
     ")."
   ],
-  "c8b5aa11f271a13f": [
-    "T3 Code på ",
+  "d63e7ff64548cf3c": [
+    "T4 Code on ",
     [
       "host"
     ],
-    " var för upptagen för att svara."
+    " was too busy to answer."
   ],
   "8abbb805af80b2a5": "Uppgifterna för parkopplingen är ogiltiga.",
   "f0d1a3ad1f6a872f": [
@@ -14029,7 +14028,7 @@
   "a00650204a67f954": "Bara en adress som T3 Connect hittat kan parkopplas direkt.",
   "3706b4712aa54731": "Anslut till den här miljön innan du parkopplar direkt.",
   "4d46008614db6682": "Anslut till den här miljön via T3 Connect innan du parkopplar direkt.",
-  "19ec7f443ee94399": "Uppdatera T3 Code i den här miljön för att parkoppla direkt.",
+  "309d8a807861bfaf": "Update T4 Code on this environment to pair directly.",
   "2f27f3ecb9bf8c15": [
     "Miljön kunde inte utfärda en parkopplingskod: ",
     [
@@ -14042,18 +14041,18 @@
   "9e0bfb0117e752dd": "Miljöns URL är ogiltig.",
   "78b74c9039fcde9a": "Bara sparade bearer-miljöer kan redigeras.",
   "3aebd53b885b54da": "Den sparade bearer-uppgiften är inte tillgänglig.",
-  "b621c5f18bf15dbe": [
-    "Uppdatera T3 Code på ",
+  "abb81af015781236": [
+    "Update T4 Code on ",
     [
       "host"
     ],
-    " manuellt; det kan inte uppdatera sig självt."
+    " manually; it cannot update itself."
   ],
-  "eb5348123c451d7e": [
+  "fe55d40abcd1cd4b": [
     [
       "host"
     ],
-    " kom inte tillbaka med en kompatibel version av T3 Code."
+    " did not come back on a compatible T4 Code version."
   ],
   "967e098b5f1cd486": "Tillgänglig",
   "e5178e2feb17b236": "Ansluter...",
@@ -14275,7 +14274,7 @@
     ],
     "."
   ],
-  "9aaa21da01497d8d": "Har varit offline ett tag, så dess T3 Connect-tunnel togs bort. Starta T3 Code på den datorn och uppdatera till den senaste versionen för att återansluta.",
+  "778380b57481361e": "Offline for a while, so its T3 Connect tunnel was removed. Start T4 Code on that computer and update it to the latest version to reconnect.",
   "2047a3b7ca77f365": "Kunde inte läsa in reläets DPoP-bevisnyckel.",
   "9516251633488486": "Tidsgränsen nåddes vid utbyte av reläets DPoP-åtkomsttoken.",
   "1860144bdea16f13": "Tidsgränsen nåddes vid listning av reläets miljöer.",
@@ -14953,14 +14952,14 @@
     ],
     " grupperade projektposter."
   ],
-  "883dcb0264d65bf1": "De trådarna och eventuella arkiverade trådar tas bort från T3 Code. Leverantörssessioner behålls.",
-  "f8991a490732b907": "Eventuella arkiverade trådar tas bort från T3 Code. Leverantörssessioner behålls.",
+  "119c2dfb575fde79": "Those threads and any archived threads are deleted from T4 Code. Provider sessions are kept.",
+  "11013d22dbeea886": "Any archived threads are deleted from T4 Code. Provider sessions are kept.",
   "bebcd316dae945d9": "Det här tar bara bort projektposterna, inte filerna på disken.",
   "35dbd4fa0d95b57e": "Andra poster i det här grupperade projektet påverkas inte.",
   "0e54bead1984a4c7": "Den här åtgärden kan inte ångras.",
   "dfed99393c514126": "Den här miljösessionen har gått ut. Uppdatera sidan eller parkoppla den här enheten igen.",
   "e86e515f1ecc08b7": "Den här miljösessionen har återkallats. Parkoppla den här enheten igen för att återställa åtkomsten.",
-  "fc2ffe5f298d89fa": "Den här miljösessionen är inte längre giltig (invalid_credential). Uppdatera sidan eller avsluta och öppna T3 Code igen.",
+  "0493ba6cd4bdc4fb": "This environment session is no longer valid (invalid_credential). Refresh the page or quit and reopen T4 Code.",
   "f35ed412353e4761": "Miljön svarade inte på PR-begäran.",
   "fbd8f6c6e68baa18": "Miljön togs bort.",
   "d08ccb18ce9f350f": "Miljöns HTTP-anslutning är inte klar.",
@@ -15466,7 +15465,7 @@
   "86fd5e56fce46f08": "Konfigurerad hook",
   "983f531acc51c3c2": "Varför får jag den här frågan?",
   "2f74dfe54d8347e3": "Full åtkomst hoppar över godkännanden, men en fråga-regel i agentens egna inställningar matchar den här åtgärden, så den frågar ändå. Ta bort eller begränsa regeln för att slippa de här frågorna.",
-  "ec72bcb7a2beb08b": "Full åtkomst hoppar över godkännanden, men agenten stannar ändå för några egna säkerhetskontroller som ingen inställning kan hoppa över, till exempel en radering vars sökväg den inte kan verifiera. T3 Code kan inte stänga av dem, så kontrollera begäran och godkänn den om den är vad du väntar dig.",
+  "1d0de62afd4cec6a": "Full access skips approvals, but the agent still stops for a few safety checks of its own that no setting can skip, such as a delete whose path it can't verify. T4 Code can't turn these off, so check the request and approve it if it's what you expect.",
   "1c7d050a23500052": [
     [
       "count",
@@ -15738,41 +15737,6 @@
   "45fefda8ed839d5d": "Kunde inte synkronisera tråden.",
   "da591440b6b0d949": "Kunde inte läsa in tidigare aktivitet.",
   "716d2957c562c136": "Arbetshistoriken ändrades. Försök läsa in den igen.",
-  "97041f24cb34b781": "Kunde inte använda återställningskrediten.",
-  "581c0a331106a4b4": "Kunde inte kontrollera den här anslutningens åtkomst till diagnostik och användning.",
-  "89e943b7b71b1bef": "Den här anslutningen har inte åtkomst till diagnostik och användning.",
-  "9f57a1daf0a75a15": "Sessionshistorik och inloggning",
-  "a8c1a1e41c6653b5": "Användningsdatabas och Go-nyckel",
-  "38d3b175ee996092": "Kontots användning från Cursor",
-  "991b6ef93df44316": "Sessionshistorik",
-  "ffe2543835965fb9": [
-    "Uppdaterar ",
-    [
-      "provider"
-    ],
-    "…"
-  ],
-  "5bf4e4a7d3901fc7": [
-    "Uppdaterar ",
-    [
-      "count"
-    ],
-    " leverantörer…"
-  ],
-  "8f1d27e2eb919df2": [
-    "Uppdaterar ",
-    [
-      "environment"
-    ],
-    "…"
-  ],
-  "08450a53b35a1bec": [
-    "Uppdaterar ",
-    [
-      "count"
-    ],
-    " miljöer…"
-  ],
   "e47bff1f4fec4e62": [
     "Versionshanteringsåtgärden ”",
     [
@@ -18376,211 +18340,11 @@
       "path"
     ]
   ],
-  "730cbd27813906fc": [
-    [
-      "count",
-      "plural",
-      {
-        "one": [
-          [
-            "count"
-          ],
-          " felaktig eller inkonsekvent användningspost hoppades över; användningen kan vara ofullständig."
-        ],
-        "other": [
-          [
-            "count"
-          ],
-          " felaktiga eller inkonsekventa användningsposter hoppades över; användningen kan vara ofullständig."
-        ]
-      }
-    ]
-  ],
-  "67bad58a4e1ae0f0": [
-    [
-      "environment"
-    ],
-    " kör en äldre serverversion och räknas inte med i totalerna."
-  ],
-  "7d822069545a9d88": [
-    "Den här klienten är äldre än servern på ",
-    [
-      "environment"
-    ],
-    "; dess användning räknas inte med i totalerna."
-  ],
-  "c0866aaf188ceac1": [
-    [
-      "hour"
-    ],
-    " i dag"
-  ],
-  "0104ebdbc1ec7df1": [
-    [
-      "hour"
-    ],
-    " i går"
-  ],
-  "d940d01c67aba38b": "Totalt",
-  "94edf69eaf5edc87": "All användning i din plan under den här faktureringsperioden.",
-  "9de99270831274a7": "Cursor-modeller",
-  "897828fd7229e34a": "Grok, Composer och Auto använder den här kvoten.",
-  "d434264a12bbb47c": "Andra modeller",
-  "8fd193dc021bfb86": "Användningskvot för tredjepartsmodeller som Claude, GPT och Gemini.",
-  "0f3a7823d6ec8641": [
-    [
-      "provider"
-    ],
-    " på ",
-    [
-      "environment"
-    ]
-  ],
-  "bab82f0afb2e27af": "Tillåt användningsåtkomst för att visa agentens gränser.",
-  "8d4299c18369f2e4": "Det här kontot har inga prenumerationsgränser.",
-  "b44af9ec1c794684": "Kunde inte läsa gränser.",
-  "7f885e0e9626b3d2": "Inga gränser rapporterades.",
-  "0c6e1cc420310b66": [
-    [
-      "source"
-    ],
-    ": inga Codex-, Claude- eller Grok-konton. Hoppade över ",
-    [
-      "providers"
-    ],
-    "."
-  ],
-  "ae26cde57e70ff51": [
-    [
-      "source"
-    ],
-    ": inga konton rapporterades."
-  ],
-  "b8b564f4038a8c82": [
-    [
-      "days"
-    ],
-    " d ",
-    [
-      "hours"
-    ],
-    " h"
-  ],
-  "f721d8b0131c9d36": [
-    [
-      "label"
-    ],
-    " · ",
-    [
-      "count"
-    ],
-    " kvar · går ut om ",
-    [
-      "expires"
-    ]
-  ],
-  "14ee7ef93475b6cf": [
-    [
-      "label"
-    ],
-    " · ",
-    [
-      "count"
-    ],
-    " kvar"
-  ],
-  "f9caec72d5132aad": "Använd",
-  "ba8e8fdf3b1af88d": [
-    [
-      "label"
-    ],
-    ": ",
-    [
-      "description"
-    ],
-    " Det går inte att ångra."
-  ],
-  "749971a0806cfceb": "Inga sparade återställningskrediter",
-  "aabca63ff16b7016": [
-    [
-      "count"
-    ],
-    " sparade · går ut om ",
-    [
-      "expires"
-    ]
-  ],
-  "3ad4d91af683023d": [
-    [
-      "count"
-    ],
-    " sparade"
-  ],
-  "b0c838db2850912e": [
-    [
-      "count",
-      "plural",
-      {
-        "one": [
-          [
-            "count"
-          ],
-          " återställningskredit sparad · nästa går ut om ",
-          [
-            "expires"
-          ]
-        ],
-        "other": [
-          [
-            "count"
-          ],
-          " återställningskrediter sparade · nästa går ut om ",
-          [
-            "expires"
-          ]
-        ]
-      }
-    ]
-  ],
-  "6b8d559d76312da4": [
-    [
-      "count",
-      "plural",
-      {
-        "one": [
-          [
-            "count"
-          ],
-          " återställningskredit sparad"
-        ],
-        "other": [
-          [
-            "count"
-          ],
-          " återställningskrediter sparade"
-        ]
-      }
-    ]
-  ],
-  "c654435483563cc5": "Använd återställning",
-  "6db8626a6ba79629": "Det här löser in en kredit på ditt konto och nollställer de aktuella fönstren för hastighetsbegränsning. Det går inte att ångra.",
-  "83f1507db48c66df": "återställs nu",
-  "39adbae8d6cc5a6e": [
-    "om ",
-    [
-      "duration"
-    ]
-  ],
-  "ef8e07afd76da1f0": [
-    "↻ ",
-    [
-      "duration"
-    ]
-  ],
   "816a5b426cba009e": "Arkiv",
   "16da8b4d8924a6a2": "Chatt",
   "e16a5f04ad34bea6": "Redigera schemalagd uppgift",
   "fc4d22d805be5987": "Konto",
+  "883cb1fd1467ce6f": "Användning",
   "62a91d7d9601d676": "UI-komponenter",
   "2fbd421139ce3c29": "Gå tillbaka",
   "515074fe681f38bb": "Gå till start",

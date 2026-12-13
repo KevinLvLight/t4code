@@ -7323,17 +7323,17 @@
   "ece7c59acc26a52f": "델타 처리 중",
   "72ff7998c0bc5796": "파일 체크아웃 중",
   "f999afca00c8768e": "멈춤",
-  "1c0b60942485e277": [
+  "ac99ed5e12660573": [
     [
       "organization"
     ],
-    "에서 T3 Code 업데이트를 관리합니다."
+    " manages T4 Code updates."
   ],
-  "3790963245580be2": [
+  "488f045354c31828": [
     [
       "organization"
     ],
-    "에서 T3 Code 업데이트를 관리합니다. 안정 버전만 설치할 수 있습니다."
+    " manages T4 Code updates. Only stable releases can be installed."
   ],
   "78f24f0bffc911e5": [
     [
@@ -7406,7 +7406,7 @@
   "173fdc5b4643db9d": "이 머신에 설치되어 있지 않습니다.",
   "844111bf06abda7b": "쿠키를 읽으려면 키체인 액세스 권한이 필요합니다.",
   "5200d1e06ba2b6af": "키체인에 암호화 키가 없습니다. 해당 브라우저에 한 번 로그인한 후 다시 시도하세요.",
-  "5ca851d41763ed6e": "시스템 설정 → 개인정보 보호 및 보안에서 T3 Code에 전체 디스크 접근 권한을 준 후 다시 시도하세요.",
+  "aaaa7273e34e004b": "Give T4 Code Full Disk Access in System Settings → Privacy & Security, then retry.",
   "0014fd338f658c7e": "쿠키 데이터베이스를 읽을 수 있도록 먼저 브라우저를 종료하세요.",
   "a9c9b92f663fa340": "이 플랫폼에서는 이 브라우저에서 가져올 수 없습니다.",
   "d8429a8868b599d8": "시스템 키링에 액세스할 수 없습니다. 데스크톱 키링이 실행 중이고 잠금 해제되어 있는지 확인한 후 다시 시도하세요.",
@@ -7908,7 +7908,6 @@
     " 꺼짐"
   ],
   "b1b6544a2908aef6": "이슈",
-  "883cb1fd1467ce6f": "사용량",
   "a4656c0da1840e7b": [
     [
       "names"
@@ -11430,12 +11429,12 @@
     ],
     "에 연결하려면 앱을 업데이트하거나 호환되는 릴리스를 사용하세요."
   ],
-  "c74f5d4944999841": [
-    "이 클라이언트에는 더 최신 서버가 필요합니다. 연결하려면 ",
+  "ffa3ca40ef0f8a62": [
+    "This client requires a newer server. Update T4 Code on ",
     [
       "host"
     ],
-    "의 T3 Code를 업데이트하세요."
+    " to connect."
   ],
   "061db4286660c980": "이 기기는 오프라인입니다",
   "7ada273df5553bca": "이 기기에서 아직 T3 Connect 로그인을 불러오는 중입니다",
@@ -11445,11 +11444,11 @@
     ],
     "에서 이 기기의 승인을 기다리는 중입니다"
   ],
-  "48914c27b7c236c1": [
+  "e5a44e2c30672737": [
     [
       "host"
     ],
-    "에서 이전 버전의 T3 Code를 실행 중입니다"
+    " runs an older T4 Code"
   ],
   "1264a8595d7f54c0": "이 기기의 시계가 맞지 않습니다",
   "4b3c32488aeb6888": [
@@ -11466,18 +11465,20 @@
     ],
     " 액세스 권한이 취소되었습니다"
   ],
-  "2c0262f6931c8c4d": [
+  "af7ad4328a5e20ed": [
+    "T4 Code on ",
     [
       "host"
     ],
-    "의 T3 Code가 이 기기의 로그인 정보를 받지 못했습니다"
+    " did not receive this device's sign-in"
   ],
   "96b19540d3b0d48b": "T3 Connect가 이 기기의 로그인 증명을 거부했습니다",
-  "133b5b6c6db541b9": [
+  "e5f8d57128f04647": [
+    "T4 Code on ",
     [
       "host"
     ],
-    "의 T3 Code가 이 기기의 로그인 증명을 거부했습니다"
+    " rejected this device's sign-in proof"
   ],
   "7f1fbbeca06af652": [
     [
@@ -11504,18 +11505,19 @@
     ],
     "의 터널이 오프라인입니다"
   ],
-  "ff7dd3aab2eb7853": [
-    "터널은 작동하지만 ",
+  "8b7116a46ae290d6": [
+    "Tunnel works, but T4 Code on ",
     [
       "host"
     ],
-    "의 T3 Code가 응답하지 않았습니다"
+    " did not answer"
   ],
-  "d5e292bd317ce0f5": [
+  "aa9600894e79f62f": [
+    "T4 Code on ",
     [
       "host"
     ],
-    "의 T3 Code가 예상치 못한 응답을 보냈습니다"
+    " sent an unexpected answer"
   ],
   "1eaee247ae41504e": [
     [
@@ -11565,17 +11567,19 @@
     ],
     "에 액세스할 권한이 없습니다"
   ],
-  "51ae508ed80acee6": [
+  "896340aa49144554": [
+    "T4 Code on ",
     [
       "host"
     ],
-    "의 T3 Code가 이 기기를 수락하지 않았습니다"
+    " did not accept this device"
   ],
-  "0bdc021cb93821d7": [
+  "3eb4029d8d7eda4c": [
+    "T4 Code on ",
     [
       "host"
     ],
-    "의 T3 Code가 응답하지 않았습니다"
+    " did not answer"
   ],
   "bb54c41bcdcd711b": [
     [
@@ -11583,9 +11587,9 @@
     ],
     "에서 설정 > 공유 및 액세스를 확인하거나 `t3 connect status`를 실행하세요."
   ],
-  "b3fb340aca1c3cf1": "이 기기를 인터넷에 연결하세요. T3 Code가 자동으로 다시 연결합니다.",
-  "6c121f1343c70355": "잠시 기다리세요. T3 Code가 자동으로 다시 시도합니다.",
-  "50aa3d832d08ed63": "계속 대기 중이면 이 기기에서 T3 Code를 새로 고치거나 다시 시작하세요.",
+  "e6ac78ed6a2c8a5c": "Connect this device to the internet. T4 Code reconnects on its own.",
+  "77d068eccbff916d": "Wait a moment. T4 Code retries on its own.",
+  "5ba34be8cbe7cbbe": "If it keeps waiting, reload or restart T4 Code on this device.",
   "d8acbd125d2486c5": [
     [
       "host"
@@ -11613,11 +11617,12 @@
     ],
     "`를 실행하세요."
   ],
-  "2cdb53a074eaf3e2": [
+  "751312fb07baed07": [
+    "Update T4 Code on ",
     [
       "host"
     ],
-    "의 T3 Code를 업데이트하세요."
+    "."
   ],
   "1bac9f2b328d0f1a": [
     "이 기기와 ",
@@ -11691,14 +11696,15 @@
     ],
     "에서 설정 > 공유 및 액세스를 열고 T3 Connect를 켜세요."
   ],
-  "5aa542d96a0586e4": "1분 정도 기다리세요. T3 Code가 자동으로 다시 시도합니다.",
-  "da20a85d67fc4a71": "몇 분 기다리세요. T3 Code가 자동으로 다시 시도합니다.",
+  "957efa3891724527": "Wait a minute. T4 Code retries on its own.",
+  "089f23875c7ea6da": "Wait a few minutes. T4 Code retries on its own.",
   "e3f82d69d5f4af68": "계속 실패하면 진단 정보를 복사하여 보고하세요.",
-  "22c061bbf746d551": [
+  "e726b3c2335ade17": [
+    "Make sure ",
     [
       "host"
     ],
-    "이(가) 깨어 있고 T3 Code가 실행 중인지 확인하세요."
+    " is awake and T4 Code is running on it."
   ],
   "39eb7a38b5f05efa": [
     [
@@ -11706,11 +11712,12 @@
     ],
     "의 VPN 또는 Tailscale 출구 노드가 터널(포트 7844)을 차단할 수 있습니다. 끄거나 터널을 허용하세요."
   ],
-  "3819e28f9f4791d8": [
+  "b8aa57b471b42f01": [
+    "Open or restart T4 Code on ",
     [
       "host"
     ],
-    "에서 T3 Code를 열거나 다시 시작하세요."
+    "."
   ],
   "9bf7e48e6694d2cf": [
     [
@@ -11718,7 +11725,7 @@
     ],
     "이(가) 깨어 있고 온라인인지 확인하세요."
   ],
-  "66be29976146fa46": "이 기기에서 T3 Code를 다시 시작하세요.",
+  "4bdfe923c456c816": "Restart T4 Code on this device.",
   "a06bdd94d9a766d7": [
     "계속 실패하면 이 기기에서 ",
     [
@@ -11749,11 +11756,12 @@
     ],
     "의 페어링 링크로 다시 페어링하세요."
   ],
-  "a424fe10a4cfed9d": [
+  "c9c852c5d76ada9c": [
+    "T4 Code on ",
     [
       "host"
     ],
-    "의 T3 Code가 이 기기의 로그인을 수락하지 않았습니다. 다시 시도하거나 T3 Connect에서 로그아웃한 후 다시 로그인하세요."
+    " did not accept this device's sign-in. Retry, or sign out of T3 Connect and sign in again."
   ],
   "a13e24621d73dee1": [
     "이 기기의 ",
@@ -11766,11 +11774,12 @@
     ],
     "의 새 페어링 링크로 다시 페어링하세요."
   ],
-  "af6e26f55b8534f4": [
+  "c5a9d517f24bc92d": [
+    "Make sure T4 Code is running on ",
     [
       "host"
     ],
-    "에서 T3 Code가 실행 중인지 확인하세요."
+    "."
   ],
   "908211dc25baaa25": "다시 시도하세요. 계속 실패하면 진단 정보를 복사하세요.",
   "febd60fc49e52e52": [
@@ -11779,11 +11788,11 @@
     ],
     " 터널"
   ],
-  "77cf0dd437e97fc8": [
+  "6ff8fea2a918ebed": [
+    "T4 Code on ",
     [
       "host"
-    ],
-    "의 T3 Code"
+    ]
   ],
   "19525502f7f9d83d": "원인",
   "142615b813f083e3": "HTTP 상태",
@@ -11815,16 +11824,16 @@
     ],
     "을(를) 사용할 수 없습니다."
   ],
-  "14c3786a3f156c23": [
-    "이 주소에서 이제 다른 T3 Code 설치가 실행 중입니다(",
-    [
-      "expected"
-    ],
-    "이(가) 아닌 ",
+  "413c35dfde39e2a4": [
+    "This address now runs a different T4 Code install (",
     [
       "actual"
     ],
-    "). 이 연결을 삭제한 후 다시 추가하세요."
+    ", not ",
+    [
+      "expected"
+    ],
+    "). Remove this connection and add it again."
   ],
   "57b997ea239b01eb": "환경이 이 요청에 대한 자격 증명을 받지 못했습니다.",
   "4e35f20768655e8d": "환경 세션이 만료되었습니다.",
@@ -11856,11 +11865,12 @@
     ],
     ")."
   ],
-  "c8b5aa11f271a13f": [
+  "d63e7ff64548cf3c": [
+    "T4 Code on ",
     [
       "host"
     ],
-    "의 T3 Code가 너무 바빠서 응답하지 못했습니다."
+    " was too busy to answer."
   ],
   "8abbb805af80b2a5": "페어링 정보가 올바르지 않습니다.",
   "f0d1a3ad1f6a872f": [
@@ -11873,7 +11883,7 @@
   "a00650204a67f954": "T3 Connect가 찾은 주소만 직접 페어링할 수 있습니다.",
   "3706b4712aa54731": "직접 페어링하기 전에 이 환경에 연결하세요.",
   "4d46008614db6682": "직접 페어링하기 전에 T3 Connect로 이 환경에 연결하세요.",
-  "19ec7f443ee94399": "직접 페어링하려면 이 환경의 T3 Code를 업데이트하세요.",
+  "309d8a807861bfaf": "Update T4 Code on this environment to pair directly.",
   "2f27f3ecb9bf8c15": [
     "환경에서 페어링 코드를 발급하지 못했습니다: ",
     [
@@ -11886,17 +11896,18 @@
   "9e0bfb0117e752dd": "환경 URL이 올바르지 않습니다.",
   "78b74c9039fcde9a": "저장된 bearer 환경만 편집할 수 있습니다.",
   "3aebd53b885b54da": "저장된 bearer 자격 증명을 사용할 수 없습니다.",
-  "b621c5f18bf15dbe": [
+  "abb81af015781236": [
+    "Update T4 Code on ",
     [
       "host"
     ],
-    "의 T3 Code는 스스로 업데이트할 수 없으니 직접 업데이트하세요."
+    " manually; it cannot update itself."
   ],
-  "eb5348123c451d7e": [
+  "fe55d40abcd1cd4b": [
     [
       "host"
     ],
-    "이(가) 호환되는 T3 Code 버전으로 돌아오지 않았습니다."
+    " did not come back on a compatible T4 Code version."
   ],
   "967e098b5f1cd486": "사용 가능",
   "e5178e2feb17b236": "연결하는 중...",
@@ -12117,7 +12128,7 @@
     ],
     "을(를) 반환했습니다."
   ],
-  "9aaa21da01497d8d": "한동안 오프라인이어서 T3 Connect 터널이 제거되었습니다. 해당 컴퓨터에서 T3 Code를 시작하고 최신 버전으로 업데이트하면 다시 연결됩니다.",
+  "778380b57481361e": "Offline for a while, so its T3 Connect tunnel was removed. Start T4 Code on that computer and update it to the latest version to reconnect.",
   "2047a3b7ca77f365": "릴레이 DPoP 증명 키를 불러올 수 없습니다.",
   "9516251633488486": "릴레이 DPoP 액세스 토큰 교환 시간이 초과되었습니다.",
   "1860144bdea16f13": "릴레이 환경 목록 조회 시간이 초과되었습니다.",
@@ -12753,14 +12764,14 @@
     ],
     "개를 제거합니다."
   ],
-  "883dcb0264d65bf1": "해당 스레드와 보관된 스레드는 T3 Code에서 삭제됩니다. 제공자 세션은 유지됩니다.",
-  "f8991a490732b907": "보관된 스레드는 T3 Code에서 삭제됩니다. 제공자 세션은 유지됩니다.",
+  "119c2dfb575fde79": "Those threads and any archived threads are deleted from T4 Code. Provider sessions are kept.",
+  "11013d22dbeea886": "Any archived threads are deleted from T4 Code. Provider sessions are kept.",
   "bebcd316dae945d9": "디스크의 파일이 아닌 프로젝트 항목만 제거합니다.",
   "35dbd4fa0d95b57e": "이 그룹화된 프로젝트의 다른 항목은 영향을 받지 않습니다.",
   "0e54bead1984a4c7": "이 작업은 되돌릴 수 없습니다.",
   "dfed99393c514126": "이 환경 세션이 만료되었습니다. 페이지를 새로 고치거나 이 기기를 다시 페어링하세요.",
   "e86e515f1ecc08b7": "이 환경 세션이 취소되었습니다. 액세스를 복원하려면 이 기기를 다시 페어링하세요.",
-  "fc2ffe5f298d89fa": "이 환경 세션은 더 이상 유효하지 않습니다(invalid_credential). 페이지를 새로 고치거나 T3 Code를 종료했다가 다시 여세요.",
+  "0493ba6cd4bdc4fb": "This environment session is no longer valid (invalid_credential). Refresh the page or quit and reopen T4 Code.",
   "f35ed412353e4761": "환경이 PR 요청에 응답하지 않았습니다.",
   "fbd8f6c6e68baa18": "환경이 제거되었습니다.",
   "d08ccb18ce9f350f": "환경 HTTP 연결이 준비되지 않았습니다.",
@@ -13225,7 +13236,7 @@
   "86fd5e56fce46f08": "설정된 훅",
   "983f531acc51c3c2": "왜 이 질문을 받나요?",
   "2f74dfe54d8347e3": "전체 액세스는 승인을 건너뛰지만, 에이전트 자체 설정의 ask 규칙이 이 작업과 일치하므로 계속 확인을 요청합니다. 이 메시지를 멈추려면 해당 규칙을 제거하거나 범위를 좁히세요.",
-  "ec72bcb7a2beb08b": "전체 액세스는 승인을 건너뛰지만, 에이전트는 경로를 확인할 수 없는 삭제처럼 어떤 설정으로도 건너뛸 수 없는 자체 안전 검사에서는 여전히 멈춥니다. T3 Code는 이를 끌 수 없으므로 요청을 확인하고 예상한 내용이면 승인하세요.",
+  "1d0de62afd4cec6a": "Full access skips approvals, but the agent still stops for a few safety checks of its own that no setting can skip, such as a delete whose path it can't verify. T4 Code can't turn these off, so check the request and approve it if it's what you expect.",
   "1c7d050a23500052": [
     [
       "count",
@@ -13460,39 +13471,6 @@
   "45fefda8ed839d5d": "스레드를 동기화할 수 없습니다.",
   "da591440b6b0d949": "이전 활동을 불러올 수 없습니다.",
   "716d2957c562c136": "작업 기록이 변경되었습니다. 다시 불러오세요.",
-  "97041f24cb34b781": "초기화 크레딧을 사용할 수 없습니다.",
-  "581c0a331106a4b4": "이 연결의 진단 및 사용량 액세스 권한을 확인할 수 없습니다.",
-  "89e943b7b71b1bef": "이 연결에는 진단 및 사용량 액세스 권한이 없습니다.",
-  "9f57a1daf0a75a15": "세션 기록 및 로그인 정보",
-  "a8c1a1e41c6653b5": "사용량 데이터베이스 및 Go 키",
-  "38d3b175ee996092": "Cursor에서 가져온 계정 사용량",
-  "991b6ef93df44316": "세션 기록",
-  "ffe2543835965fb9": [
-    [
-      "provider"
-    ],
-    " 업데이트 중…"
-  ],
-  "5bf4e4a7d3901fc7": [
-    "제공자 ",
-    [
-      "count"
-    ],
-    "개 업데이트 중…"
-  ],
-  "8f1d27e2eb919df2": [
-    [
-      "environment"
-    ],
-    " 업데이트 중…"
-  ],
-  "08450a53b35a1bec": [
-    "환경 ",
-    [
-      "count"
-    ],
-    "개 업데이트 중…"
-  ],
   "e47bff1f4fec4e62": [
     "소스 제어 작업 ‘",
     [
@@ -16030,195 +16008,11 @@
     ],
     " 읽음"
   ],
-  "730cbd27813906fc": [
-    [
-      "count",
-      "plural",
-      {
-        "other": [
-          "형식이 잘못되었거나 일관되지 않은 사용량 기록 ",
-          [
-            "count"
-          ],
-          "개를 건너뛰었습니다. 사용량이 불완전할 수 있습니다."
-        ]
-      }
-    ]
-  ],
-  "67bad58a4e1ae0f0": [
-    [
-      "environment"
-    ],
-    "은(는) 이전 서버 버전을 실행 중이어서 합계에서 제외됩니다."
-  ],
-  "7d822069545a9d88": [
-    "이 클라이언트가 ",
-    [
-      "environment"
-    ],
-    "의 서버보다 오래되어 해당 사용량은 합계에서 제외됩니다."
-  ],
-  "c0866aaf188ceac1": [
-    "오늘 ",
-    [
-      "hour"
-    ]
-  ],
-  "0104ebdbc1ec7df1": [
-    "어제 ",
-    [
-      "hour"
-    ]
-  ],
-  "d940d01c67aba38b": "전체",
-  "94edf69eaf5edc87": "이번 결제 주기에 요금제에서 사용한 전체 사용량입니다.",
-  "9de99270831274a7": "Cursor 모델",
-  "897828fd7229e34a": "Grok, Composer, Auto가 이 사용량을 사용합니다.",
-  "d434264a12bbb47c": "기타 모델",
-  "8fd193dc021bfb86": "Claude, GPT, Gemini 등 타사 모델의 사용 한도입니다.",
-  "0f3a7823d6ec8641": [
-    [
-      "environment"
-    ],
-    "의 ",
-    [
-      "provider"
-    ]
-  ],
-  "bab82f0afb2e27af": "이 에이전트의 한도를 보려면 사용량 접근을 허용하세요.",
-  "8d4299c18369f2e4": "이 계정에는 구독 한도가 없습니다.",
-  "b44af9ec1c794684": "한도를 읽을 수 없습니다.",
-  "7f885e0e9626b3d2": "보고된 한도가 없습니다.",
-  "0c6e1cc420310b66": [
-    [
-      "source"
-    ],
-    ": Codex, Claude, Grok 계정이 없습니다. 건너뜀: ",
-    [
-      "providers"
-    ],
-    "."
-  ],
-  "ae26cde57e70ff51": [
-    [
-      "source"
-    ],
-    ": 보고된 계정이 없습니다."
-  ],
-  "b8b564f4038a8c82": [
-    [
-      "days"
-    ],
-    "일 ",
-    [
-      "hours"
-    ],
-    "시간"
-  ],
-  "f721d8b0131c9d36": [
-    [
-      "label"
-    ],
-    " · ",
-    [
-      "count"
-    ],
-    "개 남음 · ",
-    [
-      "expires"
-    ],
-    " 후 만료"
-  ],
-  "14ee7ef93475b6cf": [
-    [
-      "label"
-    ],
-    " · ",
-    [
-      "count"
-    ],
-    "개 남음"
-  ],
-  "f9caec72d5132aad": "사용",
-  "ba8e8fdf3b1af88d": [
-    [
-      "label"
-    ],
-    ": ",
-    [
-      "description"
-    ],
-    " 이 작업은 되돌릴 수 없습니다."
-  ],
-  "749971a0806cfceb": "적립된 초기화 크레딧 없음",
-  "aabca63ff16b7016": [
-    [
-      "count"
-    ],
-    "개 적립됨 · ",
-    [
-      "expires"
-    ],
-    " 후 만료"
-  ],
-  "3ad4d91af683023d": [
-    [
-      "count"
-    ],
-    "개 적립됨"
-  ],
-  "b0c838db2850912e": [
-    [
-      "count",
-      "plural",
-      {
-        "other": [
-          "초기화 크레딧 ",
-          [
-            "count"
-          ],
-          "개 적립됨 · 다음 만료까지 ",
-          [
-            "expires"
-          ]
-        ]
-      }
-    ]
-  ],
-  "6b8d559d76312da4": [
-    [
-      "count",
-      "plural",
-      {
-        "other": [
-          "적립된 초기화 크레딧 ",
-          [
-            "count"
-          ],
-          "개"
-        ]
-      }
-    ]
-  ],
-  "c654435483563cc5": "초기화 사용",
-  "6db8626a6ba79629": "계정의 크레딧 1개를 사용해 현재 속도 제한 기간을 초기화합니다. 되돌릴 수 없습니다.",
-  "83f1507db48c66df": "지금 초기화됨",
-  "39adbae8d6cc5a6e": [
-    [
-      "duration"
-    ],
-    " 후"
-  ],
-  "ef8e07afd76da1f0": [
-    "↻ ",
-    [
-      "duration"
-    ]
-  ],
   "816a5b426cba009e": "보관함",
   "16da8b4d8924a6a2": "채팅",
   "e16a5f04ad34bea6": "예약된 작업 편집",
   "fc4d22d805be5987": "계정",
+  "883cb1fd1467ce6f": "사용량",
   "62a91d7d9601d676": "UI 구성 요소",
   "2fbd421139ce3c29": "뒤로",
   "515074fe681f38bb": "홈으로 돌아가기",

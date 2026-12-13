@@ -19,7 +19,7 @@ import {
   summarizeHostStorage,
 } from "./ThreadDetailsMachineLoad.logic";
 import { ThreadDetailsSection } from "./ThreadDetailsSection";
-import { UsageRow, type UsageTone } from "./ThreadDetailsUsage";
+import { UsageRow, type UsageTone } from "./ThreadDetailsContext";
 
 const IDLE_HOST_RESOURCES_ATOM = Atom.make(
   AsyncResult.initial<HostResourcesSnapshot, never>(),

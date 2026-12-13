@@ -11,6 +11,7 @@ import {
 import type { RelayHostRequest } from "@t3tools/contracts/relay";
 import { MonitorSmartphoneIcon } from "lucide-react";
 import { T, useGT, useMessages, Var } from "gt-react";
+import { useAppBaseName } from "~/hooks/useAppBranding";
 import { useState } from "react";
 
 import {
@@ -50,6 +51,7 @@ export function T3ConnectHostRequests() {
   };
 
   const list = requests.data ?? [];
+  const appName = useAppBaseName();
   if (list.length === 0 && !requests.error) return null;
   return (
     <section className="border-t py-4" aria-labelledby="t3-connect-host-requests">
@@ -80,7 +82,7 @@ export function T3ConnectHostRequests() {
                   <h4 className="truncate text-sm font-medium text-foreground">{hostName}</h4>
                   <p className="mt-1">
                     <T>
-                      Reported: <Var>{platform}</Var> <Var>{arch}</Var>, T3 Code{" "}
+                      Reported: <Var>{platform}</Var> <Var>{arch}</Var>, <Var>{appName}</Var>{" "}
                       <Var>{version}</Var>
                     </T>
                   </p>

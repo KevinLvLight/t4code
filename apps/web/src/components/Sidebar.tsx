@@ -340,8 +340,6 @@ function sameSidebarProviderEntries(
       other.enabled !== entry.enabled ||
       other.displayName !== entry.displayName ||
       other.accentColor !== entry.accentColor ||
-      other.acpRegistryAgentId !== entry.acpRegistryAgentId ||
-      other.acpRegistryIconUrl !== entry.acpRegistryIconUrl ||
       other.models !== entry.models
     ) {
       return false;
@@ -3815,6 +3813,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
                       const threadKey = scopedThreadKey(
                         scopeThreadRef(thread.environmentId, thread.id),
                       );
+                      const isWorkingTreeMirror = folderRow !== undefined && section === "working";
                       const isCard =
                         section === "active" || section === "pinned" || section === "working";
                       const outline = outlines.get(threadKey);
@@ -3828,9 +3827,10 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
                       return (
                         <MemoSortableThreadRow
                           key={threadKey}
-                          sortableId={threadKey}
+                          sortableId={isWorkingTreeMirror ? `${folderRow}:${threadKey}` : threadKey}
                           contextDrag={isContextDrag}
                           sortableDisabled={
+                            isWorkingTreeMirror ||
                             renamingThreadKey === threadKey ||
                             !draggableThreadKeys.has(threadKey) ||
                             optimisticDrop !== null
@@ -3892,7 +3892,13 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
                           }
                           wokeAt={threadWokeAt(thread, { now: snoozeNow })}
                           isActive={routeRowThreadKey === threadKey}
-                          revealRef={routeRowThreadKey === threadKey ? revealActiveRow : undefined}
+                          revealRef={
+                            isWorkingTreeMirror
+                              ? undefined
+                              : routeRowThreadKey === threadKey
+                                ? revealActiveRow
+                                : undefined
+                          }
                           isRouteThread={routeThreadKey === threadKey}
                           readOpensPullRequestsInRightPanel={readOpensPullRequestsInRightPanel}
                           jumpLabel={showJumpHints ? (jumpLabelByKey.get(threadKey) ?? null) : null}
@@ -4085,7 +4091,12 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
                                   ? projectGroups
                                   : scopedProjectGroups
                               }
-                              threads={[...activeThreads, ...snoozedThreads, ...settledThreads]}
+                              threads={[
+                                ...activeThreads,
+                                ...workingThreads,
+                                ...snoozedThreads,
+                                ...settledThreads,
+                              ]}
                               knownThreads={listedThreads}
                               searchQuery={threadSearchQuery}
                               renderT3ThreadRow={(thread, parentRowId) =>

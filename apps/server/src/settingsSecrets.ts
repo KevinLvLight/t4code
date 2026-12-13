@@ -1,5 +1,4 @@
 import {
-  AntigravitySettings,
   ClaudeSettings,
   CloudSpeechCredentials,
   CodexSettings,
@@ -8,17 +7,10 @@ import {
   type ServerSettings,
   type SettingsSecretValue,
   TextGeneratorConfig,
-  UsageLimitSourceConfig,
-  type UsageLimitSourceId,
   isSecretReference,
   secretSettingsFields,
 } from "@t3tools/contracts";
 import * as Predicate from "effect/Predicate";
-import { acpRegistryClient } from "@t3tools/provider-acp-registry/client";
-import { cursorClient } from "@t3tools/provider-cursor/client";
-import { kiroClient } from "@t3tools/provider-kiro/client";
-import { museClient } from "@t3tools/provider-muse/client";
-import { openCodeClient } from "@t3tools/provider-opencode/client";
 import { piClient } from "@t3tools/provider-pi/client";
 import {
   readSecretFieldValues,
@@ -32,13 +24,11 @@ export const SECRET_REDACTED = "\u2022\u2022\u2022\u2022\u2022\u2022";
 const providerSecretFields = new Map([
   ["codex", secretSettingsFields(CodexSettings)],
   ["claudeAgent", secretSettingsFields(ClaudeSettings)],
-  ["antigravity", secretSettingsFields(AntigravitySettings)],
-  ...[cursorClient, kiroClient, museClient, openCodeClient, piClient, acpRegistryClient].map(
+  ...[piClient].map(
     (definition) =>
       [definition.driverKind, secretSettingsFields(definition.settingsSchema)] as const,
   ),
 ]);
-const usageLimitSecretFields = secretSettingsFields(UsageLimitSourceConfig);
 const textGeneratorSecretFields = secretSettingsFields(TextGeneratorConfig);
 const voiceSecretFields = secretSettingsFields(CloudSpeechCredentials);
 const encode = (value: string) => Buffer.from(value, "utf8").toString("base64url");
@@ -186,21 +176,6 @@ function mapSecretFieldGroups(
     ]),
   ) as ServerSettings["sourceControlHosts"];
 
-  const usageLimitSources = Object.fromEntries(
-    Object.entries(settings.usageLimitSources).map(([id, source]) => [
-      id,
-      mapFields(
-        source,
-        usageLimitSecretFields,
-        (field, serverHost) =>
-          `usage-limit-source-${encode(id)}` +
-          (field === "managementKey" && serverHost === null
-            ? ""
-            : `-${encode(field)}${serverHost === null ? "" : `-${encode(serverHost)}`}`),
-      ),
-    ]),
-  ) as ServerSettings["usageLimitSources"];
-
   const textGenerators = Object.fromEntries(
     Object.entries(settings.textGenerators).map(([id, generator]) => [
       id,
@@ -223,7 +198,6 @@ function mapSecretFieldGroups(
     ) as ServerSettings["cloudSpeechCredentials"],
     providerInstances,
     sourceControlHosts,
-    usageLimitSources,
     textGenerators,
   };
 }
@@ -267,9 +241,7 @@ const destination = (url: unknown) => {
 };
 
 /** Per provider driver, the config field holding a secret and the one naming where it is sent. */
-const providerSecretDestinations = new Map<string, readonly [secret: string, url: string]>([
-  [openCodeClient.driverKind, ["serverPassword", "serverUrl"]],
-]);
+const providerSecretDestinations = new Map<string, readonly [secret: string, url: string]>();
 
 /**
  * `next` with a kept secret cleared when the address it is sent to changed: a saved secret goes
@@ -316,17 +288,6 @@ export function withoutRedirectedSecrets(
         ];
       }),
     ) as ServerSettings["providerInstances"],
-    usageLimitSources: Object.fromEntries(
-      Object.entries(next.usageLimitSources).map(([id, source]) => [
-        id,
-        rebound(
-          source,
-          current.usageLimitSources[id as UsageLimitSourceId],
-          "managementKey",
-          "url",
-        ),
-      ]),
-    ) as ServerSettings["usageLimitSources"],
     textGenerators: Object.fromEntries(
       Object.entries(next.textGenerators).map(([id, generator]) => [
         id,

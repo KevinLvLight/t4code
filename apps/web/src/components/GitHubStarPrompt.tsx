@@ -148,6 +148,8 @@ function dismiss(): void {
 }
 
 /** Keeps a dismissal from any tab, client, or server in sync with the others while the app runs. */
+import { getAppBaseName } from "../hooks/useAppBranding";
+
 export function startGitHubStarPromptSync(): () => void {
   const unsubscribes = [
     appAtomRegistry.subscribe(starPromptServersAtom, syncDismissal),
@@ -181,7 +183,7 @@ function showStarPrompt(environmentId: EnvironmentId) {
       toastManager.update(id, {
         type: "success",
         title: m(msg("Thanks for the star!")),
-        description: m(msg("It really helps T3 Code grow.")),
+        description: m(msg`It really helps ${{ appName: getAppBaseName() }} grow.`),
         timeout: 5_000,
         actionProps: undefined,
         data: {},
@@ -198,7 +200,7 @@ function showStarPrompt(environmentId: EnvironmentId) {
     });
   };
   const id = toastManager.add({
-    title: m(msg("Enjoying T3 Code?")),
+    title: m(msg`Enjoying ${{ appName: getAppBaseName() }}?`),
     description: m(msg("Give us a star on GitHub to let us know!")),
     timeout: 0,
     onClose: () => {

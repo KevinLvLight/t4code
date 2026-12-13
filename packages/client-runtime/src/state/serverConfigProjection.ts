@@ -2,7 +2,6 @@ import {
   applyServerProviderCheckStamps,
   applyServerProviderDeltas,
   applyServerSettingsWirePatch,
-  applyUsageLimitSourceCheckStamps,
   expandCompactServerConfig,
   expandProviderModelCapabilities,
   worstHostPressureLevel,
@@ -20,23 +19,14 @@ export interface ServerConfigProjection {
 }
 
 /**
- * Published themes, usage-limit sources and host pressure are current machine
+ * Published themes and host pressure are current machine
  * state, so a cache could restore a set the machine no longer reports.
  */
 export function withoutEnvironmentThemes(config: ServerConfig): ServerConfig {
-  if (
-    config.environmentThemes === undefined &&
-    config.usageLimitSources === undefined &&
-    config.hostPressure === undefined
-  ) {
+  if (config.environmentThemes === undefined && config.hostPressure === undefined) {
     return config;
   }
-  const {
-    environmentThemes: _themes,
-    usageLimitSources: _sources,
-    hostPressure: _pressure,
-    ...rest
-  } = config;
+  const { environmentThemes: _themes, hostPressure: _pressure, ...rest } = config;
   return rest;
 }
 
@@ -182,9 +172,6 @@ export function applyServerConfigProjection(
       const carriedThemes = Option.isSome(current)
         ? current.value.config.environmentThemes
         : undefined;
-      const carriedSources = Option.isSome(current)
-        ? current.value.config.usageLimitSources
-        : undefined;
       // A server without the event would never clear carried pressure.
       const heldPressure = Option.isSome(current) ? current.value.config.hostPressure : undefined;
       const carriedPressure =
@@ -198,7 +185,6 @@ export function applyServerConfigProjection(
           event.config.providers,
         ),
         ...(carriedThemes === undefined ? {} : { environmentThemes: carriedThemes }),
-        ...(carriedSources === undefined ? {} : { usageLimitSources: carriedSources }),
         ...(carriedPressure === undefined ? {} : { hostPressure: carriedPressure }),
       };
       return Option.some({
@@ -275,15 +261,6 @@ export function applyServerConfigProjection(
           source: "live",
         });
       });
-    case "usageLimitSourcesUpdated":
-      return Option.map(current, (projection) => ({
-        config: {
-          ...projection.config,
-          usageLimitSources: event.payload.sources.length > 0 ? event.payload.sources : undefined,
-        },
-        latestEvent: event,
-        source: "live",
-      }));
     // Callers expand compact wire events first.
     case "compactSnapshot":
     case "settingsPatched":
@@ -345,19 +322,6 @@ export function applyServerConfigProjection(
           const providers = applyServerProviderCheckStamps(next.providers, payload.providers);
           if (providers !== next.providers) {
             next = { ...next, providers };
-          }
-        }
-        if (
-          payload.usageLimitSources !== undefined &&
-          payload.usageLimitSources.length > 0 &&
-          next.usageLimitSources !== undefined
-        ) {
-          const usageLimitSources = applyUsageLimitSourceCheckStamps(
-            next.usageLimitSources,
-            payload.usageLimitSources,
-          );
-          if (usageLimitSources !== next.usageLimitSources) {
-            next = { ...next, usageLimitSources };
           }
         }
         return {

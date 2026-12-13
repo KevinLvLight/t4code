@@ -2,6 +2,7 @@ import type { EnvironmentId, SecretProviderConfig, SecretProviderId } from "@t3t
 import { PlusIcon } from "lucide-react";
 import { useState } from "react";
 import { T, useGT, useMessages, Var } from "gt-react";
+import { useAppBaseName } from "../../hooks/useAppBranding";
 
 import { useEnvironmentSettings, useUpdateEnvironmentSettings } from "../../hooks/useSettings";
 import type { EnvironmentPresentation } from "../../state/environments";
@@ -36,6 +37,7 @@ const SECRET_PROVIDER_KINDS: Readonly<
 };
 
 export function SecretsSettingsPanel() {
+  const appName = useAppBaseName();
   const setting = useSearchableSetting();
   const { scope, environment } = useSettingsScope();
   const connected = environment?.connection.phase === "connected";
@@ -47,7 +49,8 @@ export function SecretsSettingsPanel() {
         <SettingsSection {...setting("secret-providers")}>
           <p className="px-4 py-3 text-sm text-muted-foreground">
             <T>
-              Update T3 Code on <Var>{environment.label}</Var> to manage its secret providers.
+              Update <Var>{appName}</Var> on <Var>{environment.label}</Var> to manage its secret
+              providers.
             </T>
           </p>
         </SettingsSection>

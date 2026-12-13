@@ -1,5 +1,6 @@
 import type { RelayClientDeviceRecord } from "@t3tools/contracts/relay";
-import { T, useGT, useMessages } from "gt-react";
+import { T, useGT, useMessages, Var } from "gt-react";
+import { useAppBaseName } from "~/hooks/useAppBranding";
 import { SmartphoneIcon } from "lucide-react";
 
 import { useManagedRelayDevices } from "../../cloud/managedRelayState";
@@ -100,6 +101,7 @@ function MobileClientsSkeleton() {
 }
 
 function EmptyMobileClients() {
+  const appName = useAppBaseName();
   return (
     <Empty size="compact">
       <EmptyMedia variant="icon">
@@ -111,8 +113,8 @@ function EmptyMobileClients() {
         </EmptyTitle>
         <EmptyDescription>
           <T>
-            Install T3 Code on your phone and sign in to T3 Connect to get push notifications and
-            Live Activities.
+            Install <Var>{appName}</Var> on your phone and sign in to T3 Connect to get push
+            notifications and Live Activities.
           </T>
         </EmptyDescription>
       </EmptyHeader>

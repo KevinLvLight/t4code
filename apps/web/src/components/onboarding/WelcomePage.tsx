@@ -9,7 +9,10 @@ import type {
   ServerConfig,
   ServerProvider,
 } from "@t3tools/contracts";
-import { vendorCliInstallCommand } from "@t3tools/shared/vendorCliInstall";
+import {
+  isVendorCliInstallDriver,
+  vendorCliInstallCommand,
+} from "@t3tools/shared/vendorCliInstall";
 import { scopeProjectRef, scopeThreadRef } from "@t3tools/client-runtime/environment";
 import { resolveProviderInstanceDisplayName as agentName } from "@t3tools/client-runtime/state/provider-instance-display";
 import {
@@ -27,7 +30,6 @@ import {
   isManagedDriverAllowed,
   ProviderDriverKind,
   ThreadId,
-  withProviderUsageAccess,
 } from "@t3tools/contracts";
 import { Link, useBlocker } from "@tanstack/react-router";
 import * as Schema from "effect/Schema";
@@ -45,6 +47,7 @@ import { useEffect, useEffectEvent, useRef, useState, type ReactNode } from "rea
 
 import { TYPOGRAPHY_ADVANCED_STORAGE_KEY } from "../../appearanceFonts";
 import { MOBILE_APP_URL } from "../../branding";
+import { useAppBaseName } from "../../hooks/useAppBranding";
 import { isElectron } from "../../env";
 import { useLocalStorage } from "../../hooks/useLocalStorage";
 import { usePersistEnvironmentProviderInstanceMutation } from "../../hooks/useSettings";
@@ -117,7 +120,6 @@ import {
   SetupAgentRow,
   useWelcomeSetup,
 } from "./WelcomeAgentSetup";
-import { ACPRegistryIcon } from "../Icons";
 import { Button, InlineButton } from "../ui/button";
 import { Checkbox } from "../ui/checkbox";
 import { Collapsible, CollapsiblePanel, CollapsibleTrigger } from "../ui/collapsible";
@@ -421,12 +423,14 @@ function WelcomeHeadline({
 
 function TelemetryNotice({ environmentId }: { readonly environmentId: EnvironmentId }) {
   const messages = useMessages();
+  const appName = useAppBaseName();
   const telemetryOff = managedTelemetryOffMessage(useManagedPolicy(environmentId), messages);
   return (
     <p className="mt-auto pt-12 text-2xs leading-relaxed text-muted-foreground/70">
       {telemetryOff === undefined ? (
         <T>
-          T3 Code collects pseudonymous product usage data to improve the app. To opt out, see the{" "}
+          <Var>{appName}</Var> collects pseudonymous product usage data to improve the app. To opt
+          out, see the{" "}
           <a
             className="underline decoration-current/40 underline-offset-2 hover:text-muted-foreground"
             href={PRIVACY_POLICY_URL}
@@ -495,7 +499,7 @@ function terminalCommandFor(provider: ServerProvider, serverConfig: ServerConfig
   if (provider.installed) {
     return resolveOnboardingProviderLoginCommand(provider, serverConfig.settings, os);
   }
-  return isFirstClassAgentDriver(provider.driver)
+  return isVendorCliInstallDriver(provider.driver)
     ? vendorCliInstallCommand(provider.driver, os)
     : null;
 }
@@ -515,8 +519,6 @@ function useWelcomeAgents(environmentId: EnvironmentId) {
 }
 
 const isImportSource = Schema.is(AgentSessionSource);
-
-const ACP_REGISTRY_DRIVER_KIND = ProviderDriverKind.make("acpRegistry");
 
 /** The headline, with Set up all, and the agents: one first-class agent open at a time. */
 function AgentsSection({
@@ -559,14 +561,12 @@ function AgentsSection({
     setMoreOpen(true);
   }
   const showMore = moreOpen ?? false;
-  const acpAllowed = isManagedDriverAllowed(serverConfig?.managedPolicy, ACP_REGISTRY_DRIVER_KIND);
   const settings = serverConfig?.settings;
   const stateOf = (provider: ServerProvider) => welcomeAgentState(provider, settings);
   const setupModeLocked = (provider: ServerProvider) =>
     managedInstanceLocks(managedPolicy, provider.driver, m)?.configKeys.has("setupMode") ?? false;
   const stepOf = (provider: ServerProvider) => {
     const step = welcomeSetupStep(provider, settings, setupModeLocked(provider));
-    // With no sign-in command to type, such as Antigravity on an older server, Settings signs in.
     return step === "terminalSignIn" &&
       serverConfig !== null &&
       terminalCommandFor(provider, serverConfig) === null
@@ -733,8 +733,7 @@ function AgentsSection({
       ? gt`This connection cannot control terminals.`
       : null,
     !canManageProviders &&
-    (acpAllowed ||
-      toSetUp.length > 0 ||
+    (toSetUp.length > 0 ||
       everyAgent.some((provider) => stateOf(provider) === "disabled"))
       ? gt`This connection cannot manage agents.`
       : null,
@@ -806,54 +805,38 @@ function AgentsSection({
               {note}
             </p>
           ))}
-          <Collapsible open={showMore} onOpenChange={setMoreOpen}>
-            <CollapsibleTrigger className="group flex min-h-10 w-full items-center gap-3 rounded-md text-left outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset">
-              <RowIcon>
-                <PlusIcon className="size-4" />
-              </RowIcon>
-              <span
-                className={cn(
-                  "text-sm group-hover:text-foreground",
-                  listsAgents ? "text-muted-foreground" : "text-foreground",
-                )}
-              >
-                {listsAgents ? gt`Add more agents` : gt`Set up an agent`}
-              </span>
-              {showMore ? null : <AgentLogoStack providers={available} acp={acpAllowed} />}
-              <ChevronDownIcon className="ml-auto size-4 text-muted-foreground group-data-panel-open:rotate-180" />
-            </CollapsibleTrigger>
-            <CollapsiblePanel>
-              <div className="grid grid-cols-1 gap-x-8 sm:grid-cols-2">
-                {available.map((provider) => (
-                  <AgentRow
-                    key={provider.instanceId}
-                    provider={provider}
-                    state={stateOf(provider)}
-                    compact
-                    action={actionFor(provider)}
-                  />
-                ))}
-              </div>
-              {acpAllowed ? (
-                <div className="flex min-h-9 items-center gap-3">
-                  <RowIcon>
-                    <ACPRegistryIcon className="size-4" />
-                  </RowIcon>
-                  <span className="min-w-0 flex-1 text-sm text-muted-foreground">
-                    <T>More agents in the ACP Registry</T>
-                  </span>
-                  <Button
-                    size="xs"
-                    variant="outline"
-                    disabled={!canManageProviders}
-                    onClick={() => setAddingProvider(true)}
-                  >
-                    <T>Browse</T>
-                  </Button>
+          {available.length > 0 ? (
+            <Collapsible open={showMore} onOpenChange={setMoreOpen}>
+              <CollapsibleTrigger className="group flex min-h-10 w-full items-center gap-3 rounded-md text-left outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset">
+                <RowIcon>
+                  <PlusIcon className="size-4" />
+                </RowIcon>
+                <span
+                  className={cn(
+                    "text-sm group-hover:text-foreground",
+                    listsAgents ? "text-muted-foreground" : "text-foreground",
+                  )}
+                >
+                  {listsAgents ? gt`Add more agents` : gt`Set up an agent`}
+                </span>
+                {showMore ? null : <AgentLogoStack providers={available} />}
+                <ChevronDownIcon className="ml-auto size-4 text-muted-foreground group-data-panel-open:rotate-180" />
+              </CollapsibleTrigger>
+              <CollapsiblePanel>
+                <div className="grid grid-cols-1 gap-x-8 sm:grid-cols-2">
+                  {available.map((provider) => (
+                    <AgentRow
+                      key={provider.instanceId}
+                      provider={provider}
+                      state={stateOf(provider)}
+                      compact
+                      action={actionFor(provider)}
+                    />
+                  ))}
                 </div>
-              ) : null}
-            </CollapsiblePanel>
-          </Collapsible>
+              </CollapsiblePanel>
+            </Collapsible>
+          ) : null}
           {isPrimary ? <CliPathSetup /> : null}
           {terminalSession !== null ? (
             <AgentInstallTerminal
@@ -873,7 +856,6 @@ function AgentsSection({
               open
               environmentId={environmentId}
               environmentLabel={label}
-              showMoreProviders
               onOpenChange={setAddingProvider}
               offerChatGptAccount={false}
               onCreated={(_instanceId, driver) => {
@@ -892,12 +874,10 @@ function AgentsSection({
 // A quiet preview of what the fold holds; the names are inside it.
 function AgentLogoStack({
   providers,
-  acp,
 }: {
   readonly providers: ReadonlyArray<ServerProvider>;
-  readonly acp: boolean;
 }) {
-  if (providers.length === 0 && !acp) return null;
+  if (providers.length === 0) return null;
   return (
     <span className="flex items-center gap-2 opacity-60 grayscale" aria-hidden>
       {providers.slice(0, 6).map((provider) => (
@@ -908,12 +888,11 @@ function AgentLogoStack({
           iconClassName="size-3.5"
         />
       ))}
-      {acp ? <ACPRegistryIcon className="size-3.5" /> : null}
     </span>
   );
 }
 
-/** Asks before reading agent history: one click finds projects and can also allow usage stats. */
+/** Asks before reading agent history: one click finds projects. */
 function FindProjectsSection({
   environmentId,
   disabled,
@@ -923,35 +902,10 @@ function FindProjectsSection({
   readonly disabled: boolean;
   readonly onFind: () => void;
 }) {
+  const appName = useAppBaseName();
   const gt = useGT();
   const { label: importSourcesLabel, count: importSourceCount } =
     useImportSourcesLabel(environmentId);
-  const { providers, serverConfig } = useWelcomeAgents(environmentId);
-  const persistProviderInstance = usePersistEnvironmentProviderInstanceMutation(environmentId);
-  const [includeUsage, setIncludeUsage] = useState(true);
-  const usageCheckboxId = `welcome-usage-access-${environmentId}`;
-  const find = async () => {
-    onFind();
-    if (!includeUsage || !serverConfig) return;
-    const results = await Promise.all(
-      (providers ?? []).flatMap((provider) => {
-        if (!provider.enabled || !isImportSource(provider.driver)) return [];
-        const instance = serverConfig.settings.providerInstances[provider.instanceId];
-        if (instance?.usageAccess !== undefined) return [];
-        return [
-          persistProviderInstance({
-            operation: "upsert",
-            instanceId: provider.instanceId,
-            instance: withProviderUsageAccess(instance, provider.driver, "allowed"),
-          }),
-        ];
-      }),
-    );
-    // Discovery goes ahead either way; Usage asks again for any agent that did not save.
-    if (results.some((result) => result._tag === "Failure" && !isAtomCommandInterrupted(result))) {
-      toastManager.add({ type: "error", title: gt`Could not save usage access` });
-    }
-  };
   if (importSourceCount === 0) return null;
   return (
     <WelcomeSection title={gt`Projects`}>
@@ -965,30 +919,15 @@ function FindProjectsSection({
           </span>
           <span className="block text-xs text-muted-foreground">
             <T>
-              T3 Code can read your <Var>{importSourcesLabel}</Var> session history to find the
-              folders you worked in, and their git remotes.
+              <Var>{appName}</Var> can read your <Var>{importSourcesLabel}</Var> session history to
+              find the folders you worked in, and their git remotes.
             </T>
           </span>
         </span>
-        <Button size="sm" variant="outline" disabled={disabled} onClick={() => void find()}>
+        <Button size="sm" variant="outline" disabled={disabled} onClick={() => void onFind()}>
           <T>Find my projects</T>
         </Button>
       </div>
-      <label htmlFor={usageCheckboxId} className="flex items-center gap-3 py-1 ps-8 text-xs">
-        <RowIcon>
-          <Checkbox
-            id={usageCheckboxId}
-            checked={includeUsage}
-            disabled={disabled}
-            onCheckedChange={(checked) => setIncludeUsage(Boolean(checked))}
-          />
-        </RowIcon>
-        <span className="text-muted-foreground">
-          <T>
-            Also show my usage stats from these agents, which can read their sign-in to check limits
-          </T>
-        </span>
-      </label>
     </WelcomeSection>
   );
 }
@@ -1189,6 +1128,7 @@ function ProjectsSection({
 
 function PhoneSection({ environmentId }: { readonly environmentId: EnvironmentId }) {
   const gt = useGT();
+  const appName = useAppBaseName();
   const [open, setOpen] = useState(false);
   return (
     <WelcomeSection title={gt`Phone`}>
@@ -1198,7 +1138,9 @@ function PhoneSection({ environmentId }: { readonly environmentId: EnvironmentId
             <SmartphoneIcon className="size-4" />
           </RowIcon>
           <span className="min-w-0 flex-1 text-sm font-medium text-foreground">
-            <T>Use T3 Code on your phone</T>
+            <T>
+              Use <Var>{appName}</Var> on your phone
+            </T>
           </span>
           <CollapsibleTrigger render={<Button variant="ghost-muted" size="xs" />}>
             {open ? gt`Hide` : gt`Set up`}
@@ -1224,7 +1166,7 @@ function PhoneSection({ environmentId }: { readonly environmentId: EnvironmentId
                 size={124}
                 level="M"
                 marginSize={2}
-                title={gt`T3 Code app for iPhone and Android`}
+                title={gt`${{ appName }} app for iPhone and Android`}
               />
             </div>
           </div>

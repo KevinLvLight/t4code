@@ -52,6 +52,7 @@ import {
   squashAtomCommandFailure,
 } from "@t3tools/client-runtime/state/runtime";
 import { msg, T, useGT, useLocale, useMessages, Var, plural, part, type Msg } from "gt-react";
+import { useAppBaseName } from "../../hooks/useAppBranding";
 import { m } from "../../i18n/messages";
 
 import { useClientSettings, useEnvironmentSettings } from "../../hooks/useSettings";
@@ -1475,6 +1476,7 @@ function ScheduledTaskEditorForm({
   const messages = useMessages();
   const locale = useLocale();
   const gt = useGT();
+  const appName = useAppBaseName();
   const { scope, connectedEnvironments } = useSettingsScope();
   const [environmentId, setEnvironmentId] = useState(initialEnvironmentId);
   const environment = useEnvironment(environmentId);
@@ -1648,7 +1650,7 @@ function ScheduledTaskEditorForm({
     if (schedule.type === "once" && !offersOnce) {
       reportFailure(
         gt`Once is not available here`,
-        gt`This environment runs an older T3 Code. Update it to schedule a one-time task, or pick another schedule.`,
+        gt`This environment runs an older ${{ appName }}. Update it to schedule a one-time task, or pick another schedule.`,
       );
       return;
     }

@@ -1506,7 +1506,6 @@ describe("CodexAdapterV2 post-settle continuation", () => {
     onRequest: (method: string, params: unknown) => Effect.Effect<void> = () => Effect.void,
     readChildMetadata?: Parameters<typeof withCodexReplayChildMetadata>[2],
     beforeEmitInbound?: CodexReplay.CodexAppServerReplayDriver["beforeEmitInbound"],
-    onUsageLimits?: CodexAdapterV2.CodexAdapterV2Options["onUsageLimits"],
     promptSuggestions: Effect.Effect<boolean> = Effect.succeed(false),
     onNotification: (method: string) => Effect.Effect<void> = () => Effect.void,
     models?: CodexAdapterV2.CodexAdapterV2Options["models"],
@@ -1572,7 +1571,6 @@ describe("CodexAdapterV2 post-settle continuation", () => {
         settings: DEFAULT_CODEX_SETTINGS,
         environment: {},
         clientFactory,
-        ...(onUsageLimits ? { onUsageLimits } : {}),
         ...(models ? { models } : {}),
         digest: yield* Digest.Digest,
         fileSystem,
@@ -3076,7 +3074,6 @@ describe("CodexAdapterV2 post-settle continuation", () => {
             ? Deferred.succeed(accepted, undefined).pipe(Effect.andThen(Deferred.await(release)))
             : Effect.void,
         undefined,
-        undefined,
         // Notifications dispatch in order, so the next one proves turn/started was handled.
         (method) =>
           method === "mcpServer/startupStatus/updated"
@@ -3164,7 +3161,6 @@ describe("CodexAdapterV2 post-settle continuation", () => {
           }),
           undefined,
           (method) => Effect.sync(() => requests.push(method)),
-          undefined,
           undefined,
           undefined,
           Ref.get(enabled),
@@ -3284,7 +3280,6 @@ describe("CodexAdapterV2 post-settle continuation", () => {
       });
       const harness = yield* makeCodexReplayHarness(
         transcript,
-        undefined,
         undefined,
         undefined,
         undefined,
@@ -4071,7 +4066,6 @@ describe("CodexAdapterV2 post-settle continuation", () => {
         undefined,
         undefined,
         undefined,
-        undefined,
         (method) =>
           Effect.sync(() => {
             if (method === "item/completed" || method === "turn/completed") wireOrder.push(method);
@@ -4724,7 +4718,6 @@ describe("CodexAdapterV2 post-settle continuation", () => {
           makeCodexReplayTranscript({ scenario, entries: preamble }),
           undefined,
           (method, params) => Effect.sync(() => requests.set(method, params)),
-          undefined,
           undefined,
           undefined,
           undefined,
@@ -9350,7 +9343,6 @@ describe("CodexAdapterV2 post-settle continuation", () => {
         ],
       });
       const resetReceipt = yield* Deferred.make<void>();
-      const snapshotReceipt = yield* Deferred.make<void>();
       const terminalReceipt = yield* Deferred.make<void>();
       const harness = yield* makeCodexReplayHarness(
         transcript,
@@ -9369,7 +9361,6 @@ describe("CodexAdapterV2 post-settle continuation", () => {
           entry.label === "account/rateLimits/updated/late"
             ? Deferred.await(terminalReceipt)
             : Effect.void,
-        () => Deferred.succeed(snapshotReceipt, undefined),
       );
       yield* harness.runtime.startTurn(
         makeCodexTestTurnInput({
@@ -9404,7 +9395,6 @@ describe("CodexAdapterV2 post-settle continuation", () => {
       if (scenario.name === "matching-details")
         assert.equal(terminal.failure.message, "Detailed provider allowance explanation.");
       if ("resetAfter" in scenario) {
-        yield* Deferred.await(snapshotReceipt);
         assert.isFalse(
           harness.events.some(
             (event) =>

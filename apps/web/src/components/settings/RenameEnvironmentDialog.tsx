@@ -6,6 +6,7 @@ import {
 } from "@t3tools/contracts";
 import { useRef, useState } from "react";
 import { T, useGT } from "gt-react";
+import { useAppBaseName } from "../../hooks/useAppBranding";
 
 import { useUpdateEnvironmentSettings } from "~/hooks/useSettings";
 import { useEnvironmentScope } from "~/state/session";
@@ -39,13 +40,14 @@ function RenameEnvironmentForm({
   readonly onSaveStart: () => () => void;
 }) {
   const gt = useGT();
+  const appName = useAppBaseName();
   const { environmentId, serverConfig } = target;
   const canWriteSettings = useEnvironmentScope(environmentId, AuthSettingsWriteScope);
   const blocked =
     serverConfig === null
       ? gt`Connect to this environment to rename it.`
       : serverConfig.environment.capabilities.environmentName !== true
-        ? gt`Update T3 Code on this environment to rename it.`
+        ? gt`Update ${{ appName }} on this environment to rename it.`
         : !canWriteSettings
           ? gt`Your session on this environment cannot change its settings.`
           : null;

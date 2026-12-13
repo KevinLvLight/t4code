@@ -122,11 +122,11 @@ describe.skipIf(HostProcess.Platform.defaultValue() === "win32")("VendorCliInsta
       );
       // A FIFO, so the test reads the pid once the script wrote it, without polling.
       yield* spawner.exitCode(ChildProcess.make("mkfifo", [`${home}/ready`]));
-      const started = yield* service.start({ driver: "antigravity", env });
+      const started = yield* service.start({ driver: "claudeAgent", env });
       const pid = Number((yield* fs.readFileString(`${home}/ready`)).trim());
-      const cancelled = yield* service.cancel("antigravity", started.operationId!);
+      const cancelled = yield* service.cancel("claudeAgent", started.operationId!);
       assert.strictEqual(cancelled.phase, "cancelled");
-      assert.strictEqual((yield* finished("antigravity", started.operationId)).phase, "cancelled");
+      assert.strictEqual((yield* finished("claudeAgent", started.operationId)).phase, "cancelled");
       assert.throws(() => process.kill(pid, 0));
     }).pipe(Effect.scoped, Effect.provide(testLayer)),
   );
@@ -135,7 +135,7 @@ describe.skipIf(HostProcess.Platform.defaultValue() === "win32")("VendorCliInsta
     Effect.gen(function* () {
       const { service, env, finished } = yield* makeHarness("exit 1\n");
       const fallbackState = yield* SubscriptionRef.make<ProviderInstallState>({
-        driver: ProviderDriverKind.make("antigravity"),
+        driver: ProviderDriverKind.make("codex"),
         operationId: null,
         phase: "idle",
         downloadedBytes: 0,
@@ -157,7 +157,7 @@ describe.skipIf(HostProcess.Platform.defaultValue() === "win32")("VendorCliInsta
               phase: "succeeded" as const,
               source: "managed" as const,
               installedVersion: "1.5.8",
-              executablePath: "/managed/agy",
+              executablePath: "/managed/codex",
               canRemove: true,
             })).pipe(Effect.forkDetach),
           ),
@@ -167,31 +167,31 @@ describe.skipIf(HostProcess.Platform.defaultValue() === "win32")("VendorCliInsta
         cancel: () => Effect.void,
       };
       const started = yield* service.start({
-        driver: "antigravity",
+        driver: "codex",
         env,
         verify: Effect.fail(
           new VendorCliInstallation.VendorCliInstallationError({
-            driver: "antigravity",
+            driver: "codex",
             operation: "verify",
             detail: "No compatible CLI.",
           }),
         ),
         fallback,
       });
-      const done = yield* finished("antigravity", started.operationId);
+      const done = yield* finished("codex", started.operationId);
       assert.deepInclude(done, {
         phase: "succeeded",
         source: "managed",
         installedVersion: "1.5.8",
-        executablePath: "/managed/agy",
+        executablePath: "/managed/codex",
         canRemove: true,
       });
       const supersededBy = Effect.fnUntraced(function* (
         operationId: string | null,
         change: (state: ProviderInstallState) => ProviderInstallState,
       ) {
-        yield* finished("antigravity", operationId);
-        const idle = yield* service.changes("antigravity").pipe(
+        yield* finished("codex", operationId);
+        const idle = yield* service.changes("codex").pipe(
           Stream.filter((state) => state.phase === "idle"),
           Stream.runHead,
           Effect.forkScoped({ startImmediately: true }),
@@ -213,9 +213,9 @@ describe.skipIf(HostProcess.Platform.defaultValue() === "win32")("VendorCliInsta
         canRemove: true,
         installedVersion: "1.5.7",
       }));
-      const verify = Effect.succeed({ executablePath: "/usr/local/bin/agy", version: "1.6.0" });
+      const verify = Effect.succeed({ executablePath: "/usr/local/bin/codex", version: "1.6.0" });
       const local = yield* service.start({
-        driver: "antigravity",
+        driver: "codex",
         env: { ...env, RUN: "local" },
         verify,
         fallback,
@@ -226,7 +226,7 @@ describe.skipIf(HostProcess.Platform.defaultValue() === "win32")("VendorCliInsta
         installedVersion: null,
       }));
       const checked = yield* service.start({
-        driver: "antigravity",
+        driver: "codex",
         env: { ...env, RUN: "checked" },
         verify,
         fallback,

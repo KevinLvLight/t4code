@@ -1,4 +1,5 @@
 import { useGT } from "gt-react";
+import { useAppBaseName } from "../../hooks/useAppBranding";
 import type {
   EditorId,
   EnvironmentId,
@@ -105,6 +106,7 @@ export function RightPanelSurfaceContent(props: {
 }) {
   const { surface, threadRef, visible, onCloseSurface } = props;
   const gt = useGT();
+  const appName = useAppBaseName();
   if (surface === null) return null;
   switch (surface.kind) {
     case "preview":
@@ -148,7 +150,7 @@ export function RightPanelSurfaceContent(props: {
         return (
           <PullRequestsUnavailableState
             title={gt`Pull requests unavailable`}
-            error={gt`Update this environment's T3 Code server to browse pull requests.`}
+            error={gt`Update this environment's ${{ appName }} server to browse pull requests.`}
           />
         );
       }
@@ -210,7 +212,7 @@ export function RightPanelSurfaceContent(props: {
         return (
           <PullRequestsUnavailableState
             title={gt`Issues unavailable`}
-            error={gt`Update this environment's T3 Code server to browse issues.`}
+            error={gt`Update this environment's ${{ appName }} server to browse issues.`}
           />
         );
       }

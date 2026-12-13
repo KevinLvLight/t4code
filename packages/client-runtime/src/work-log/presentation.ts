@@ -20,7 +20,24 @@ import { classifyMarkdownImageSource } from "@t3tools/client-runtime/markdown-im
 import { resolveMediaSource } from "@t3tools/client-runtime/media-source";
 import { sourceControlClients } from "@t3tools/client-runtime/source-control-clients";
 import { viewedImagePreviewPath } from "@t3tools/shared/mediaPreview";
-import { formatTokens } from "@t3tools/shared/usageFormat";
+
+const TOKEN_INTEGER_FORMATTER = new Intl.NumberFormat("en-US");
+const TOKEN_SUFFIXES = ["K", "M", "B", "T"] as const;
+const formatTokenStep = (value: number): string => {
+  const abs = Math.abs(value);
+  const digits = abs >= 100 ? 0 : abs >= 10 ? 1 : 2;
+  return value.toFixed(digits).replace(/\.0+$/, "");
+};
+const formatTokens = (value: number): string => {
+  if (Math.abs(Math.round(value)) < 1e3) return TOKEN_INTEGER_FORMATTER.format(Math.round(value));
+  let scaled = value / 1e3;
+  let unit = 0;
+  while (Math.abs(Number(formatTokenStep(scaled))) >= 1e3 && unit < TOKEN_SUFFIXES.length - 1) {
+    scaled /= 1e3;
+    unit += 1;
+  }
+  return `${formatTokenStep(scaled)}${TOKEN_SUFFIXES[unit]}`;
+};
 import {
   classifyToolActivity,
   collectToolFilePaths,

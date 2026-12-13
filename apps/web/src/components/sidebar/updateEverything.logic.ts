@@ -74,9 +74,12 @@ export interface SkippedMachine {
   readonly reason: string;
 }
 
+import { getAppBaseName } from "../../hooks/useAppBranding";
+
 // Desktop servers without the desktop control fd (older apps, WSL backends: wsl.exe cannot pass
 // fds) cannot be updated from here, and their desktop app is not necessarily the stale part.
-const UPDATE_ON_THAT_MACHINE = msg("update T3 Code on that machine");
+const updateOnThatMachineMessage = (appName: string) =>
+  msg`update ${{ appName }} on that machine`;
 
 /** The registry can know a release this app's own check has not found yet. Only a newer release on
  * the app's track raises the version servers move to. */
@@ -136,7 +139,7 @@ export function collectServerUpdateTargets(
       continue;
     }
     if (selfUpdate === "desktop-managed" && !desktopAppUpdate) {
-      skip(resolve(UPDATE_ON_THAT_MACHINE));
+      skip(resolve(updateOnThatMachineMessage(getAppBaseName())));
       continue;
     }
     const serverChannel = cliReleaseChannelOf(config.environment.serverVersion);
@@ -443,7 +446,9 @@ function trackSwitchMove(
   if (config.environment.capabilities.desktopAppChannelSwitch !== true) {
     return {
       skip: resolve(
-        sameTrack ? UPDATE_ON_THAT_MACHINE : msg("change the update track on that machine"),
+        sameTrack
+          ? updateOnThatMachineMessage(getAppBaseName())
+          : msg("change the update track on that machine"),
       ),
     };
   }

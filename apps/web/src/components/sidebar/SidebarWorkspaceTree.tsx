@@ -21,10 +21,19 @@ import {
   RefreshCwIcon,
   XIcon,
 } from "lucide-react";
-import { useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
+import {
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ReactNode,
+} from "react";
 
 import { readLocalApi } from "~/localApi";
 import { cn } from "~/lib/utils";
+import { useAppBaseName } from "../../hooks/useAppBranding";
 import type { SidebarProjectSnapshot } from "../../sidebarProjectGrouping";
 import {
   agentSessionDeleteNativeSession,
@@ -89,6 +98,7 @@ export function SidebarWorkspaceTree({
 }: SidebarWorkspaceTreeProps) {
   const gt = useGT();
   const m = useMessages();
+  const appName = useAppBaseName();
   const registry = useContext(RegistryContext);
   const treeAtom = useMemo(
     () => (environmentId ? agentSessionListTree({ environmentId, input: {} }) : null),
@@ -115,6 +125,7 @@ export function SidebarWorkspaceTree({
   const [deletingScopeKey, setDeletingScopeKey] = useState<string | null>(null);
   const [pendingLocateKey, setPendingLocateKey] = useState<string | null>(null);
   const [highlightedKey, setHighlightedKey] = useState<string | null>(null);
+  const containerRef = useRef<HTMLDivElement>(null);
 
   const { isMobile, setOpen, setOpenMobile } = useSidebar();
   const projectExpandedById = useUiStateStore((s) => s.projectExpandedById);
@@ -201,9 +212,10 @@ export function SidebarWorkspaceTree({
     const raf1 = window.requestAnimationFrame(() => {
       window.requestAnimationFrame(() => {
         if (cancelled) return;
-        const row = document.querySelector<HTMLElement>(
-          `[data-sidebar-row="${CSS.escape(pendingLocateKey)}"]`,
-        );
+        const row =
+          containerRef.current?.querySelector<HTMLElement>(
+            `[data-sidebar-row="${CSS.escape(pendingLocateKey)}"]`,
+          ) ?? null;
         if (row) {
           row.scrollIntoView({ block: "center", behavior: "smooth" });
           setHighlightedKey(pendingLocateKey);
@@ -392,11 +404,11 @@ export function SidebarWorkspaceTree({
       worktree !== null
         ? [
             gt`Delete all sessions and local session files in worktree "${{ label: worktree.label }}" (${{ count: sessionCount }})?`,
-            gt`This permanently deletes all T3 Code conversation history and local native session files (~/.claude/projects/...), and cannot be undone. Worktree files on disk are kept.`,
+            gt`This permanently deletes all ${{ appName }} conversation history and local native session files (~/.claude/projects/...), and cannot be undone. Worktree files on disk are kept.`,
           ].join("\n")
         : [
             gt`Delete all sessions and local session files in project "${{ title: project.title }}" (${{ count: sessionCount }})?`,
-            gt`This permanently deletes all T3 Code conversation history and local native session files (~/.claude/projects/...), and cannot be undone. Project files on disk are kept.`,
+            gt`This permanently deletes all ${{ appName }} conversation history and local native session files (~/.claude/projects/...), and cannot be undone. Project files on disk are kept.`,
           ].join("\n");
     const confirmed = await api.dialogs.confirm(confirmationMessage, {
       variant: "destructive",
@@ -576,7 +588,7 @@ export function SidebarWorkspaceTree({
   }
 
   return (
-    <div className="flex w-full flex-col gap-0.5 px-1 py-1">
+    <div ref={containerRef} className="flex w-full flex-col gap-0.5 px-1 py-1">
       <div className="flex items-center justify-between px-1.5 py-1 text-[11px] font-medium uppercase tracking-wider text-muted-foreground/70">
         <span>Projects</span>
         <button

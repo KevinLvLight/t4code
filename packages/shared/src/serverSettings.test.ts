@@ -34,30 +34,6 @@ const decodeServerSettingsPatch = Schema.decodeUnknownSync(ServerSettingsPatch);
 const FOLDED_SERVER_SETTINGS = { ...DEFAULT_SERVER_SETTINGS, projectSettingsFolded: true };
 
 describe("fallbackTextGenerationModelSelection", () => {
-  it("uses Big Pickle when only OpenCode is enabled", () => {
-    expect(
-      fallbackTextGenerationModelSelection({}, (instanceId) => instanceId === "opencode"),
-    ).toEqual({ instanceId: "opencode", model: "opencode/big-pickle" });
-    const threadDefault = {
-      instanceId: ProviderInstanceId.make("opencode"),
-      model: "opencode-go/glm-5.3",
-    };
-    const providerInstances = {
-      [threadDefault.instanceId]: {
-        driver: ProviderDriverKind.make("opencode"),
-        config: { customModels: [threadDefault.model] },
-      },
-    };
-    // An exhausted Go quota leaves the custom model unusable but Big Pickle still works.
-    expect(
-      fallbackTextGenerationModelSelection(
-        providerInstances,
-        (instanceId, _driver, model) =>
-          instanceId === "opencode" && !model.startsWith("opencode-go/"),
-        { defaultModelSelection: threadDefault },
-      ),
-    ).toEqual({ instanceId: "opencode", model: "opencode/big-pickle" });
-  });
   it.each(["claude_work"])("uses the configured driver's text model for %s", (id) => {
     const configured = ProviderInstanceId.make(id);
     const providerInstances = {
@@ -69,11 +45,10 @@ describe("fallbackTextGenerationModelSelection", () => {
     );
     expect(fallback).toEqual({ instanceId: configured, model: "claude-haiku-5-5" });
   });
-  // Cursor retired Composer 2; its runs now fail with "Composer 2 is retired".
-  it("uses Composer 2.5 when only Cursor is enabled", () => {
+  it("uses Codex Luna when only Codex is enabled", () => {
     expect(
-      fallbackTextGenerationModelSelection({}, (instanceId) => instanceId === "cursor"),
-    ).toEqual({ instanceId: "cursor", model: "composer-2.5" });
+      fallbackTextGenerationModelSelection({}, (instanceId) => instanceId === "codex"),
+    ).toEqual({ instanceId: "codex", model: "gpt-6-luna" });
   });
 });
 

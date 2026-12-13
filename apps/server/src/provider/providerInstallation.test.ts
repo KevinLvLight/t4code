@@ -15,16 +15,14 @@ import * as Stream from "effect/Stream";
 
 import * as ServerSettings from "../serverSettings.ts";
 import * as CodexInstallation from "./CodexInstallation.ts";
-import * as AntigravityInstallation from "./AntigravityInstallation.ts";
-import { ProviderDriverError } from "@t3tools/provider-core/server/errors";
 import type { ProviderInstance } from "@t3tools/provider-core/server/driver";
 import * as ProviderInstallation from "./providerInstallation.ts";
 import * as ProviderInstanceRegistry from "./ProviderInstanceRegistry.ts";
 import * as ProviderRegistry from "./ProviderRegistry.ts";
 import * as VendorCliInstallation from "./VendorCliInstallation.ts";
 
-const instanceId = ProviderInstanceId.make("antigravity");
-const driver = ProviderDriverKind.make("antigravity");
+const instanceId = ProviderInstanceId.make("codex");
+const driver = ProviderDriverKind.make("codex");
 const state: ProviderInstallState = {
   driver,
   operationId: null,
@@ -43,7 +41,7 @@ function instance(kind = driver, id = instanceId): ProviderInstance {
     driverKind: kind,
     enabled: false,
     displayName: undefined,
-    continuationIdentity: { driverKind: kind, continuationKey: instanceId },
+    continuationIdentity: { driverKind: kind, continuationKey: id },
     get orchestrationAdapter(): never {
       throw new Error("Installation must not start a provider session.");
     },
@@ -61,15 +59,8 @@ const makeHarness = Effect.fn("providerInstallation.test.makeHarness")(function*
     instance?: ProviderInstance;
     others?: ReadonlyArray<ProviderInstance>;
     settings?: Parameters<typeof ServerSettings.layerTest>[0];
-    /** The states an install passes through, whoever started it. */
     installStates?: ReadonlyArray<ProviderInstallState>;
-    /** A managed Antigravity runtime is on disk. */
-    managedRuntime?: boolean;
-    /** A compatible `agy` resolves on PATH. */
-    agyOnPath?: boolean;
-    /** Operation ids the vendor service owns. */
     vendorOperations?: ReadonlyArray<string>;
-    /** The vendor service's current phase. */
     vendorPhase?: ProviderInstallState["phase"] | undefined;
   } = {},
 ) {
@@ -121,7 +112,15 @@ const makeHarness = Effect.fn("providerInstallation.test.makeHarness")(function*
           phase: input.vendorPhase ?? "idle",
         }),
       changes: (vendorDriver) =>
-        Stream.succeed({ ...state, driver: ProviderDriverKind.make(vendorDriver) }),
+        Stream.fromIterable(
+          vendorDriver === "codex" && input.installStates
+            ? input.installStates
+            : [{ ...state, driver: ProviderDriverKind.make(vendorDriver) }],
+        ).pipe(
+          Stream.ensuring(
+            vendorDriver === "codex" ? Deferred.succeed(observed, undefined) : Effect.void,
+          ),
+        ),
     }),
     Layer.mock(CodexInstallation.CodexInstallation)({
       managedDirectory: "/unused-managed-codex",
@@ -141,45 +140,6 @@ const makeHarness = Effect.fn("providerInstallation.test.makeHarness")(function*
         Effect.sync(() => {
           protectedPaths = paths ?? [];
           calls.push("codex-remove");
-        }),
-    }),
-    Layer.mock(AntigravityInstallation.AntigravityInstallation)({
-      managedDirectory: "/unused-managed-runtime",
-      supported: true,
-      latestVersion: Effect.succeed(null),
-      latestVersionChanges: Stream.succeed(null),
-      checkForUpdate: Effect.void,
-      fetchChannelVersion: Effect.succeed(null),
-      invalidateUpdateCheck: Effect.void,
-      start: Effect.sync(() => {
-        calls.push("start");
-        return { ...state, operationId: "install-1", phase: "downloading" as const };
-      }),
-      cancel: () =>
-        Effect.sync(() => {
-          calls.push("cancel");
-          return state;
-        }),
-      state: Effect.succeed({ ...state, canRemove: input.managedRuntime ?? false }),
-      resolveCompatiblePath: () =>
-        Effect.succeed(
-          input.agyOnPath
-            ? {
-                executablePath: "/usr/local/bin/agy",
-                source: "path" as const,
-                version: "1.0.0",
-                managedVersionDirectory: null,
-              }
-            : null,
-        ),
-      // Ends after its last state is handled, so `observed` marks the end of the service's watch.
-      changes: Stream.fromIterable(input.installStates ?? [state]).pipe(
-        Stream.ensuring(Deferred.succeed(observed, undefined)),
-      ),
-      remove: (paths) =>
-        Effect.sync(() => {
-          protectedPaths = paths ?? [];
-          calls.push("remove");
         }),
     }),
   );
@@ -206,61 +166,39 @@ const installed = (operationId: string, phase: ProviderInstallState["phase"]) =>
 
 describe("provider installation routing", () => {
   it.effect.each([
-    { phase: "succeeded", enabled: true, checkFails: false, expectedChecks: 1 },
-    { phase: "succeeded", enabled: true, checkFails: true, expectedChecks: 1 },
-    { phase: "cancelled", enabled: true, checkFails: false, expectedChecks: 0 },
+    { phase: "succeeded", expectedRefreshes: 1 },
+    { phase: "cancelled", expectedRefreshes: 0 },
   ] as const)(
-    "checks account access once after an installation is $phase, enabled=$enabled, checkFails=$checkFails",
-    ({ phase, enabled, checkFails, expectedChecks }) =>
+    "refreshes driver instances once after a vendor installation is $phase",
+    ({ phase, expectedRefreshes }) =>
       Effect.gen(function* () {
-        let checks = 0;
-        // No client starts this install: the provider update flow runs the installer itself.
         const harness = yield* makeHarness({
           installStates: [
             installed("install-1", "downloading"),
             installed("install-1", phase),
             { ...installed("install-1", phase), version: "1.5.8" },
           ],
-          instance: Object.assign(instance(), {
-            enabled,
-            refreshModels: () =>
-              Effect.sync(() => {
-                checks++;
-              }).pipe(
-                Effect.andThen(
-                  checkFails
-                    ? Effect.fail(
-                        new ProviderDriverError({
-                          driver,
-                          instanceId,
-                          detail: "Sign in required.",
-                        }),
-                      )
-                    : Effect.void,
-                ),
-              ),
-          }),
         });
         yield* Deferred.await(harness.observed);
-        assert.strictEqual(checks, expectedChecks);
-        assert.deepEqual(harness.calls, expectedChecks > 0 ? ["refresh"] : []);
+        assert.strictEqual(harness.refreshedInstances.length, expectedRefreshes);
       }).pipe(Effect.scoped, Effect.provide(NodeServices.layer)),
   );
 
-  it.effect("protects another instance's binary found through its own PATH", () =>
+  it.effect("protects another instance's binary found through its own PATH on managed remove", () =>
     Effect.gen(function* () {
       const fs = yield* FileSystem.FileSystem;
       const path = yield* Path.Path;
       const platform = yield* HostProcess.Platform;
       const directory = yield* fs.makeTempDirectoryScoped({ prefix: "t3-provider-install-route-" });
-      const binary = platform === "win32" ? "agy-test.exe" : "agy-test";
+      const binary = platform === "win32" ? "codex-test.exe" : "codex-test";
       const executable = path.join(directory, binary);
       yield* fs.writeFileString(executable, "test");
       yield* fs.chmod(executable, 0o755);
-      const other = ProviderInstanceId.make("antigravity-work");
+      const other = ProviderInstanceId.make("codex-work");
       const harness = yield* makeHarness({
         settings: {
           providerInstances: {
+            [instanceId]: { driver, config: { setupMode: "managed" } },
             [other]: {
               driver,
               config: { binaryPath: binary },
@@ -271,7 +209,7 @@ describe("provider installation routing", () => {
       });
       yield* harness.router.remove({ instanceId });
       assert.include(harness.protectedPaths(), executable);
-      assert.deepEqual(harness.calls, ["remove", "refresh"]);
+      assert.deepEqual(harness.calls, ["codex-remove", "refresh"]);
     }).pipe(Effect.scoped, Effect.provide(NodeServices.layer)),
   );
 
@@ -281,50 +219,16 @@ describe("provider installation routing", () => {
     { kind: "codex", config: {}, expected: "vendor-start:codex" },
     { kind: "codex", config: { setupMode: "existing" }, expected: "vendor-start:codex" },
     { kind: "codex", config: { setupMode: "managed" }, expected: "codex-start" },
-    { kind: "antigravity", config: {}, expected: "vendor-start:antigravity" },
-    // Settings' Update and Reinstall keep maintaining a managed runtime that is already there.
-    { kind: "antigravity", config: {}, managedRuntime: true, expected: "start" },
-    // A runtime the running vendor install's fallback just made does not take the request over.
-    {
-      kind: "antigravity",
-      config: {},
-      managedRuntime: true,
-      vendorPhase: "downloading",
-      expected: "vendor-start:antigravity",
-    },
-    // Settings' Install managed runtime next to a compatible `agy` on PATH, which the script would keep.
-    { kind: "antigravity", config: {}, agyOnPath: true, expected: "start" },
-  ] as const)(
-    "installs $kind with $config through $expected",
-    ({ kind, config, managedRuntime, agyOnPath, vendorPhase, expected }) =>
-      Effect.gen(function* () {
-        const id = ProviderInstanceId.make(kind);
-        const harness = yield* makeHarness({
-          managedRuntime: managedRuntime === true,
-          agyOnPath: agyOnPath === true,
-          vendorPhase,
-          instance: instance(ProviderDriverKind.make(kind), id),
-          settings: {
-            providerInstances: { [id]: { driver: ProviderDriverKind.make(kind), config } },
-          },
-        });
-        yield* harness.router.start({ instanceId: id });
-        assert.deepEqual(harness.calls, [expected]);
-        // Only Antigravity has a fallback, and it is the managed runtime.
-        assert.strictEqual(
-          harness.vendorStarts[0]?.fallback !== undefined,
-          expected === "vendor-start:antigravity",
-        );
-      }).pipe(Effect.scoped, Effect.provide(NodeServices.layer)),
-  );
-
-  it.effect.each([
-    { operationId: "vendor-1", expected: "vendor-cancel:antigravity" },
-    { operationId: "install-1", expected: "cancel" },
-  ])("cancels Antigravity operation $operationId through $expected", ({ operationId, expected }) =>
+  ] as const)("installs $kind with $config through $expected", ({ kind, config, expected }) =>
     Effect.gen(function* () {
-      const harness = yield* makeHarness({ vendorOperations: ["vendor-1"] });
-      yield* harness.router.cancel({ instanceId, operationId });
+      const id = ProviderInstanceId.make(kind);
+      const harness = yield* makeHarness({
+        instance: instance(ProviderDriverKind.make(kind), id),
+        settings: {
+          providerInstances: { [id]: { driver: ProviderDriverKind.make(kind), config } },
+        },
+      });
+      yield* harness.router.start({ instanceId: id });
       assert.deepEqual(harness.calls, [expected]);
     }).pipe(Effect.scoped, Effect.provide(NodeServices.layer)),
   );

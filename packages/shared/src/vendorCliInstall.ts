@@ -14,16 +14,11 @@ const VENDOR_CLI_INSTALL_COMMANDS = {
     posix: "curl -fsSL https://chatgpt.com/codex/install.sh | CODEX_NON_INTERACTIVE=1 sh",
     windows: "$env:CODEX_NON_INTERACTIVE='1'; irm https://chatgpt.com/codex/install.ps1 | iex",
   },
-  antigravity: {
-    binary: "agy",
-    posix: "curl -fsSL https://antigravity.google/cli/install.sh | bash",
-    windows: "irm https://antigravity.google/cli/install.ps1 | iex",
-  },
 } as const;
 
 export type VendorCliInstallDriver = keyof typeof VENDOR_CLI_INSTALL_COMMANDS;
 
-function isVendorCliInstallDriver(driver: string): driver is VendorCliInstallDriver {
+export function isVendorCliInstallDriver(driver: string): driver is VendorCliInstallDriver {
   return Object.hasOwn(VENDOR_CLI_INSTALL_COMMANDS, driver);
 }
 
@@ -66,8 +61,6 @@ function vendorCliInstallDirectory(
       return `${profile}\\.local\\bin`;
     case "codex":
       return `${localAppData}\\Programs\\OpenAI\\Codex\\bin`;
-    case "antigravity":
-      return `${localAppData}\\agy\\bin`;
   }
 }
 

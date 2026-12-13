@@ -83,7 +83,6 @@ export class VendorCliInstallation extends Context.Service<
 const DISPLAY_NAMES: Record<VendorCliInstallDriver, string> = {
   claudeAgent: "Claude Code",
   codex: "Codex",
-  antigravity: "Antigravity",
 };
 const SCRIPT_TIMEOUT = "15 minutes";
 const VERSION_TIMEOUT = "30 seconds";
@@ -159,7 +158,6 @@ export const make = Effect.fn("VendorCliInstallation.make")(function* (
   const states = {
     claudeAgent: yield* SubscriptionRef.make(idle("claudeAgent")),
     codex: yield* SubscriptionRef.make(idle("codex")),
-    antigravity: yield* SubscriptionRef.make(idle("antigravity")),
   } satisfies Record<VendorCliInstallDriver, SubscriptionRef.SubscriptionRef<ProviderInstallState>>;
   // The one install running per driver. While it runs, its operation is the driver's state.
   const running = new Map<

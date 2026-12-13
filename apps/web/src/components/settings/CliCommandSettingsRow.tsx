@@ -9,6 +9,7 @@ import {
 } from "~/state/desktopCliCommand";
 import { useEnvironmentQuery } from "~/state/query";
 import { Button } from "../ui/button";
+import { useAppBaseName } from "../../hooks/useAppBranding";
 import { m } from "../../i18n/messages";
 import { stackedThreadToast, toastManager } from "../ui/toast";
 import { SettingsRow } from "./settingsLayout";
@@ -55,6 +56,7 @@ export function useDesktopCliCommand() {
 
 export function CliCommandSettingsRow() {
   const searchableSetting = useSearchableSetting();
+  const appName = useAppBaseName();
   const { state, busy, run } = useDesktopCliCommand();
   const resolve = useMessages();
 
@@ -62,10 +64,10 @@ export function CliCommandSettingsRow() {
   const installed = state.installedPath !== null;
   const description = state.shadowedBy
     ? resolve(
-        msg`Another t3 at ${{ path: state.shadowedBy }} runs first in a new terminal. Remove it to use T3 Code's.`,
+        msg`Another t3 at ${{ path: state.shadowedBy }} runs first in a new terminal. Remove it to use ${{ appName }}'s.`,
       )
     : !installed
-      ? resolve(msg("Run T3 Code's CLI as `t3` from any terminal."))
+      ? resolve(msg`Run ${{ appName }}'s CLI as \`t3\` from any terminal.`)
       : state.onPath
         ? resolve(
             msg`Installed at ${{ path: state.installedPath }}. Open a new terminal to use it.`,

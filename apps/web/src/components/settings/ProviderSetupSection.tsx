@@ -7,8 +7,6 @@ import {
   type AtomCommandResult,
 } from "@t3tools/client-runtime/state/runtime";
 import {
-  ANTIGRAVITY_AUTH_METHODS,
-  type AntigravityAuthMethod,
   type EnvironmentId,
   type ProviderInstanceId,
   type ServerProvider,
@@ -32,27 +30,14 @@ interface ProviderSetupSectionProps {
   readonly instanceId: ProviderInstanceId;
   readonly provider: ServerProvider | undefined;
   readonly binaryPath?: string | undefined;
-  readonly authMethod?: AntigravityAuthMethod | undefined;
   readonly enabled: boolean;
   readonly readOnly: boolean;
   readonly onEnable: () => void;
-  // The name the user sees, such as "Antigravity" or "Claude Code".
   readonly displayName: string;
-  // Antigravity can also download a runtime T3 Code manages, next to a CLI on PATH.
   readonly managedRuntime?: boolean;
 }
 
-export function readAntigravityAuthMethod(config: unknown): AntigravityAuthMethod {
-  const value =
-    config !== null && typeof config === "object" && "authMethod" in config
-      ? config.authMethod
-      : undefined;
-  return (
-    ANTIGRAVITY_AUTH_METHODS.find((method) => method.value === value)?.value ?? "oauth-personal"
-  );
-}
-
-/** Install and sign-in for a provider that reports it can install itself, as Antigravity does. */
+/** Install and sign-in for a provider that reports it can install itself. */
 export function ProviderSetupSection(props: ProviderSetupSectionProps) {
   const gt = useGT();
   const name = props.displayName;
@@ -93,7 +78,6 @@ export function ProviderSetupSection(props: ProviderSetupSectionProps) {
           instanceId={props.instanceId}
           provider={props.provider}
           binaryPath={props.binaryPath}
-          authMethod={props.authMethod ?? "oauth-personal"}
           enabled={props.enabled}
           name={name}
           managedRuntime={props.managedRuntime ?? false}
@@ -117,7 +101,6 @@ function ProviderSetupActions({
   "environmentId" | "environmentLabel" | "instanceId" | "enabled" | "binaryPath"
 > & {
   readonly provider: ServerProvider;
-  readonly authMethod: AntigravityAuthMethod;
   readonly name: string;
   readonly managedRuntime: boolean;
 }) {

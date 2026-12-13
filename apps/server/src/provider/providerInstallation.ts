@@ -1,5 +1,4 @@
 import {
-  AntigravitySettings,
   ClaudeSettings,
   CodexSettings,
   ProviderDriverKind,
@@ -16,13 +15,11 @@ import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
 import * as FileSystem from "effect/FileSystem";
 import * as Path from "effect/Path";
-import * as Option from "effect/Option";
 import * as Schema from "effect/Schema";
 import * as Stream from "effect/Stream";
 
 import * as CodexInstallation from "./CodexInstallation.ts";
 import * as ServerSettings from "../serverSettings.ts";
-import * as AntigravityInstallation from "./AntigravityInstallation.ts";
 import { deriveProviderInstanceConfigMap } from "./ProviderInstanceRegistryHydration.ts";
 import * as ProviderInstanceRegistry from "./ProviderInstanceRegistry.ts";
 import * as ProviderRegistry from "./ProviderRegistry.ts";
@@ -32,15 +29,11 @@ import {
   withVendorCliInstallPath,
 } from "@t3tools/provider-core/server/instanceEnvironment";
 
-const ANTIGRAVITY = ProviderDriverKind.make("antigravity");
 const CODEX = ProviderDriverKind.make("codex");
 const CLAUDE = ProviderDriverKind.make("claudeAgent");
 const hasBinaryPath = Schema.is(Schema.Struct({ binaryPath: Schema.String }));
 const decodeCodexSettings = Schema.decodeUnknownEffect(CodexSettings);
-const decodeAntigravitySettings = Schema.decodeUnknownEffect(AntigravitySettings);
 const decodeClaudeSettings = Schema.decodeUnknownEffect(ClaudeSettings);
-const isTerminal = (state: ProviderInstallState) =>
-  state.phase === "succeeded" || state.phase === "failed" || state.phase === "cancelled";
 
 export class ProviderInstallation extends Context.Service<
   ProviderInstallation,
@@ -61,7 +54,6 @@ export class ProviderInstallation extends Context.Service<
 >()("t3/provider/providerInstallation") {}
 
 type InstallationError =
-  | AntigravityInstallation.AntigravityInstallationError
   | CodexInstallation.CodexInstallationError
   | VendorCliInstallation.VendorCliInstallationError;
 
@@ -79,7 +71,6 @@ interface InstallRoute {
 }
 
 const make = Effect.fn("makeProviderInstallation")(function* () {
-  const antigravityInstallation = yield* AntigravityInstallation.AntigravityInstallation;
   const codexInstallation = yield* CodexInstallation.CodexInstallation;
   const vendorInstallation = yield* VendorCliInstallation.VendorCliInstallation;
   const instances = yield* ProviderInstanceRegistry.ProviderInstanceRegistry;
@@ -130,69 +121,6 @@ const make = Effect.fn("makeProviderInstallation")(function* () {
     remove: undefined,
   });
 
-  // Google's script first, so `agy` lands on PATH like a manual install; the managed runtime
-  // when the script fails or its CLI cannot run here. Clients see one operation either way.
-  // A managed runtime that is already there keeps its own updates and reinstalls, and a compatible
-  // `agy` already on PATH means the user asked for the managed runtime (the script would stop there).
-  const antigravityRoute = (env: NodeJS.ProcessEnv): InstallRoute => {
-    const managed = managedRoute(antigravityInstallation);
-    const compatiblePath = antigravityInstallation.resolveCompatiblePath(env);
-    const vendorStart = vendorInstallation.start({
-      driver: "antigravity",
-      env,
-      verify: compatiblePath.pipe(
-        Effect.mapError(
-          (cause) =>
-            new VendorCliInstallation.VendorCliInstallationError({
-              driver: "antigravity",
-              operation: "verify",
-              detail: cause.detail,
-              cause,
-            }),
-        ),
-        Effect.filterOrFail(
-          (executable) => executable !== null,
-          () =>
-            new VendorCliInstallation.VendorCliInstallationError({
-              driver: "antigravity",
-              operation: "verify",
-              detail: "No compatible Antigravity CLI is on PATH.",
-            }),
-        ),
-      ),
-      fallback: antigravityInstallation,
-    });
-    return {
-      ...managed,
-      // A running vendor install owns the work, even after its fallback made a managed runtime.
-      start: Effect.all([
-        vendorInstallation.state("antigravity"),
-        antigravityInstallation.state,
-      ]).pipe(
-        Effect.flatMap(([vendor, runtime]) => {
-          if (vendor.phase !== "idle" && !isTerminal(vendor)) return vendorStart;
-          if (runtime.canRemove) return managed.start;
-          return compatiblePath.pipe(
-            Effect.orElseSucceed(() => null),
-            Effect.flatMap((executable) => (executable === null ? vendorStart : managed.start)),
-          );
-        }),
-      ),
-      // The vendor service refuses only ids it does not own (running or current).
-      cancel: (operationId) =>
-        vendorInstallation.cancel("antigravity", operationId).pipe(
-          Effect.catchTags({
-            VendorCliInstallationError: () => antigravityInstallation.cancel(operationId),
-          }),
-        ),
-      // The vendor operation is the newest news until the managed state changes and sets it to idle.
-      changes: Stream.zipLatest(
-        vendorInstallation.changes("antigravity"),
-        antigravityInstallation.changes,
-      ).pipe(Stream.map(([vendor, runtime]) => (vendor.phase === "idle" ? runtime : vendor))),
-    };
-  };
-
   const requireRoute = Effect.fn("ProviderInstallation.requireRoute")(function* (
     instanceId: ProviderInstanceId,
     operation: string,
@@ -200,7 +128,7 @@ const make = Effect.fn("makeProviderInstallation")(function* () {
   ) {
     const instance = yield* instances.getInstance(instanceId);
     const driver = instance?.driverKind;
-    if (driver !== ANTIGRAVITY && driver !== CODEX && driver !== CLAUDE) {
+    if (driver !== CODEX && driver !== CLAUDE) {
       return yield* new ProviderSetupError({
         instanceId,
         operation,
@@ -239,44 +167,18 @@ const make = Effect.fn("makeProviderInstallation")(function* () {
         ? { driver, route: managedRoute(codexInstallation) }
         : { driver, route: vendorRoute("codex", env) };
     }
-    if (driver === CLAUDE) {
-      const config = yield* decodeClaudeSettings(entry?.config ?? {}).pipe(
-        Effect.mapError(invalidConfig),
-      );
-      const binaryPath = config.binaryPath.trim();
-      if (refuseCustomExecutable && binaryPath && binaryPath !== "claude") {
-        return yield* customExecutable();
-      }
-      return { driver, route: vendorRoute("claudeAgent", env) };
-    }
-    const config = yield* decodeAntigravitySettings(entry?.config ?? {}).pipe(
+    const config = yield* decodeClaudeSettings(entry?.config ?? {}).pipe(
       Effect.mapError(invalidConfig),
     );
-    if (refuseCustomExecutable && config.binaryPath) return yield* customExecutable();
-    return { driver, route: antigravityRoute(env) };
+    const binaryPath = config.binaryPath.trim();
+    if (refuseCustomExecutable && binaryPath && binaryPath !== "claude") {
+      return yield* customExecutable();
+    }
+    return { driver, route: vendorRoute("claudeAgent", env) };
   });
 
   const failure = (instanceId: ProviderInstanceId) => (error: InstallationError) =>
     new ProviderSetupError({ instanceId, operation: error.operation, detail: error.detail });
-
-  // Every instance without a custom executable runs the one managed runtime, so an install
-  // replaces the runtime behind all of their model lists, not only the instance that asked.
-  const checkManagedRuntimeInstances = Effect.fn(
-    "ProviderInstallation.checkManagedRuntimeInstances",
-  )(function* () {
-    const entries = deriveProviderInstanceConfigMap(yield* settings.getSettings);
-    for (const instance of yield* instances.listInstances) {
-      if (instance.driverKind !== ANTIGRAVITY || !instance.enabled || !instance.refreshModels) {
-        continue;
-      }
-      const config = yield* decodeAntigravitySettings(
-        entries[instance.instanceId]?.config ?? {},
-      ).pipe(Effect.option);
-      if (Option.isNone(config) || config.value.binaryPath) continue;
-      yield* instance.refreshModels().pipe(Effect.ignore({ log: true }));
-      yield* providers.refreshInstance(instance.instanceId);
-    }
-  });
 
   const refreshDriverInstances = Effect.fn("ProviderInstallation.refreshDriverInstances")(
     function* (driver: ProviderDriverKind) {
@@ -295,21 +197,6 @@ const make = Effect.fn("makeProviderInstallation")(function* () {
       Stream.changesWith((previous, next) => previous.operationId === next.operationId),
     );
 
-  // Watched for the server's lifetime: the provider update flow starts installs too, and one
-  // can finish while every client is disconnected. An operation is checked once.
-  yield* antigravityInstallation.changes.pipe(
-    succeededOnce,
-    Stream.runForEach(() => checkManagedRuntimeInstances().pipe(Effect.ignore({ log: true }))),
-    Effect.forkIn(scope),
-  );
-  // A vendor script finished: re-probe so instances report the new CLI without a restart. A
-  // managed fallback for Antigravity is already covered by the watch above.
-  yield* vendorInstallation.changes("antigravity").pipe(
-    succeededOnce,
-    Stream.filter((state) => state.source === "local"),
-    Stream.runForEach(() => checkManagedRuntimeInstances().pipe(Effect.ignore({ log: true }))),
-    Effect.forkIn(scope),
-  );
   for (const [vendorDriver, driver] of [
     ["claudeAgent", CLAUDE],
     ["codex", CODEX],

@@ -50,28 +50,9 @@ import {
   type ServerProviderDraft,
 } from "@t3tools/provider-core/server/snapshotProbe";
 import { expandHomePath } from "@t3tools/provider-core/server/pathExpansion";
-import { makeUnavailableUsageLimits } from "@t3tools/provider-core/server/usageLimits";
-import {
-  codexRateLimitsFailureMessage,
-  codexRateLimitsToLimits,
-  type CodexRateLimitSnapshot,
-  type CodexResetCreditsSummary,
-} from "./codexUsageLimits.ts";
 import * as HostProcess from "@t3tools/shared/HostProcess";
 import packageJson from "../../package.json" with { type: "json" };
 const isCodexAppServerSpawnError = Schema.is(CodexErrors.CodexAppServerSpawnError);
-
-type CodexRateLimitsProbe =
-  | {
-      readonly snapshot: CodexRateLimitSnapshot;
-      readonly rateLimitsByLimitId?:
-        | Readonly<Record<string, CodexRateLimitSnapshot>>
-        | null
-        | undefined;
-      readonly resetCredits: CodexResetCreditsSummary | null | undefined;
-      readonly accountId?: string | null | undefined;
-    }
-  | { readonly failure: string };
 
 const CodexRoutingConfig = Schema.Struct({
   model_provider: Schema.optionalKey(Schema.NullOr(Schema.String)),
@@ -157,8 +138,6 @@ const CODEX_PRESENTATION = {
 export interface CodexAppServerProviderSnapshot {
   readonly account: CodexSchema.V2GetAccountResponse;
   readonly endpoint?: string | undefined;
-  readonly nativeUsage?: boolean;
-  readonly rateLimits?: CodexRateLimitsProbe;
   readonly version: string | undefined;
   readonly models: ReadonlyArray<ServerProviderModel> | undefined;
   readonly serviceTier?: string | undefined;
@@ -195,18 +174,13 @@ function reasoningEffortLabel(reasoningEffort: string): string {
   return REASONING_EFFORT_LABELS[reasoningEffort] ?? reasoningEffort;
 }
 
-function codexAccountAuthLabel(
-  account: CodexSchema.V2GetAccountResponse["account"],
-  usagePlanType: string | null | undefined,
-) {
+function codexAccountAuthLabel(account: CodexSchema.V2GetAccountResponse["account"]) {
   if (!account) return undefined;
   if (account.type === "apiKey") return "OpenAI API Key";
   if (account.type === "amazonBedrock") return "Amazon Bedrock";
   if (account.type === "gcp") return "Google Cloud Vertex AI";
   if (account.type !== "chatgpt") return undefined;
-  // account/read takes the plan from the cached login token; the usage read asks the backend.
-  const usageLabel = usagePlanType === "unknown" ? undefined : codexPlanLabel(usagePlanType);
-  return usageLabel ?? codexPlanLabel(account.planType);
+  return codexPlanLabel(account.planType);
 }
 
 export function codexPlanLabel(planType: string | null | undefined): string | undefined {
@@ -705,30 +679,6 @@ const stopCodexAfterStartupWork = (pid: number, processScope: Scope.Closeable) =
     Effect.ensuring(Scope.close(processScope, Exit.void)),
   );
 
-// Usage is an enrichment: a failure or a slow answer degrades to "no usage this
-// probe" rather than costing the account and models.
-const readCodexRateLimits = (
-  client: CodexClient.CodexAppServerClient["Service"],
-  deadlineMs: number,
-) =>
-  withCodexDiscoveryDeadline(client.request("account/rateLimits/read", null), deadlineMs).pipe(
-    Effect.map((response): CodexRateLimitsProbe =>
-      response
-        ? {
-            snapshot: response.rateLimits,
-            rateLimitsByLimitId: response.rateLimitsByLimitId,
-            resetCredits: response.rateLimitResetCredits,
-            accountId: response.accountId,
-          }
-        : { failure: "Codex did not answer the usage request." },
-    ),
-    Effect.catch((error) =>
-      Effect.logDebug("Codex rate-limit read failed.", { cause: error }).pipe(
-        Effect.as<CodexRateLimitsProbe>({ failure: codexRateLimitsFailureMessage(error) }),
-      ),
-    ),
-  );
-
 const probeCodexAppServerProvider = Effect.fn("probeCodexAppServerProvider")(function* (input: {
   readonly probeTimeoutMs: number;
   readonly binaryPath: string;
@@ -736,7 +686,6 @@ const probeCodexAppServerProvider = Effect.fn("probeCodexAppServerProvider")(fun
   readonly launchArgs?: string;
   readonly cwd: string;
   readonly environment?: NodeJS.ProcessEnv;
-  readonly skipNativeUsage?: boolean;
 }) {
   const spawnedAtMs = DateTime.toEpochMillis(yield* DateTime.now);
   const spawner = yield* ChildProcessSpawner.ChildProcessSpawner;
@@ -771,7 +720,7 @@ const probeCodexAppServerProvider = Effect.fn("probeCodexAppServerProvider")(fun
 
   // Optional discovery must finish before the outer timeout can discard the account result.
   const deadlineMs = spawnedAtMs + input.probeTimeoutMs - CODEX_DISCOVERY_MARGIN_MS;
-  const [skillsResponse, models, { config, nativeUsage, rateLimits }] = yield* Effect.all(
+  const [skillsResponse, models, config] = yield* Effect.all(
     [
       withCodexDiscoveryDeadline(client.request("skills/list", { cwds: [input.cwd] }), deadlineMs),
       accountResponse.account?.type === "chatgpt"
@@ -789,23 +738,7 @@ const probeCodexAppServerProvider = Effect.fn("probeCodexAppServerProvider")(fun
         CODEX_CONFIG_PROBE_TIMEOUT_MS,
       ).pipe(
         Effect.catch(() => Effect.logDebug("Codex config read failed.").pipe(Effect.as(undefined))),
-        Effect.flatMap((config) => {
-          // Only a confirmed native route may probe or publish the login's quota.
-          const nativeUsage =
-            !input.skipNativeUsage &&
-            config !== undefined &&
-            codexRoutesSpendNativeQuota(accountResponse, config.config);
-          const readUsage: Effect.Effect<CodexRateLimitsProbe | undefined> = nativeUsage
-            ? readCodexRateLimits(client, deadlineMs)
-            : Effect.undefined;
-          return readUsage.pipe(
-            Effect.map((rateLimits) => ({
-              config: config?.config,
-              nativeUsage,
-              rateLimits,
-            })),
-          );
-        }),
+        Effect.map((response) => response?.config),
       ),
     ],
     { concurrency: "unbounded" },
@@ -815,8 +748,6 @@ const probeCodexAppServerProvider = Effect.fn("probeCodexAppServerProvider")(fun
   return {
     account: accountResponse,
     endpoint: config ? codexCustomEndpoint(config) : undefined,
-    nativeUsage,
-    ...(rateLimits ? { rateLimits } : {}),
     version,
     models,
     serviceTier: config?.service_tier ?? undefined,
@@ -968,113 +899,6 @@ export const makeCodexSkillsProbe = Effect.fn("makeCodexSkillsProbe")(function* 
   });
 });
 
-export const probeCodexUsageLimits = Effect.fn("probeCodexUsageLimits")(function* (input: {
-  readonly helper: Effect.Success<ReturnType<typeof makeCodexAppServerHelper>>;
-  readonly codexSettings: CodexSettings;
-  readonly environment?: NodeJS.ProcessEnv;
-}) {
-  const checkedAt = DateTime.formatIso(yield* DateTime.now);
-  if (!input.codexSettings.enabled) return undefined;
-  const resolvedEnvironment = providerProbeEnvironment(input.environment ?? process.env);
-  const probeTimeoutMs = resolveProviderProbeTimeoutMs(
-    "codex",
-    CODEX_AUTH_PROBE_TIMEOUT_MS,
-    resolvedEnvironment,
-  );
-  const startedAtMs = DateTime.toEpochMillis(yield* DateTime.now);
-  const deadlineMs = startedAtMs + probeTimeoutMs - CODEX_DISCOVERY_MARGIN_MS;
-  const launch = {
-    binaryPath: input.codexSettings.binaryPath,
-    homePath: input.codexSettings.homePath,
-    launchArgs: resolveCodexLaunchArgs(input.codexSettings.launchArgs, resolvedEnvironment),
-    environment: resolvedEnvironment,
-  };
-  return yield* input.helper
-    .withClient(launch, (client) =>
-      Effect.gen(function* () {
-        const [accountResponse, configResponse] = yield* Effect.all(
-          [
-            client.request("account/read", {}),
-            withCodexDiscoveryDeadline(
-              client.request("config/read", { includeLayers: false }),
-              deadlineMs,
-              CODEX_CONFIG_PROBE_TIMEOUT_MS,
-            ).pipe(Effect.orElseSucceed(() => undefined)),
-          ],
-          { concurrency: 2 },
-        );
-        if (!accountResponse.account && accountResponse.requiresOpenaiAuth) {
-          return undefined;
-        }
-        const email = codexAccountEmail(accountResponse.account);
-        const baseAuth = email ? { email } : undefined;
-        if (configResponse === undefined) {
-          return {
-            usageLimits: makeUnavailableUsageLimits({
-              checkedAt,
-              reason: "probeFailed",
-              message: "Codex did not answer the config request.",
-            }),
-            ...(baseAuth ? { auth: baseAuth } : {}),
-          };
-        }
-        if (!codexRoutesSpendNativeQuota(accountResponse, configResponse.config)) {
-          return {
-            usageLimits: makeUnavailableUsageLimits({ checkedAt, reason: "unsupported" }),
-            ...(baseAuth ? { auth: baseAuth } : {}),
-          };
-        }
-        const rateLimits = yield* readCodexRateLimits(client, deadlineMs);
-        if ("failure" in rateLimits) {
-          return {
-            usageLimits: makeUnavailableUsageLimits({
-              checkedAt,
-              reason: "probeFailed",
-              message: rateLimits.failure,
-            }),
-            ...(baseAuth ? { auth: baseAuth } : {}),
-          };
-        }
-        const workspaceId = rateLimits.accountId?.trim() || undefined;
-        const label = codexAccountAuthLabel(accountResponse.account, rateLimits.snapshot.planType);
-        return {
-          usageLimits: codexRateLimitsToLimits({
-            snapshot: rateLimits.snapshot,
-            rateLimitsByLimitId: rateLimits.rateLimitsByLimitId,
-            resetCredits: rateLimits.resetCredits,
-            checkedAt,
-          }),
-          auth: {
-            ...(email ? { email } : {}),
-            ...(workspaceId ? { workspaceId } : {}),
-            ...(label ? { label } : {}),
-          },
-        };
-      }),
-    )
-    .pipe(
-      Effect.timeoutOption(Duration.millis(probeTimeoutMs)),
-      Effect.map(
-        Option.getOrElse(() =>
-          makeUnavailableUsageLimits({
-            checkedAt,
-            reason: "probeFailed",
-            message: "Codex did not answer the usage request.",
-          }),
-        ),
-      ),
-      Effect.catch((error) =>
-        Effect.succeed(
-          makeUnavailableUsageLimits({
-            checkedAt,
-            reason: "probeFailed",
-            message: codexRateLimitsFailureMessage(error),
-          }),
-        ),
-      ),
-    );
-});
-
 const emptyCodexModelsFromSettings = (codexSettings: CodexSettings): ServerProvider["models"] =>
   appendCustomCodexModels([], codexSettings.customModels);
 
@@ -1135,26 +959,20 @@ const makePendingCodexProvider = Effect.fn("CodexProvider.makePendingCodexProvid
 const quotePath = Schema.encodeSync(Schema.fromJsonString(Schema.String));
 
 function accountProbeStatus(
-  { account, rateLimits }: CodexAppServerProviderSnapshot,
+  { account }: CodexAppServerProviderSnapshot,
   codexHome: string | undefined,
 ): {
   readonly status: Exclude<ServerProviderState, "disabled">;
   readonly auth: ServerProvider["auth"];
   readonly message?: string;
 } {
-  const authLabel = codexAccountAuthLabel(
-    account.account,
-    rateLimits && "snapshot" in rateLimits ? rateLimits.snapshot.planType : undefined,
-  );
+  const authLabel = codexAccountAuthLabel(account.account);
   const authEmail = codexAccountEmail(account.account);
-  const workspaceId =
-    rateLimits && "accountId" in rateLimits ? rateLimits.accountId?.trim() : undefined;
   const auth = {
     status: account.account ? ("authenticated" as const) : ("unknown" as const),
     ...(account.account?.type ? { type: account.account?.type } : {}),
     ...(authLabel ? { label: authLabel } : {}),
     ...(authEmail ? { email: authEmail } : {}),
-    ...(workspaceId ? { workspaceId } : {}),
   } satisfies ServerProvider["auth"];
 
   if (account.account) {
@@ -1183,7 +1001,6 @@ export const checkCodexProviderStatus = Effect.fn("checkCodexProviderStatus")(fu
     readonly launchArgs?: string;
     readonly cwd: string;
     readonly environment?: NodeJS.ProcessEnv;
-    readonly skipNativeUsage?: boolean;
   }) => Effect.Effect<
     CodexAppServerProviderSnapshot,
     CodexErrors.CodexAppServerError,
@@ -1229,7 +1046,6 @@ export const checkCodexProviderStatus = Effect.fn("checkCodexProviderStatus")(fu
     launchArgs: resolveCodexLaunchArgs(codexSettings.launchArgs, resolvedEnvironment),
     cwd: process.cwd(),
     environment: resolvedEnvironment,
-    ...(managedAuth ? { skipNativeUsage: true } : {}),
   }).pipe(
     // Process teardown can outlast the work budget without discarding a completed snapshot.
     Effect.timeoutOption(Duration.millis(probeTimeoutMs)),
@@ -1297,23 +1113,6 @@ export const checkCodexProviderStatus = Effect.fn("checkCodexProviderStatus")(fu
           ? expandHomePath(codexSettings.homePath, yield* HostProcess.HomeDirectory)
           : undefined,
       );
-  // Sign-in guidance still applies when Codex itself says it needs an OpenAI login.
-  const usageLimits =
-    !snapshot.nativeUsage && !accountStatus.message
-      ? makeUnavailableUsageLimits({ checkedAt, reason: "unsupported" })
-      : snapshot.rateLimits === undefined || "failure" in snapshot.rateLimits
-        ? makeUnavailableUsageLimits({
-            checkedAt,
-            reason: "probeFailed",
-            ...(accountStatus.message ? { message: accountStatus.message } : {}),
-            ...(snapshot.rateLimits ? { message: snapshot.rateLimits.failure } : {}),
-          })
-        : codexRateLimitsToLimits({
-            snapshot: snapshot.rateLimits.snapshot,
-            rateLimitsByLimitId: snapshot.rateLimits.rateLimitsByLimitId,
-            resetCredits: snapshot.rateLimits.resetCredits,
-            checkedAt,
-          });
 
   return buildServerProvider({
     presentation: CODEX_PRESENTATION,
@@ -1339,7 +1138,6 @@ export const checkCodexProviderStatus = Effect.fn("checkCodexProviderStatus")(fu
         : snapshot.models === undefined
           ? { message: "Codex did not return its model catalog in time." }
           : {}),
-      ...(managedAuth ? {} : { usageLimits }),
     },
   });
 });

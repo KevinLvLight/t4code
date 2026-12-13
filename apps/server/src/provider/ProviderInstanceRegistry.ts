@@ -378,7 +378,6 @@ const buildEntry = Effect.fn("ProviderInstanceRegistry.buildEntry")(function* <R
   }
 
   const childScope = yield* Scope.fork(parentScope);
-  let usageAccess = entry.usageAccess === "allowed";
 
   const createResult = yield* driver
     .create({
@@ -387,7 +386,6 @@ const buildEntry = Effect.fn("ProviderInstanceRegistry.buildEntry")(function* <R
       accentColor: entry.accentColor,
       environment: secrets.environment,
       enabled,
-      usageAccess: Effect.sync(() => usageAccess),
       config:
         secrets.config.length === 0
           ? typedConfig
@@ -428,7 +426,6 @@ const buildEntry = Effect.fn("ProviderInstanceRegistry.buildEntry")(function* <R
   );
   const setLiveEntry = (next: ProviderInstanceConfig) => {
     setPresentation(next);
-    usageAccess = next.usageAccess === "allowed";
   };
   return {
     kind: "live" as const,
@@ -531,14 +528,6 @@ const makeReconcile = <R>(input: {
             existing.setPresentation(entry);
             builtEntries.set(instanceId, { ...existing, entry });
             presentationChanged = true;
-            if (existing.entry.usageAccess !== entry.usageAccess) {
-              const { snapshot } = existing.instance;
-              // The user changed access, so read now instead of waiting out a provider's interval.
-              yield* (snapshot.refreshUsage?.({ fresh: true }) ?? snapshot.refresh).pipe(
-                Effect.ignore,
-                Effect.forkIn(existing.scope),
-              );
-            }
           }
           continue;
         }

@@ -39,6 +39,7 @@ import { MoreVertical, Plus as PlusIcon } from "lucide-react";
 import * as Schema from "effect/Schema";
 import { useRef, useState } from "react";
 import { msg, T, useGT, useMessages, Var, type Msg } from "gt-react";
+import { useAppBaseName } from "../../hooks/useAppBranding";
 import { m as resolveNow, type MessageResolver } from "../../i18n/messages";
 
 import { ScreenRotationIcon } from "~/browser/ScreenRotationIcon";
@@ -679,15 +680,18 @@ function BrowserRecordingFrameRateSetting({ disabled }: { readonly disabled: boo
 
 const LINK_TARGET_LABELS: Readonly<Record<BrowserLinkTarget, string>> = {
   system: msg("Your default browser"),
-  app: "T3 Code",
+  app: "",
 };
 
 function BrowserLinkTargetSetting({ disabled }: { readonly disabled: boolean }) {
   const searchableSetting = useSearchableSetting();
   const gt = useGT();
+  const appName = useAppBaseName();
   const m = useMessages();
   const linkTarget = useClientSettings((settings) => settings.browserLinkTarget);
   const updateSettings = useUpdateScopedSettings();
+  const labelFor = (target: BrowserLinkTarget) =>
+    target === "app" ? appName : m(LINK_TARGET_LABELS[target]);
 
   return (
     <SettingsRow
@@ -713,12 +717,12 @@ function BrowserLinkTargetSetting({ disabled }: { readonly disabled: boolean }) 
           }}
         >
           <SelectTrigger size="sm" className="w-full sm:w-40" aria-label={gt`Open links in`}>
-            <SelectValue>{m(LINK_TARGET_LABELS[linkTarget])}</SelectValue>
+            <SelectValue>{labelFor(linkTarget)}</SelectValue>
           </SelectTrigger>
           <SelectPopup align="end" alignItemWithTrigger={false}>
             {(Object.keys(LINK_TARGET_LABELS) as ReadonlyArray<BrowserLinkTarget>).map((target) => (
               <SelectItem hideIndicator key={target} value={target}>
-                {m(LINK_TARGET_LABELS[target])}
+                {labelFor(target)}
               </SelectItem>
             ))}
           </SelectPopup>
@@ -821,17 +825,18 @@ function BrowserSearchEngineSetting() {
 export function PullRequestLinksOpenInAppSetting() {
   const searchableSetting = useSearchableSetting();
   const gt = useGT();
+  const appName = useAppBaseName();
   const openInApp = useClientSettings((settings) => settings.pullRequestLinksOpenInApp);
   const updateSettings = useUpdatePrimarySettings();
 
   return (
     <SettingsRow
       {...searchableSetting("pull-request-links-open-in-app")}
-      description={gt`Clicking a pull request link opens it in T3 Code. Turn off to open pull request links like any other link, on your git host.`}
+      description={gt`Clicking a pull request link opens it in ${{ appName }}. Turn off to open pull request links like any other link, on your git host.`}
       resetAction={
         openInApp ? null : (
           <SettingResetButton
-            ariaLabel={gt`Reset open pull requests in T3 Code to default`}
+            ariaLabel={gt`Reset open pull requests in ${{ appName }} to default`}
             onClick={() => updateSettings({ pullRequestLinksOpenInApp: true })}
           />
         )
@@ -842,7 +847,7 @@ export function PullRequestLinksOpenInAppSetting() {
           onCheckedChange={(checked) =>
             updateSettings({ pullRequestLinksOpenInApp: Boolean(checked) })
           }
-          aria-label={gt`Open pull requests in T3 Code`}
+          aria-label={gt`Open pull requests in ${{ appName }}`}
         />
       }
     />

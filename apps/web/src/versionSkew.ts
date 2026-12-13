@@ -10,6 +10,7 @@ import * as Schema from "effect/Schema";
 import { msg } from "gt-react";
 
 import { APP_VERSION } from "./branding";
+import { getAppBaseName } from "./hooks/useAppBranding";
 import { getLocalStorageItem, setLocalStorageItem } from "./hooks/useLocalStorage";
 import { m, type MessageResolver } from "./i18n/messages";
 
@@ -77,7 +78,7 @@ export function resolveVersionMismatch(
     clientVersion: normalizedClientVersion,
     serverVersion: normalizedServerVersion,
     hint: resolve(
-      msg("Version mismatch. Try syncing the client and server to the same T3 Code version."),
+      msg`Version mismatch. Try syncing the client and server to the same ${{ appName: getAppBaseName() }} version.`,
     ),
   };
 }

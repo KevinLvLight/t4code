@@ -8,7 +8,8 @@ import {
 import { parseThreadLinkPrompt } from "@t3tools/shared/promptLinksCopy";
 import { useLocation } from "@tanstack/react-router";
 import * as Schema from "effect/Schema";
-import { msg, T, useGT, useMessages, plural, part } from "gt-react";
+import { msg, T, useGT, useMessages, plural, part, Var } from "gt-react";
+import { getAppBaseName, useAppBaseName } from "~/hooks/useAppBranding";
 import { type ReactNode, useEffect, useRef, useState } from "react";
 
 import { useFormattingLocale } from "../../i18n/I18nProvider";
@@ -54,7 +55,7 @@ function summarize(
           ? {
               title: resolve(msg("Open this thread")),
               description: resolve(
-                msg("It opens in T3 Code if you're connected to the machine it runs on."),
+                msg`It opens in ${{ appName: getAppBaseName() }} if you're connected to the machine it runs on.`,
               ),
               prompt: null,
               details: [],
@@ -143,6 +144,7 @@ function HostedPromptLinkLanding({
   readonly onChoose: (choice: "app" | "browser", remember: boolean) => void;
 }) {
   const gt = useGT();
+  const appName = useAppBaseName();
   const m = useMessages();
   const locale = useFormattingLocale();
   const summary = summarize(appPath, m, locale);
@@ -179,8 +181,8 @@ function HostedPromptLinkLanding({
             {gt`${plural(
               { count: prompt.hiddenCharacters },
               {
-                one: part`T3 Code removed ${{ count: prompt.hiddenCharacters }} hidden character. Read the prompt before you send it.`,
-                other: part`T3 Code removed ${{ count: prompt.hiddenCharacters }} hidden characters. Read the prompt before you send it.`,
+                one: part`${{ appName }} removed ${{ count: prompt.hiddenCharacters }} hidden character. Read the prompt before you send it.`,
+                other: part`${{ appName }} removed ${{ count: prompt.hiddenCharacters }} hidden characters. Read the prompt before you send it.`,
               },
             )}`}
           </AlertDescription>
@@ -204,7 +206,9 @@ function HostedPromptLinkLanding({
           </Button>
         ) : null}
         <Button variant="ghost" render={<a href={DESKTOP_DOWNLOAD_URL} />}>
-          <T>Get T3 Code</T>
+          <T>
+            Get <Var>{appName}</Var>
+          </T>
         </Button>
       </div>
       <label className="mt-4 flex items-center gap-2 text-sm text-muted-foreground">

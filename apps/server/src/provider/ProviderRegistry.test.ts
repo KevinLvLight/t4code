@@ -52,14 +52,10 @@ import {
 import { BUNDLED_CLAUDE_MODEL_CATALOG } from "./ClaudeModelCatalog.ts";
 import { checkClaudeProviderStatus, probeClaudeWorkspaceSnapshot } from "./ClaudeProvider.ts";
 import * as BackgroundPolicy from "../background/BackgroundPolicy.ts";
-import * as AntigravityInstallation from "./AntigravityInstallation.ts";
 import * as ModelManifest from "./ModelManifest.ts";
 import { applyProviderCompatibility } from "./providerCompatibility.ts";
-import * as ResetCreditCoordinator from "./resetCreditCoordinator.ts";
 import * as ProviderLatestVersions from "@t3tools/provider-core/server/ProviderLatestVersions";
 import * as McpProviderSessions from "@t3tools/provider-core/server/McpProviderSessions";
-import * as OpenCodeRuntime from "@t3tools/provider-opencode/server/OpenCodeRuntime";
-import * as OpenCodeServerLedger from "@t3tools/provider-opencode/server/OpenCodeServerLedger";
 import * as ProviderEventLoggers from "@t3tools/provider-core/server/ProviderEventLoggers";
 import * as ProviderInstallationGate from "./ProviderInstallationGate.ts";
 import * as ProviderInstanceRegistryHydration from "./ProviderInstanceRegistryHydration.ts";
@@ -198,7 +194,6 @@ const makeWorkspaceRescanHarness = Effect.gen(function* () {
         getSnapshot: Effect.succeed(provider),
         refresh: Effect.succeed(provider),
         streamChanges: Stream.empty,
-        applyUsageLimits: () => Effect.void,
       },
       // A pull-based stream pulls the next report only after the registry queued the last.
       workspaceRescans: Stream.fromQueue(rescans).pipe(
@@ -530,7 +525,6 @@ const buildRegistryOverSnapshot = Effect.fn("buildRegistryOverSnapshot")(functio
       getSnapshot: Ref.get(snapshot),
       refresh: Ref.get(snapshot),
       streamChanges: Stream.empty,
-      applyUsageLimits: () => Effect.void,
     },
     orchestrationAdapter: {} as ProviderInstance["orchestrationAdapter"],
     textGeneration: {} as ProviderInstance["textGeneration"],
@@ -666,11 +660,6 @@ it.layer(
           status.message,
           "Codex CLI is not signed in. Sign in from Codex's provider settings, or run `codex login`.",
         );
-        assert.deepStrictEqual(status.usageLimits?.unavailable, {
-          reason: "probeFailed",
-          message:
-            "Codex CLI is not signed in. Sign in from Codex's provider settings, or run `codex login`.",
-        });
       }),
     );
 
@@ -1517,7 +1506,6 @@ it.layer(
                     return checked;
                   }),
                   streamChanges: Stream.empty,
-                  applyUsageLimits: () => Effect.void,
                 },
                 orchestrationAdapter: {} as ProviderInstance["orchestrationAdapter"],
                 textGeneration: {} as ProviderInstance["textGeneration"],
@@ -1679,7 +1667,6 @@ it.layer(
                 Effect.tap((provider) => Ref.set(currentProvider, provider)),
               ),
               streamChanges: Stream.empty,
-              applyUsageLimits: () => Effect.void,
             },
             orchestrationAdapter: {} as ProviderInstance["orchestrationAdapter"],
             textGeneration: {} as ProviderInstance["textGeneration"],
@@ -1785,7 +1772,6 @@ it.layer(
               isAwaitingFirstCheck: Effect.succeed(false),
               refresh: Effect.succeed(failedProvider),
               streamChanges: Stream.empty,
-              applyUsageLimits: () => Effect.void,
             },
             orchestrationAdapter: {} as ProviderInstance["orchestrationAdapter"],
             textGeneration: {} as ProviderInstance["textGeneration"],
@@ -2020,7 +2006,6 @@ it.layer(
             const invalidations = yield* Ref.make(0);
             const probes = yield* Ref.make(0);
             const maintenanceReads = yield* Ref.make<ReadonlyArray<boolean | "afterUpdate">>([]);
-            const usageReads = yield* Ref.make<ReadonlyArray<boolean>>([]);
             const instance = {
               instanceId,
               driverKind: driver,
@@ -2044,17 +2029,7 @@ it.layer(
                 refresh: Ref.update(probes, (count) => count + 1).pipe(
                   Effect.andThen(Ref.get(snapshotRef)),
                 ),
-                refreshUsage: (options) =>
-                  Ref.update(usageReads, (reads) => [...reads, options?.fresh === true]).pipe(
-                    Effect.andThen(
-                      Ref.update(snapshotRef, (current) => ({
-                        ...current,
-                        usageLimits: { checkedAt: "2026-06-10T00:05:00.000Z", windows: [] },
-                      })),
-                    ),
-                  ),
                 streamChanges: Stream.empty,
-                applyUsageLimits: () => Effect.void,
               },
               invalidateCaches: Ref.update(invalidations, (count) => count + 1).pipe(
                 Effect.andThen(
@@ -2079,8 +2054,7 @@ it.layer(
               textGeneration: {} as ProviderInstance["textGeneration"],
             } satisfies ProviderInstance;
             const takeMaintenanceReads = Ref.getAndSet(maintenanceReads, []);
-            const takeUsageReads = Ref.getAndSet(usageReads, []);
-            return { instance, invalidations, probes, takeMaintenanceReads, takeUsageReads };
+            return { instance, invalidations, probes, takeMaintenanceReads };
           });
         const first = yield* makeInstance("codex_first");
         const second = yield* makeInstance("codex_second");
@@ -2164,23 +2138,6 @@ it.layer(
           // A changed manifest also rechecks latest CLI versions.
           assert.strictEqual(yield* readCachedVersion("codex_second-package", "3.0.0"), "3.0.0");
 
-          // A limits refresh updates limits directly and skips full probes and maintenance checks.
-          const probesBeforeLimits = yield* Ref.get(first.probes);
-          yield* first.takeMaintenanceReads;
-          yield* registry.refreshUsageLimits();
-          assert.strictEqual(yield* Ref.get(first.probes), probesBeforeLimits);
-          assert.deepStrictEqual(yield* first.takeMaintenanceReads, []);
-          const refreshedFirst = (yield* registry.getProviders).find(
-            (entry) => entry.instanceId === first.instance.instanceId,
-          );
-          assert.strictEqual(refreshedFirst?.usageLimits?.checkedAt, "2026-06-10T00:05:00.000Z");
-          // Only a user's refresh lets providers skip their read interval.
-          assert.deepStrictEqual(yield* first.takeUsageReads, [false]);
-          yield* registry.refreshUsageLimits(undefined, { fresh: true });
-          yield* registry.refreshUsageLimits(second.instance.instanceId, { fresh: true });
-          assert.deepStrictEqual(yield* first.takeUsageReads, [true]);
-          assert.deepStrictEqual(yield* second.takeUsageReads, [false, true, true]);
-
           yield* first.takeMaintenanceReads;
           yield* Ref.set(updateEvents, []);
           yield* registry.refreshAfterUpdate(first.instance.driverKind, first.instance.instanceId);
@@ -2262,7 +2219,6 @@ it.layer(
               getSnapshot: Effect.succeed(provider),
               refresh: Effect.succeed(provider),
               streamChanges: Stream.empty,
-              applyUsageLimits: () => Effect.void,
             },
             snapshotForCwd: () =>
               Ref.update(scans, (count) => count + 1).pipe(
@@ -2381,8 +2337,7 @@ it.layer(
                 getSnapshot: Effect.succeed(provider),
                 refresh: Effect.succeed(provider),
                 streamChanges: Stream.empty,
-                applyUsageLimits: () => Effect.void,
-              },
+                },
               orchestrationAdapter: {} as ProviderInstance["orchestrationAdapter"],
               textGeneration: {} as ProviderInstance["textGeneration"],
             };
@@ -2486,7 +2441,6 @@ it.layer(
             getSnapshot: Effect.succeed(provider),
             refresh: Effect.succeed(provider),
             streamChanges: Stream.empty,
-            applyUsageLimits: () => Effect.void,
           },
           snapshotForCwd: (directory) =>
             Ref.update(scannedDirectories, (directories) => [...directories, directory]).pipe(
@@ -2595,7 +2549,6 @@ it.layer(
                 return next;
               }),
               streamChanges: Stream.empty,
-              applyUsageLimits: () => Effect.void,
             },
             orchestrationAdapter: {} as ProviderInstance["orchestrationAdapter"],
             textGeneration: {} as ProviderInstance["textGeneration"],
@@ -2734,7 +2687,6 @@ it.layer(
               return pendingProvider;
             }),
             streamChanges: Stream.fromPubSub(changes),
-            applyUsageLimits: () => Effect.void,
           },
           orchestrationAdapter: {} as ProviderInstance["orchestrationAdapter"],
           textGeneration: {} as ProviderInstance["textGeneration"],
@@ -2869,7 +2821,6 @@ it.layer(
               getSnapshot: Effect.succeed(initialProvider),
               refresh: Effect.succeed(authoritativeProvider),
               streamChanges: Stream.fromPubSub(changes),
-              applyUsageLimits: () => Effect.void,
             },
             orchestrationAdapter: {} as ProviderInstance["orchestrationAdapter"],
             textGeneration: {} as ProviderInstance["textGeneration"],
@@ -2973,7 +2924,6 @@ it.layer(
             getSnapshot: Effect.succeed(cachedProvider),
             refresh: Effect.die(new Error("simulated refresh failure")),
             streamChanges: Stream.empty,
-            applyUsageLimits: () => Effect.void,
           },
           orchestrationAdapter: {} as ProviderInstance["orchestrationAdapter"],
           textGeneration: {} as ProviderInstance["textGeneration"],
@@ -3099,7 +3049,6 @@ it.layer(
               ),
             ),
           ),
-          Layer.provideMerge(AntigravityInstallation.AntigravityInstallation.layer),
           Layer.provideMerge(
             Layer.succeed(ServerSettingsModule.ServerSettingsService, serverSettings),
           ),
@@ -3119,10 +3068,6 @@ it.layer(
           Layer.provideMerge(ProviderLatestVersions.layer),
           Layer.provideMerge(McpProviderSessions.layer),
           Layer.provideMerge(ModelManifest.layerTest),
-          Layer.provideMerge(ResetCreditCoordinator.layerTest),
-          Layer.provideMerge(
-            OpenCodeRuntime.layer.pipe(Layer.provide(OpenCodeServerLedger.layerTest)),
-          ),
           Layer.updateService(ChildProcessSpawner.ChildProcessSpawner, (spawner) =>
             ChildProcessSpawner.make((command) => {
               if (command._tag !== "StandardCommand") return spawner.spawn(command);

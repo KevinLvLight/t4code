@@ -506,12 +506,6 @@ const SETTINGS_SEARCH_ITEMS = [
     searchTerms: [msg("sort projects sidebar manual created recent")],
   },
   {
-    id: "auto-resume-limited-threads",
-    title: msg("Resume after usage limits"),
-    to: "/settings/threads",
-    searchTerms: [msg("usage quota rate limit reset recover continue")],
-  },
-  {
     id: "working-shelf",
     title: msg("Working section"),
     to: "/settings/general",
@@ -760,16 +754,16 @@ const SETTINGS_SEARCH_ITEMS = [
     searchTerms: [msg("notification toast popup completion input approval failure")],
   },
   {
+    id: "app-name",
+    title: msg("App name"),
+    to: "/settings/general",
+    searchTerms: [msg("custom name branding title sidebar header")],
+  },
+  {
     id: "language",
     title: msg("Language"),
     to: "/settings/general",
     searchTerms: [msg("locale translation english chinese 中文 语言")],
-  },
-  {
-    id: "usage-limits-show-used",
-    title: msg("Show usage consumed"),
-    to: "/settings/general",
-    searchTerms: [msg("usage limits bars direction used remaining quota percent")],
   },
   {
     id: "time-format",
@@ -1185,7 +1179,7 @@ const SETTINGS_SEARCH_ITEMS = [
   },
   {
     id: "pull-request-links-open-in-app",
-    title: msg("Open pull requests in T3 Code"),
+    title: msg("Open pull requests in app"),
     to: "/settings/diffs",
     searchTerms: [
       `pr commit links ${SOURCE_CONTROL_HOST_LABELS} browser external click default pull request view panel`,

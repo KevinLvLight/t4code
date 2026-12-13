@@ -3,6 +3,7 @@ import { m } from "~/i18n/messages";
 import { T, useGT } from "gt-react";
 import { useState } from "react";
 
+import { useAppBaseName } from "../../hooks/useAppBranding";
 import { isLocalEnvironmentDisabled } from "../../localEnvironment";
 import {
   AlertDialog,
@@ -23,6 +24,7 @@ import { useSearchableSetting } from "./settingsSearch";
 export function LocalEnvironmentSetting() {
   const searchableSetting = useSearchableSetting();
   const gt = useGT();
+  const appName = useAppBaseName();
   const setEnabled = window.desktopBridge?.setLocalEnvironmentEnabled;
   const [enabled] = useState(() => !isLocalEnvironmentDisabled());
   const [confirmOpen, setConfirmOpen] = useState(false);
@@ -51,7 +53,7 @@ export function LocalEnvironmentSetting() {
         {...searchableSetting("local-environment")}
         description={
           enabled
-            ? gt`Run agents on this computer. Turn off to use T3 Code only with remote environments.`
+            ? gt`Run agents on this computer. Turn off to use ${{ appName }} only with remote environments.`
             : gt`Turned off. Agents only run in remote environments.`
         }
         control={
@@ -78,8 +80,8 @@ export function LocalEnvironmentSetting() {
             </AlertDialogTitle>
             <AlertDialogDescription>
               {enabled
-                ? gt`T3 Code will restart without running a server on this computer. Any agents and terminals running here will stop, and other devices will no longer be able to connect to this computer. Your projects, history, and remote environments are unaffected.`
-                : gt`T3 Code will restart and start running a server on this computer again.`}
+                ? gt`${{ appName }} will restart without running a server on this computer. Any agents and terminals running here will stop, and other devices will no longer be able to connect to this computer. Your projects, history, and remote environments are unaffected.`
+                : gt`${{ appName }} will restart and start running a server on this computer again.`}
             </AlertDialogDescription>
           </AlertDialogHeader>
           {error ? <p className="px-6 pb-4 text-sm text-destructive">{error}</p> : null}

@@ -11,9 +11,42 @@ import { SKILL_MENTION_PATTERN } from "@t3tools/shared/composerInlineTokens";
 import { parse as parseYamlDocument } from "yaml";
 
 import { expandHomePath } from "@t3tools/provider-core/server/pathExpansion";
-
-import { claudeAccountConfigPath, readClaudeOauthAccount } from "../claudeResetCredits.ts";
 import { parseGitfileTarget } from "../../project/worktreeContainer.ts";
+
+const ClaudeAccountConfig = Schema.Struct({
+  oauthAccount: Schema.optional(
+    Schema.Struct({
+      organizationUuid: Schema.optional(Schema.String),
+      accountUuid: Schema.optional(Schema.Unknown),
+    }),
+  ),
+});
+
+const claudeAccountConfigPath = Effect.fn("claudeAccountConfigPath")(function* (
+  configDir: string | undefined,
+) {
+  const path = yield* Path.Path;
+  return configDir
+    ? path.join(configDir, ".claude.json")
+    : path.join(yield* HostProcess.HomeDirectory, ".claude.json");
+});
+
+const readClaudeOauthAccount = Effect.fn("readClaudeOauthAccount")(
+  function* (accountConfigPath: string) {
+    const fs = yield* FileSystem.FileSystem;
+    const raw = yield* fs.readFileString(accountConfigPath).pipe(
+      Effect.catchTags({
+        PlatformError: (error) =>
+          error.reason._tag === "NotFound" ? Effect.succeed("{}") : Effect.fail(error),
+      }),
+    );
+    const decoded = yield* Schema.decodeEffect(
+      Schema.fromJsonString(ClaudeAccountConfig),
+    )(raw);
+    return decoded.oauthAccount;
+  },
+  Effect.orElseSucceed(() => undefined),
+);
 
 type ClaudeSkillScope = "user" | "project";
 

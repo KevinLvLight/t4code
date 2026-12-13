@@ -74,7 +74,7 @@ function Chat(props: {
       ctrl("f", "chat.find"),
       ctrl("m", "modelPicker.toggle", true),
       ctrl("x", "thread.stop", true),
-      ctrl("u", "usage.cost"),
+      ctrl("u", "theme.select"),
       ...compileResolvedKeybindingsConfig([
         { key: "ctrl+shift+enter", command: "thread.steerQueuedMessage" },
         { key: "alt+arrowup", command: "thread.editQueuedMessage" },
@@ -142,7 +142,7 @@ it("reads no context for a key bound only to commands it does not run", async ()
   const contextReads: string[] = [];
   // Like the environment's real config, which is never empty and may bind project scripts.
   const scriptKeybindings = compileResolvedKeybindingsConfig([
-    { key: "ctrl+u", command: "usage.cost" },
+    { key: "ctrl+u", command: "theme.select" },
     { key: "ctrl+r", command: "script.dev.run" },
   ]);
   await using _screen = await render(

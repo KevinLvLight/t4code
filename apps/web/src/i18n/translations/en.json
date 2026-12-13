@@ -21,17 +21,17 @@
   "ece7c59acc26a52f": "Resolving deltas",
   "72ff7998c0bc5796": "Checking out files",
   "f999afca00c8768e": "Stalled",
-  "1c0b60942485e277": [
+  "ac99ed5e12660573": [
     [
       "organization"
     ],
-    " manages T3 Code updates."
+    " manages T4 Code updates."
   ],
-  "3790963245580be2": [
+  "488f045354c31828": [
     [
       "organization"
     ],
-    " manages T3 Code updates. Only stable releases can be installed."
+    " manages T4 Code updates. Only stable releases can be installed."
   ],
   "78f24f0bffc911e5": [
     [
@@ -104,7 +104,7 @@
   "173fdc5b4643db9d": "Not installed on this machine.",
   "844111bf06abda7b": "Needs Keychain access to read its cookies.",
   "5200d1e06ba2b6af": "No encryption key in your Keychain. Sign in to that browser once, then retry.",
-  "5ca851d41763ed6e": "Give T3 Code Full Disk Access in System Settings → Privacy & Security, then retry.",
+  "aaaa7273e34e004b": "Give T4 Code Full Disk Access in System Settings → Privacy & Security, then retry.",
   "0014fd338f658c7e": "Quit the browser first so its cookie database can be read.",
   "a9c9b92f663fa340": "Importing from this browser isn't possible on this platform.",
   "d8429a8868b599d8": "The system keyring could not be accessed. Make sure your desktop keyring is running and unlocked, then retry.",
@@ -638,7 +638,6 @@
   ],
   "b6bcd5a674924f68": "Pull requests",
   "b1b6544a2908aef6": "Issues",
-  "883cb1fd1467ce6f": "Usage",
   "a4656c0da1840e7b": [
     "Using ",
     [
@@ -5735,8 +5734,8 @@
     ],
     "."
   ],
-  "c74f5d4944999841": [
-    "This client requires a newer server. Update T3 Code on ",
+  "ffa3ca40ef0f8a62": [
+    "This client requires a newer server. Update T4 Code on ",
     [
       "host"
     ],
@@ -5750,11 +5749,11 @@
     ],
     " is waiting for someone to approve this device"
   ],
-  "48914c27b7c236c1": [
+  "e5a44e2c30672737": [
     [
       "host"
     ],
-    " runs an older T3 Code"
+    " runs an older T4 Code"
   ],
   "1264a8595d7f54c0": "This device's clock is off",
   "4b3c32488aeb6888": [
@@ -5771,16 +5770,16 @@
     ],
     " was revoked"
   ],
-  "2c0262f6931c8c4d": [
-    "T3 Code on ",
+  "af7ad4328a5e20ed": [
+    "T4 Code on ",
     [
       "host"
     ],
     " did not receive this device's sign-in"
   ],
   "96b19540d3b0d48b": "T3 Connect rejected this device's sign-in proof",
-  "133b5b6c6db541b9": [
-    "T3 Code on ",
+  "e5f8d57128f04647": [
+    "T4 Code on ",
     [
       "host"
     ],
@@ -5811,15 +5810,15 @@
     ],
     "'s tunnel is offline"
   ],
-  "ff7dd3aab2eb7853": [
-    "Tunnel works, but T3 Code on ",
+  "8b7116a46ae290d6": [
+    "Tunnel works, but T4 Code on ",
     [
       "host"
     ],
     " did not answer"
   ],
-  "d5e292bd317ce0f5": [
-    "T3 Code on ",
+  "aa9600894e79f62f": [
+    "T4 Code on ",
     [
       "host"
     ],
@@ -5873,15 +5872,15 @@
       "host"
     ]
   ],
-  "51ae508ed80acee6": [
-    "T3 Code on ",
+  "896340aa49144554": [
+    "T4 Code on ",
     [
       "host"
     ],
     " did not accept this device"
   ],
-  "0bdc021cb93821d7": [
-    "T3 Code on ",
+  "3eb4029d8d7eda4c": [
+    "T4 Code on ",
     [
       "host"
     ],
@@ -5894,9 +5893,9 @@
     ],
     ", check Settings > Sharing & access or run `t3 connect status`."
   ],
-  "b3fb340aca1c3cf1": "Connect this device to the internet. T3 Code reconnects on its own.",
-  "6c121f1343c70355": "Wait a moment. T3 Code retries on its own.",
-  "50aa3d832d08ed63": "If it keeps waiting, reload or restart T3 Code on this device.",
+  "e6ac78ed6a2c8a5c": "Connect this device to the internet. T4 Code reconnects on its own.",
+  "77d068eccbff916d": "Wait a moment. T4 Code retries on its own.",
+  "5ba34be8cbe7cbbe": "If it keeps waiting, reload or restart T4 Code on this device.",
   "d8acbd125d2486c5": [
     "On a device already connected to ",
     [
@@ -5926,8 +5925,8 @@
     ],
     "."
   ],
-  "2cdb53a074eaf3e2": [
-    "Update T3 Code on ",
+  "751312fb07baed07": [
+    "Update T4 Code on ",
     [
       "host"
     ],
@@ -6007,15 +6006,15 @@
     ],
     ", open Settings > Sharing & access and turn T3 Connect on."
   ],
-  "5aa542d96a0586e4": "Wait a minute. T3 Code retries on its own.",
-  "da20a85d67fc4a71": "Wait a few minutes. T3 Code retries on its own.",
+  "957efa3891724527": "Wait a minute. T4 Code retries on its own.",
+  "089f23875c7ea6da": "Wait a few minutes. T4 Code retries on its own.",
   "e3f82d69d5f4af68": "If it keeps failing, copy the diagnostics and report it.",
-  "22c061bbf746d551": [
+  "e726b3c2335ade17": [
     "Make sure ",
     [
       "host"
     ],
-    " is awake and T3 Code is running on it."
+    " is awake and T4 Code is running on it."
   ],
   "39eb7a38b5f05efa": [
     "A VPN or Tailscale exit node on ",
@@ -6024,8 +6023,8 @@
     ],
     " can block the tunnel (port 7844). Turn it off or allow the tunnel."
   ],
-  "3819e28f9f4791d8": [
-    "Open or restart T3 Code on ",
+  "b8aa57b471b42f01": [
+    "Open or restart T4 Code on ",
     [
       "host"
     ],
@@ -6038,7 +6037,7 @@
     ],
     " is awake and online."
   ],
-  "66be29976146fa46": "Restart T3 Code on this device.",
+  "4bdfe923c456c816": "Restart T4 Code on this device.",
   "a06bdd94d9a766d7": [
     "If it keeps failing, remove ",
     [
@@ -6069,8 +6068,8 @@
     ],
     " that grants the needed permissions."
   ],
-  "a424fe10a4cfed9d": [
-    "T3 Code on ",
+  "c9c852c5d76ada9c": [
+    "T4 Code on ",
     [
       "host"
     ],
@@ -6087,8 +6086,8 @@
     ],
     "."
   ],
-  "af6e26f55b8534f4": [
-    "Make sure T3 Code is running on ",
+  "c5a9d517f24bc92d": [
+    "Make sure T4 Code is running on ",
     [
       "host"
     ],
@@ -6102,8 +6101,8 @@
     ],
     " tunnel"
   ],
-  "77cf0dd437e97fc8": [
-    "T3 Code on ",
+  "6ff8fea2a918ebed": [
+    "T4 Code on ",
     [
       "host"
     ]
@@ -6138,8 +6137,8 @@
     ],
     " is unavailable."
   ],
-  "14c3786a3f156c23": [
-    "This address now runs a different T3 Code install (",
+  "413c35dfde39e2a4": [
+    "This address now runs a different T4 Code install (",
     [
       "actual"
     ],
@@ -6194,8 +6193,8 @@
     ],
     ")."
   ],
-  "c8b5aa11f271a13f": [
-    "T3 Code on ",
+  "d63e7ff64548cf3c": [
+    "T4 Code on ",
     [
       "host"
     ],
@@ -6212,7 +6211,7 @@
   "a00650204a67f954": "Only an address T3 Connect found can be paired directly.",
   "3706b4712aa54731": "Connect to this environment before pairing directly.",
   "4d46008614db6682": "Connect to this environment through T3 Connect before pairing directly.",
-  "19ec7f443ee94399": "Update T3 Code on this environment to pair directly.",
+  "309d8a807861bfaf": "Update T4 Code on this environment to pair directly.",
   "2f27f3ecb9bf8c15": [
     "The environment could not issue a pairing code: ",
     [
@@ -6225,18 +6224,18 @@
   "9e0bfb0117e752dd": "The environment URL is invalid.",
   "78b74c9039fcde9a": "Only saved bearer environments can be edited.",
   "3aebd53b885b54da": "The saved bearer credential is unavailable.",
-  "b621c5f18bf15dbe": [
-    "Update T3 Code on ",
+  "abb81af015781236": [
+    "Update T4 Code on ",
     [
       "host"
     ],
     " manually; it cannot update itself."
   ],
-  "eb5348123c451d7e": [
+  "fe55d40abcd1cd4b": [
     [
       "host"
     ],
-    " did not come back on a compatible T3 Code version."
+    " did not come back on a compatible T4 Code version."
   ],
   "967e098b5f1cd486": "Available",
   "7ca97056e5a14fad": "Offline",
@@ -6461,7 +6460,7 @@
     ],
     "."
   ],
-  "9aaa21da01497d8d": "Offline for a while, so its T3 Connect tunnel was removed. Start T3 Code on that computer and update it to the latest version to reconnect.",
+  "778380b57481361e": "Offline for a while, so its T3 Connect tunnel was removed. Start T4 Code on that computer and update it to the latest version to reconnect.",
   "2047a3b7ca77f365": "Could not load relay DPoP proof key.",
   "9516251633488486": "Relay DPoP access token exchange timed out.",
   "1860144bdea16f13": "Relay environment listing timed out.",
@@ -7141,14 +7140,14 @@
     ],
     " grouped project entries."
   ],
-  "883dcb0264d65bf1": "Those threads and any archived threads are deleted from T3 Code. Provider sessions are kept.",
-  "f8991a490732b907": "Any archived threads are deleted from T3 Code. Provider sessions are kept.",
+  "119c2dfb575fde79": "Those threads and any archived threads are deleted from T4 Code. Provider sessions are kept.",
+  "11013d22dbeea886": "Any archived threads are deleted from T4 Code. Provider sessions are kept.",
   "bebcd316dae945d9": "This removes only the project entries, not the files on disk.",
   "35dbd4fa0d95b57e": "Other entries in this grouped project are unaffected.",
   "0e54bead1984a4c7": "This action cannot be undone.",
   "dfed99393c514126": "This environment session has expired. Refresh the page or pair this device again.",
   "e86e515f1ecc08b7": "This environment session was revoked. Pair this device again to restore access.",
-  "fc2ffe5f298d89fa": "This environment session is no longer valid (invalid_credential). Refresh the page or quit and reopen T3 Code.",
+  "0493ba6cd4bdc4fb": "This environment session is no longer valid (invalid_credential). Refresh the page or quit and reopen T4 Code.",
   "f35ed412353e4761": "The environment did not respond to the PR request.",
   "fbd8f6c6e68baa18": "The environment was removed.",
   "d08ccb18ce9f350f": "The environment HTTP connection is not ready.",
@@ -7705,7 +7704,7 @@
   "86fd5e56fce46f08": "Configured hook",
   "983f531acc51c3c2": "Why am I being asked this?",
   "2f74dfe54d8347e3": "Full access skips approvals, but an ask rule in the agent's own settings matches this action, so it still asks. Remove or narrow that rule to stop these prompts.",
-  "ec72bcb7a2beb08b": "Full access skips approvals, but the agent still stops for a few safety checks of its own that no setting can skip, such as a delete whose path it can't verify. T3 Code can't turn these off, so check the request and approve it if it's what you expect.",
+  "1d0de62afd4cec6a": "Full access skips approvals, but the agent still stops for a few safety checks of its own that no setting can skip, such as a delete whose path it can't verify. T4 Code can't turn these off, so check the request and approve it if it's what you expect.",
   "1c7d050a23500052": [
     [
       "count",
@@ -7979,42 +7978,6 @@
   "45fefda8ed839d5d": "Could not synchronize the thread.",
   "da591440b6b0d949": "Could not load earlier activity.",
   "716d2957c562c136": "Work history changed. Retry loading it.",
-  "97041f24cb34b781": "Could not use the reset credit.",
-  "581c0a331106a4b4": "Could not check this connection's access to diagnostics and usage.",
-  "89e943b7b71b1bef": "This connection does not have access to diagnostics and usage.",
-  "9f57a1daf0a75a15": "Session history and sign-in",
-  "a8c1a1e41c6653b5": "Usage database and Go key",
-  "38d3b175ee996092": "Account usage from Cursor",
-  "991b6ef93df44316": "Session history",
-  "ffe2543835965fb9": [
-    "Updating ",
-    [
-      "provider"
-    ],
-    "…"
-  ],
-  "5bf4e4a7d3901fc7": [
-    "Updating ",
-    [
-      "count"
-    ],
-    " providers…"
-  ],
-  "c0c720add533e30c": "Updating…",
-  "8f1d27e2eb919df2": [
-    "Updating ",
-    [
-      "environment"
-    ],
-    "…"
-  ],
-  "08450a53b35a1bec": [
-    "Updating ",
-    [
-      "count"
-    ],
-    " environments…"
-  ],
   "e47bff1f4fec4e62": [
     "Source control operation '",
     [
@@ -10655,214 +10618,6 @@
       "path"
     ]
   ],
-  "730cbd27813906fc": [
-    [
-      "count",
-      "plural",
-      {
-        "one": [
-          [
-            "count"
-          ],
-          " malformed or inconsistent usage record was skipped; usage may be incomplete."
-        ],
-        "other": [
-          [
-            "count"
-          ],
-          " malformed or inconsistent usage records were skipped; usage may be incomplete."
-        ]
-      }
-    ]
-  ],
-  "67bad58a4e1ae0f0": [
-    [
-      "environment"
-    ],
-    " runs an older server version and is excluded from totals."
-  ],
-  "7d822069545a9d88": [
-    "This client is older than the server on ",
-    [
-      "environment"
-    ],
-    "; its usage is excluded from totals."
-  ],
-  "c0866aaf188ceac1": [
-    [
-      "hour"
-    ],
-    " today"
-  ],
-  "0104ebdbc1ec7df1": [
-    [
-      "hour"
-    ],
-    " yesterday"
-  ],
-  "d940d01c67aba38b": "Overall",
-  "94edf69eaf5edc87": "All usage on your plan this billing cycle.",
-  "9de99270831274a7": "Cursor Models",
-  "897828fd7229e34a": "Grok, Composer, and Auto use this allowance.",
-  "d434264a12bbb47c": "Other Models",
-  "8fd193dc021bfb86": "Usage allowance for third-party models such as Claude, GPT, and Gemini.",
-  "0f3a7823d6ec8641": [
-    [
-      "provider"
-    ],
-    " on ",
-    [
-      "environment"
-    ]
-  ],
-  "bab82f0afb2e27af": "Allow usage access to show this agent's limits.",
-  "8d4299c18369f2e4": "This account has no subscription limits.",
-  "b44af9ec1c794684": "Could not read limits.",
-  "7f885e0e9626b3d2": "No limits reported.",
-  "0c6e1cc420310b66": [
-    [
-      "source"
-    ],
-    ": No Codex, Claude, or Grok accounts. Skipped ",
-    [
-      "providers"
-    ],
-    "."
-  ],
-  "ae26cde57e70ff51": [
-    [
-      "source"
-    ],
-    ": No accounts reported."
-  ],
-  "b8b564f4038a8c82": [
-    [
-      "days"
-    ],
-    "d ",
-    [
-      "hours"
-    ],
-    "h"
-  ],
-  "f721d8b0131c9d36": [
-    [
-      "label"
-    ],
-    " · ",
-    [
-      "count"
-    ],
-    " left · expires in ",
-    [
-      "expires"
-    ]
-  ],
-  "14ee7ef93475b6cf": [
-    [
-      "label"
-    ],
-    " · ",
-    [
-      "count"
-    ],
-    " left"
-  ],
-  "f9caec72d5132aad": "Use",
-  "ba8e8fdf3b1af88d": [
-    [
-      "label"
-    ],
-    ": ",
-    [
-      "description"
-    ],
-    " This cannot be undone."
-  ],
-  "749971a0806cfceb": "No reset credits banked",
-  "aabca63ff16b7016": [
-    [
-      "count"
-    ],
-    " banked · expires in ",
-    [
-      "expires"
-    ]
-  ],
-  "3ad4d91af683023d": [
-    [
-      "count"
-    ],
-    " banked"
-  ],
-  "b0c838db2850912e": [
-    [
-      "count",
-      "plural",
-      {
-        "one": [
-          [
-            "count"
-          ],
-          " reset credit banked · next expires in ",
-          [
-            "expires"
-          ]
-        ],
-        "other": [
-          [
-            "count"
-          ],
-          " reset credits banked · next expires in ",
-          [
-            "expires"
-          ]
-        ]
-      }
-    ]
-  ],
-  "6b8d559d76312da4": [
-    [
-      "count",
-      "plural",
-      {
-        "one": [
-          [
-            "count"
-          ],
-          " reset credit banked"
-        ],
-        "other": [
-          [
-            "count"
-          ],
-          " reset credits banked"
-        ]
-      }
-    ]
-  ],
-  "c654435483563cc5": "Use reset",
-  "6db8626a6ba79629": "This redeems one credit on your account and clears the current rate-limit windows. It cannot be undone.",
-  "83f1507db48c66df": "resets now",
-  "f7824e97228dad3e": "Resets momentarily",
-  "39adbae8d6cc5a6e": [
-    "in ",
-    [
-      "duration"
-    ]
-  ],
-  "ef8e07afd76da1f0": [
-    "↻ ",
-    [
-      "duration"
-    ]
-  ],
-  "cae675e4fe1f0bae": [
-    "resets in ",
-    [
-      "duration"
-    ]
-  ],
   "57b9b005b24f55c5": "Plain text",
   "d09775b3946ffc98": "Assembly",
   "2e90146a23faa738": "Ask anything. @ files, $ skills, / commands",
@@ -11325,7 +11080,13 @@
   ],
   "33097b99f6ffff3b": "The file is unavailable on this computer.",
   "5e082ee6394012c0": "Unable to drag file",
-  "e053282fe38fdc95": "Version mismatch. Try syncing the client and server to the same T3 Code version.",
+  "3118c4d8dae67aea": [
+    "Version mismatch. Try syncing the client and server to the same ",
+    [
+      "appName"
+    ],
+    " version."
+  ],
   "5a9071da109c45cb": "That theme file is not valid JSON.",
   "891e0ec4c7b45484": "VS Code theme",
   "a7bcc4ed3e4e3383": "That VS Code theme has no \"editor.background\" color, so there is nothing to build a palette from.",
@@ -11412,8 +11173,11 @@
   "71ef516a6e88d519": "Could not load DPoP proof key.",
   "3f9563182b529c14": "Could not sign DPoP proof.",
   "ff1dd4ea3170126c": "Could not check relay client availability.",
-  "a70625f38285bc8f": [
-    "T3 Code cannot install the relay client automatically on ",
+  "fb22e3aae7500744": [
+    [
+      "appName"
+    ],
+    " cannot install the relay client automatically on ",
     [
       "platform"
     ],
@@ -11847,11 +11611,6 @@
     ]
   ],
   "84a51776fda6da9b": "The agent is actively controlling these browsers. Closing them may interrupt the current browser actions.",
-  "88d8ce135f11e28b": "Install Antigravity in provider settings before sending.",
-  "53bacacd1fa6358a": "Sign in to Antigravity in provider settings before sending.",
-  "47fd65cf7c3ce204": "Choose an Antigravity model before sending.",
-  "ceedf38fa845ab44": "Refresh Antigravity models in provider settings before sending.",
-  "b2ef3cadd5361b90": "That Antigravity model is no longer available. Choose another model.",
   "f4a1ee0e0096e94d": "The environment returned an invalid attachment URL.",
   "c7b7ceb884664b8e": "This message has an attachment that cannot be restored.",
   "0b183e0210f2132e": [
@@ -11938,7 +11697,13 @@
   "a3bf0c85c10be78d": "Side chats cannot start side chats.",
   "809d0e3585ae77f9": "Subagent threads cannot start side chats.",
   "2bf8fbd744403f7e": "Side chats are not ready yet. Try again in a moment.",
-  "d8eefaa63f4e7c6d": "Update this environment's T3 Code server to use side chats.",
+  "11e8c67c60c04be4": [
+    "Update this environment's ",
+    [
+      "appName"
+    ],
+    " server to use side chats."
+  ],
   "04c97ae61f290b83": "Side chats start after the first message.",
   "48b6684ebd5e0190": "Available once the thread's worktree is set up.",
   "f8abce94738017ae": "Failed to compact context.",
@@ -12048,7 +11813,13 @@
   "7ad1ff3a368cfe88": "New thread in...",
   "571ffaa4bc0b1432": "New thread without a project",
   "9a9813c9ac981d18": "Triage an issue",
-  "e11e974339bb75ad": "An agent investigates a T3 Code problem and helps file an issue",
+  "d63a625b3e43d16d": [
+    "An agent investigates a ",
+    [
+      "appName"
+    ],
+    " problem and helps file an issue"
+  ],
   "f6386ab1adfc0f0a": "Find in current thread",
   "0a11016604287688": "Find on page in browser",
   "1e4799a24780496c": "Copy prompt link",
@@ -12067,9 +11838,14 @@
   "5e80a98bcdfca4b7": "Open WSL folder",
   "62b66356b58cb841": "Open pull requests",
   "6e63446be265174c": "Open issues",
-  "c239ef746faef305": "Use T3 Code in another app (MCP)",
+  "33b25f112521743b": [
+    "Use ",
+    [
+      "appName"
+    ],
+    " in another app (MCP)"
+  ],
   "c4a57796810f295b": "Open workflows",
-  "cb786d50180baabf": "Open usage",
   "43bf8f748f083289": "Focus Next Workspace Area",
   "b67bb846c01caafa": "Focus Previous Workspace Area",
   "534ca1f3a56c84db": "Open settings",
@@ -12643,7 +12419,12 @@
       "label"
     ]
   ],
-  "6d1ddb14a32cd331": "T3 Code environment",
+  "e07dd471eb4149a0": [
+    [
+      "appName"
+    ],
+    " environment"
+  ],
   "6f06b922ea9c03e7": "Machine not in this app",
   "ad68fc61081a248e": "Cloud VM",
   "4d1054ac404cc03d": "Linux/WSL",
@@ -13064,9 +12845,21 @@
   "809d74fd98dd8b0f": "Check out feature branch & continue",
   "cfb1a85746fe42a4": "Starring…",
   "567b7f461cf778d0": "Thanks for the star!",
-  "db949852ac5b4c41": "It really helps T3 Code grow.",
+  "545ce7f980dbe03c": [
+    "It really helps ",
+    [
+      "appName"
+    ],
+    " grow."
+  ],
   "3c5be802ccc64b05": "Open GitHub",
-  "dd3a8796f47ecdb8": "Enjoying T3 Code?",
+  "4a71dea7653b2b06": [
+    "Enjoying ",
+    [
+      "appName"
+    ],
+    "?"
+  ],
   "99020a2649fd8ba8": "Give us a star on GitHub to let us know!",
   "0bd1b8f50cb4b363": "Star on GitHub",
   "a9c009ddc444e832": "Dismiss",
@@ -13074,7 +12867,14 @@
   "ae659281075cedc6": "No computer connected",
   "3ad17519c118edf8": "Turn it back on, or connect a different computer.",
   "1fa714c0c7855545": "Your agents run on your computer.",
-  "5ba39b13f1bfe4f5": "Your agents run on your computer. Start T3 Code there first.",
+  "8ea532e2871c8917": [
+    "Your agents run on your computer. Start ",
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " there first."
+  ],
   "0e2f68b7c6915c72": "Open Environments",
   "6b4bbecf3df324fa": "Retry sign-in",
   "83be7aade7ff6360": "Signed in",
@@ -13627,7 +13427,13 @@
   ],
   "95edd468c7119d8f": "Could not reopen view",
   "158a785cabe10dda": "Workspace panel",
-  "bd64f274f3a7c225": "Browser previews are only available in the T3 Code desktop app.",
+  "7456cd734cbe03a6": [
+    "Browser previews are only available in the ",
+    [
+      "appName"
+    ],
+    " desktop app."
+  ],
   "0391227db64b87f9": "Terminal surfaces are only available from a project thread.",
   "102c7f0fb471514a": "Files are only available when a project is open.",
   "f50dec606ae09c8d": "Diff is only available for server threads in Git repositories.",
@@ -13804,8 +13610,12 @@
   "a44c52a5872e5f6a": "Failed to copy update command to the clipboard.",
   "d301890d58e8e79d": "Clipboard API is unavailable while copying relaunch command.",
   "2bf4d5fc40e2f0fa": "Failed to copy relaunch command to the clipboard.",
-  "5212684812814585": [
-    "Update the T3 Code desktop apps on ",
+  "ad5fdc7fe7ec2016": [
+    "Update the ",
+    [
+      "appName"
+    ],
+    " desktop apps on ",
     [
       "servers"
     ],
@@ -13837,8 +13647,12 @@
     "` using the same subcommand and options. This does not update an installed t3 command."
   ],
   "bb3c0629dd10fa7b": "Could not copy update command",
-  "1b9a7ec8537ef018": [
-    "Update the T3 Code desktop app that runs the ",
+  "a96ace4ad98187cf": [
+    "Update the ",
+    [
+      "appName"
+    ],
+    " desktop app that runs the ",
     [
       "serverLabel"
     ],
@@ -14960,9 +14774,27 @@
     ]
   ],
   "37f1cbba3275d771": "This install is using the correct architecture.",
-  "0a9ab095e055f9f1": "This Mac has Apple Silicon, but T3 Code is still running the Intel build under Rosetta. Download the available update to switch to the native Apple Silicon build.",
-  "f7fa423b8e364a86": "This Mac has Apple Silicon, but T3 Code is still running the Intel build under Rosetta. Restart to install the downloaded Apple Silicon build.",
-  "8f474b265b1c1c18": "This Mac has Apple Silicon, but T3 Code is still running the Intel build under Rosetta. The next app update will replace it with the native Apple Silicon build.",
+  "7dc330389091266c": [
+    "This Mac has Apple Silicon, but ",
+    [
+      "appName"
+    ],
+    " is still running the Intel build under Rosetta. Download the available update to switch to the native Apple Silicon build."
+  ],
+  "01a4c0e7f75bfbfa": [
+    "This Mac has Apple Silicon, but ",
+    [
+      "appName"
+    ],
+    " is still running the Intel build under Rosetta. Restart to install the downloaded Apple Silicon build."
+  ],
+  "9413a391b612ba78": [
+    "This Mac has Apple Silicon, but ",
+    [
+      "appName"
+    ],
+    " is still running the Intel build under Rosetta. The next app update will replace it with the native Apple Silicon build."
+  ],
   "58403ab5a809153d": [
     "Update ",
     [
@@ -15023,14 +14855,24 @@
   "da7dbb06eb0521bc": "Up to date",
   "1d45e88138b4a837": "Update ready to download",
   "f44a122983fb1952": "Update ready to install",
-  "3ac5c5f3a546423a": [
+  "0339a6830e9ab035": [
     "Install update ",
     [
       "version"
     ],
-    " and restart T3 Code?\n\nAny running tasks will be interrupted. Make sure you're ready before continuing."
+    " and restart ",
+    [
+      "appName"
+    ],
+    "?\n\nAny running tasks will be interrupted. Make sure you're ready before continuing."
   ],
-  "3675d866837f3ca0": "Install update and restart T3 Code?\n\nAny running tasks will be interrupted. Make sure you're ready before continuing.",
+  "95130971c3a4d4c1": [
+    "Install update and restart ",
+    [
+      "appName"
+    ],
+    "?\n\nAny running tasks will be interrupted. Make sure you're ready before continuing."
+  ],
   "592fa6b64e637926": "Automatic updates are not available in this build.",
   "21f3082feec7a4a3": "Updates unavailable",
   "785d723afe13e35d": "Check for updates",
@@ -15234,11 +15076,15 @@
     ],
     ", a different machine. Add it as its own environment instead."
   ],
-  "5931f5f876e1383d": [
+  "3c5f40e06275efdc": [
     [
       "label"
     ],
-    " runs T3 Code ",
+    " runs ",
+    [
+      "appName"
+    ],
+    " ",
     [
       "serverVersion"
     ],
@@ -15246,7 +15092,7 @@
     [
       "appVersion"
     ],
-    ", and that server could not accept its pairing. Restart the T3 server on ",
+    ", and that server could not accept its pairing. Restart the server on ",
     [
       "label"
     ],
@@ -15756,7 +15602,12 @@
     ],
     " It will appear in the sidebar once this client catches up."
   ],
-  "d2c9a067a5175e4c": "T3 Code could not add the project.",
+  "31fd906c37fb68d8": [
+    [
+      "appName"
+    ],
+    " could not add the project."
+  ],
   "fb68ae7ea4686b5e": "Connect the selected environment and try again.",
   "12c17fc60b42a941": [
     "Connect ",
@@ -15854,7 +15705,12 @@
     ],
     " in a terminal on that machine instead."
   ],
-  "540d71acaee1e158": "T3 Code could not open a new thread.",
+  "3f71ae778484e29a": [
+    [
+      "appName"
+    ],
+    " could not open a new thread."
+  ],
   "6e01e12de3f3f856": "This machine cannot start threads without a project.",
   "2154e532c4f5d9e7": "Starting triage…",
   "73a5d7d37a9886ae": "Thread actions unavailable",
@@ -16228,7 +16084,13 @@
     " to change its settings."
   ],
   "886648d451e3a22e": "Preview is desktop-only",
-  "5941315e5a7107f4": "Open T3 Code in the desktop app to use the in-app preview.",
+  "3c87504c8b93295f": [
+    "Open ",
+    [
+      "appName"
+    ],
+    " in the desktop app to use the in-app preview."
+  ],
   "ea57f4b5a0a6b25f": [
     [
       "mode",
@@ -16333,7 +16195,6 @@
   "19002185afc9bed1": "Publishing repository",
   "a77f3a8c8a54e566": "Preparing pull request thread",
   "516ba3b741c07f77": "Invalid terminal launch input",
-  "49413c094f376c9d": "This environment could not report usage.",
   "78a3c5c5e2ef4710": "This connection cannot change threads or projects.",
   "6299380f954608f7": "Could not reach this environment. Try again.",
   "697606d455431465": "This sign-in link is incomplete",
@@ -16449,12 +16310,16 @@
   ],
   "c54cc9c75db9dc58": "Only approve a sign-in you just started.",
   "e9f4b93c4ec30453": "Sign-in code",
-  "33194f3e1b80f838": [
-    "Get one from Use T3 Code in another app (MCP), Settings → Sharing & access, or",
-    " ",
+  "771a07e74432d2f7": [
+    "Get one from Use ",
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " in another app (MCP), Settings → Sharing & access, or ",
     {
       "t": "code",
-      "i": 1,
+      "i": 2,
       "c": "t3 auth pairing create"
     },
     " on this machine."
@@ -17311,60 +17176,6 @@
     },
     " with a prompt in the composer to stash it."
   ],
-  "07937f191225f79b": [
-    [
-      "count",
-      "plural",
-      {
-        "one": [
-          [
-            "count"
-          ],
-          " account"
-        ],
-        "other": [
-          [
-            "count"
-          ],
-          " accounts"
-        ]
-      }
-    ]
-  ],
-  "053874d81eaeaa89": "Usage limits",
-  "3cf5edff32d8b019": "Dismiss usage limits",
-  "08f979c38ed4282d": [
-    "Using ",
-    [
-      "model"
-    ]
-  ],
-  "895bec2dd692227a": [
-    [
-      "provider"
-    ],
-    " is out of usage · resets ",
-    [
-      "time"
-    ]
-  ],
-  "617eacd73691e907": [
-    [
-      "provider"
-    ],
-    " is out of usage"
-  ],
-  "8e06c110d8bdbf7b": [
-    "Use ",
-    [
-      "model"
-    ]
-  ],
-  "2609a5de095121e5": "Dismiss fallback model notice",
-  "5050d02bde9c371f": "Toggle account label visibility",
-  "5c40f1cc9782862d": "Click to reveal account",
-  "e8077c880effb48e": "Click to hide account",
-  "6df4c22a9ae17336": "Manage usage",
   "348af08b0abfeedd": "Add a project",
   "4c363d865e9f082e": "Choose a project",
   "3054a3b9fe618eeb": [
@@ -17843,11 +17654,14 @@
       "server"
     ]
   ],
-  "f52e87345a345e4a": [
+  "cfad0def0bd1b3f4": [
     [
       "server"
     ],
-    " needs a sign-in in T3 Code"
+    " needs a sign-in in ",
+    [
+      "appName"
+    ]
   ],
   "40444c5493b45927": "The agent needs this sign-in to use the server. You'll finish it in your browser.",
   "8aecbd38f1facf71": "Approve access in your browser. It then opens a page that may not load: copy that page's address and paste it here.",
@@ -18073,13 +17887,6 @@
   "df0b1926f0b24578": "Add provider",
   "3b205a1c17c06fbd": "Favorites",
   "1a0c999db1e9896a": "Add provider",
-  "d567966a45ff32be": "Subagent work",
-  "4740c38b2edd194d": "Read only. These subagents cannot take messages.",
-  "5a0125dd9241cdec": "Loading…",
-  "292cccd1075abd6e": "The provider has no record of which subagents this call started.",
-  "893bb44a7b9c9094": "Refresh",
-  "9c1ae7fa9c9b2d0d": "Earlier steps are not shown.",
-  "19074843c7d134dc": "No transcript yet.",
   "fa0f26ad5ff3153c": "Open",
   "e305f798ec528d2f": [
     "No SSH route to ",
@@ -18479,7 +18286,13 @@
   "0a390286be34ef82": "Saving",
   "aa48b4d278b7fae5": "Editing in the composer",
   "49414ffb9aed57ab": "Remove from queue",
-  "de5c52c3f47ff209": "Sent by T3 Code",
+  "0382861f045492b5": [
+    "Sent by ",
+    {
+      "i": 1,
+      "v": "v"
+    }
+  ],
   "ded43a280aed9f20": "Open thread",
   "7635dd64bbbe10ec": "Open automation",
   "a5f0bcfda41e0b8c": "Resume reading",
@@ -18493,9 +18306,21 @@
   "88e63f144acff25e": "Stop reading",
   "912fdb97fe4427d7": "Cancel speech generation",
   "6f0e108a57a89d78": "Pull requests unavailable",
-  "41a63028636d3638": "Update this environment's T3 Code server to browse pull requests.",
+  "123fed418168e1f5": [
+    "Update this environment's ",
+    [
+      "appName"
+    ],
+    " server to browse pull requests."
+  ],
   "9d4dd7d1d3c2c1bf": "Issues unavailable",
-  "c9036646186708d6": "Update this environment's T3 Code server to browse issues.",
+  "3753d21b801242a6": [
+    "Update this environment's ",
+    [
+      "appName"
+    ],
+    " server to browse issues."
+  ],
   "d11234c744676a1e": [
     "Show ",
     [
@@ -18726,6 +18551,16 @@
     ]
   ],
   "3ed9c97f8d57c3ee": "Thread details",
+  "000eb0d8ff801e9b": "Context",
+  "fb9a968239b0bfc2": [
+    [
+      "label"
+    ],
+    ": ",
+    [
+      "value"
+    ]
+  ],
   "43c5fbd02c6f330a": "Show less",
   "28d123ab4d64cf98": [
     "Show ",
@@ -19096,112 +18931,6 @@
     ],
     " completed"
   ],
-  "b00acc791a8e0a29": "Ahead of pace",
-  "552e139c0166cffe": "On pace",
-  "e9a32d3bc6c4b17d": "Under pace",
-  "0424f7ef1bbd30f8": "Limits",
-  "4dd4656ecbf1e048": "Set up",
-  "000eb0d8ff801e9b": "Context",
-  "95937b8d260b6a03": [
-    [
-      "timeLeft"
-    ],
-    "% of the window left"
-  ],
-  "faee49a94a7f52f7": [
-    "Resets in ",
-    [
-      "duration"
-    ],
-    " · ",
-    [
-      "time"
-    ]
-  ],
-  "97e259062514b692": [
-    [
-      "left"
-    ],
-    "% left"
-  ],
-  "ce5c14971ba74aae": [
-    [
-      "label"
-    ],
-    ": ",
-    [
-      "used"
-    ],
-    "% used"
-  ],
-  "b2623d5adf5b4887": [
-    [
-      "label"
-    ],
-    ": ",
-    [
-      "left"
-    ],
-    "% left"
-  ],
-  "8e3bdf76bd97ef90": "Signed-in accounts",
-  "f6729ad1815600e9": [
-    "+",
-    [
-      "percent"
-    ],
-    "% in ",
-    [
-      "duration"
-    ],
-    " · ",
-    [
-      "time"
-    ]
-  ],
-  "cc79e9adf707d227": [
-    "From ",
-    [
-      "sources"
-    ]
-  ],
-  "ca834f7ebabb9f37": [
-    [
-      "label"
-    ],
-    ": ",
-    [
-      "used"
-    ],
-    "% used across ",
-    [
-      "accounts"
-    ],
-    " accounts"
-  ],
-  "bdcef6cf8a531442": [
-    [
-      "label"
-    ],
-    ": ",
-    [
-      "left"
-    ],
-    "% left across ",
-    [
-      "accounts"
-    ],
-    " accounts"
-  ],
-  "fb9a968239b0bfc2": [
-    [
-      "label"
-    ],
-    ": ",
-    [
-      "value"
-    ]
-  ],
   "3484ce88f43275a5": "Clipboard API is unavailable while copying admin request.",
   "2009fe299751c846": "Failed to copy admin request to the clipboard.",
   "3dcd23340601462b": "Request copied",
@@ -19553,6 +19282,7 @@
   "92347683e33e9f02": "Forward to this machine, for any app here",
   "3c7763243445b28d": "Stop server",
   "ab3eb29c2afd79f9": "Needs input",
+  "5a0125dd9241cdec": "Loading…",
   "bb587c71ad619254": "Could not load subagents",
   "56a3cb02e961194c": "No subagents yet",
   "98221e86b713e652": "Checking…",
@@ -19842,7 +19572,14 @@
   "75cdbffdefbbae3a": "Ultrafast mode on",
   "79c3a186139f8c86": "Fast mode on",
   "a772b49a38a3db40": "What went wrong?",
-  "0cb5a221e9e13a4e": "The agent reads T3 Code's logs and source here, and asks before it applies a fix or posts anything.",
+  "3da7e627a5481cdd": [
+    "The agent reads ",
+    {
+      "i": 1,
+      "v": "v"
+    },
+    "'s logs and source here, and asks before it applies a fix or posts anything."
+  ],
   "b29e1856c4aab31f": "This machine",
   "275a97b4af3c6482": "Copy command, for a terminal",
   "e7588632064e0364": "Copied",
@@ -19857,34 +19594,6 @@
       }
     }
   ],
-  "46119b67f9a0235a": [
-    "Resumes ",
-    [
-      "time"
-    ]
-  ],
-  "d476966d0432c477": [
-    "Reset ",
-    [
-      "time"
-    ]
-  ],
-  "48ccf4190b671dc7": [
-    "Resets ",
-    [
-      "time"
-    ]
-  ],
-  "80dfbd830cae1af9": "Reset time unavailable; retry manually",
-  "79a3055f03746fc2": "ChatGPT usage limit reached",
-  "17c5901350cb0438": "You've reached your workspace's limit for using your ChatGPT plan in other apps.",
-  "c91d9833437dbf90": "The reset time has passed. Retry the thread manually.",
-  "47e24e1cc965deb3": "Could not change auto-resume",
-  "a1e2aa31871695e4": "Cancel auto-resume",
-  "35caf7a3c7b51ac3": "Resume now",
-  "a6fa2e924e9b2ab2": "Resume at reset",
-  "f10b3c4292c41962": "Wake now",
-  "ed41217140d59b44": "Snooze until reset",
   "114274f13a0c0d40": "This context is no longer available.",
   "d709f5b9ca38b7d9": "Sending…",
   "2209c5cc5fccb393": [
@@ -20819,6 +20528,7 @@
   ],
   "5d941e754e3b1b2f": "Snoozed",
   "4a837115df4980bb": "Waking...",
+  "f10b3c4292c41962": "Wake now",
   "623ede11df14bf5a": [
     "Settled ",
     [
@@ -20846,7 +20556,7 @@
   ],
   "fdf333d770d205eb": "Failed to fork this response.",
   "9c6f5ea8d239c0b5": "The fork was created, but its thread data did not reach this client. Reconnect and try opening it from the sidebar.",
-  "073385b60f0e5c2c": "Usage limits are unavailable for this provider",
+  "893bb44a7b9c9094": "Refresh",
   "4640f697bfdc6447": "approvals",
   "cba84391fe8c5d31": "input requests",
   "ff97ee611373f57a": "completions",
@@ -20885,7 +20595,14 @@
   "5f22769ea6e0ca23": "Mobile clients",
   "e3fdf96d0915cc82": "Mobile devices that get notifications from your environments.",
   "fe4e834cd36123fe": "No mobile clients",
-  "3260726e13a6882b": "Install T3 Code on your phone and sign in to T3 Connect to get push notifications and Live Activities.",
+  "741ceca5a3745fe4": [
+    "Install ",
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " on your phone and sign in to T3 Connect to get push notifications and Live Activities."
+  ],
   "de111af2fe5653a6": "Could not load mobile clients",
   "789f6d23627d33da": "T3 Connect settings",
   "095fd3460c161958": "It's no longer on your T3 Connect account.",
@@ -21084,7 +20801,7 @@
   "8b883c038d6b98a6": "Could not reject machine",
   "d87189f4efe88d9a": "Try again in a moment.",
   "cd54512f1e4f9f95": "Machines waiting to join",
-  "d0f0ffdbc8828415": [
+  "899ffa7acf503aa5": [
     "Reported: ",
     {
       "i": 1,
@@ -21095,10 +20812,14 @@
       "i": 2,
       "v": "v"
     },
-    ", T3 Code",
-    " ",
+    ", ",
     {
       "i": 3,
+      "v": "v"
+    },
+    " ",
+    {
+      "i": 4,
       "v": "v"
     }
   ],
@@ -21129,8 +20850,18 @@
   "cc1b93a186ef9ecd": "Validating executable",
   "3d8d39f959fa89d0": "Activating installation",
   "3b60fb128c3c1e17": "Install relay client?",
-  "cf6558acffa20924": "T3 Code is preparing this environment for secure access through T3 Connect.",
-  "c9916e8ceda11dc2": "T3 Code needs the relay client to make this environment available through T3 Connect.",
+  "2a582ef627c71d7c": [
+    [
+      "appName"
+    ],
+    " is preparing this environment for secure access through T3 Connect."
+  ],
+  "9a17e9780add4816": [
+    [
+      "appName"
+    ],
+    " needs the relay client to make this environment available through T3 Connect."
+  ],
   "6ea64dac7a097177": [
     [
       "step"
@@ -21141,13 +20872,24 @@
     ]
   ],
   "8ad71d41ce8a808e": "Relay client installation progress",
-  "2eadb8e0944eeee6": "Keep T3 Code open while the relay client is installed.",
-  "0932e0330e2f409d": "Managed relay client",
-  "09e245b0d699fee4": [
-    "T3 Code will download and install version",
-    " ",
+  "c1110b613c5b5af5": [
+    "Keep ",
     {
       "i": 1,
+      "v": "v"
+    },
+    " open while the relay client is installed."
+  ],
+  "0932e0330e2f409d": "Managed relay client",
+  "741450c3663fdc99": [
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " will download and install version",
+    " ",
+    {
+      "i": 2,
       "v": "v"
     },
     " locally."
@@ -21234,7 +20976,7 @@
   "be40f211fbbc30c2": "SSH verification prompt failed.",
   "525b4957642458df": "This SSH verification prompt expired. Try connecting again.",
   "f76ea65218a25f9f": "SSH verification required",
-  "cfbb06329c48922a": [
+  "c7a00ff4bff9c78e": [
     "Enter the password or verification code required by",
     " ",
     {
@@ -21245,7 +20987,17 @@
         "v": "v"
       }
     },
-    ". T3 Code passes your response to the local SSH process and keeps it in memory to reuse for this host. T3 Code does not write it to disk."
+    ". ",
+    {
+      "i": 3,
+      "v": "v"
+    },
+    " passes your response to the local SSH process and keeps it in memory to reuse for this host. ",
+    {
+      "i": 4,
+      "v": "v"
+    },
+    " does not write it to disk."
   ],
   "1c26f62937f27d39": "SSH keys may replace a password, but your server can still require a verification code.",
   "f3722f25e8b86480": "Delete comment",
@@ -22318,8 +22070,12 @@
     ],
     " first."
   ],
-  "dfeb121b3d5b58c6": [
-    "Update T3 Code on ",
+  "ea2eef7f60375f8e": [
+    "Update ",
+    [
+      "appName"
+    ],
+    " on ",
     [
       "environment"
     ]
@@ -22425,10 +22181,15 @@
   "88f60e3d23ebcdd8": "Checking T3 Connect…",
   "6fa695d3a822bb9e": "Sign in to T3 Connect",
   "5492129175e04f8d": "Your T3 Connect account is out of tunnels.",
-  "303d2bfe3f92dfd1": [
-    "Restart T3 Code on ",
+  "ee5ad493023115ff": [
+    "Restart ",
     {
       "i": 1,
+      "v": "v"
+    },
+    " on ",
+    {
+      "i": 2,
       "v": "v"
     },
     "."
@@ -22537,7 +22298,12 @@
   "4c55f95d7bf70897": "Could not read settings",
   "a88b5d1676f9a308": "Still connecting",
   "a57764994115b134": "Your saved settings could not be loaded.",
-  "ea18b97c64846a15": "T3 Code could not confirm this workspace.",
+  "b7722cd6ffa797d8": [
+    [
+      "appName"
+    ],
+    " could not confirm this workspace."
+  ],
   "cc423ba542c74378": "Reload",
   "148cf2b3cf1dc68a": "Clipboard API is unavailable while copying the sign-in code.",
   "462408c0af7ee994": "Failed to copy the sign-in code to the clipboard.",
@@ -22810,7 +22576,6 @@
   "ee4d104c54e60bd3": "Agents",
   "179565d65b7426ab": "Add more agents",
   "df94c015517e1027": "Set up an agent",
-  "1f8486f9b5a75976": "Could not save usage access",
   "76b95046237ec3d3": [
     "Could not check projects. ",
     [
@@ -22896,7 +22661,12 @@
     ]
   ],
   "37594e7aadec2c39": "Phone",
-  "a561dea696a57dbd": "T3 Code app for iPhone and Android",
+  "b21722a4e28b58e1": [
+    [
+      "appName"
+    ],
+    " app for iPhone and Android"
+  ],
   "d555ef79e7e50037": "Check T3 Connect",
   "13cf23e550bff7c3": "T3 Connect is on, but the app cannot reach this computer.",
   "2a87380f9cfca8b4": "Signed in. Share this computer so the app can reach it.",
@@ -22990,12 +22760,16 @@
   ],
   "e91952ce5869d80c": "now",
   "216ab7514aea1d61": "Start without an agent",
-  "b089e0792d542bed": [
-    "T3 Code collects pseudonymous product usage data to improve the app. To opt out, see the",
+  "ba2d4953896f0c8f": [
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " collects pseudonymous product usage data to improve the app. To opt out, see the",
     " ",
     {
       "t": "a",
-      "i": 1,
+      "i": 2,
       "c": "privacy policy"
     },
     "."
@@ -23020,19 +22794,20 @@
     },
     "…"
   ],
-  "41c978af6006ea19": "More agents in the ACP Registry",
-  "2e2db5059c528f47": "Browse",
   "53d6f3510e1d2505": "Bring in your projects",
-  "01c6bbc1f4d6794d": [
-    "T3 Code can read your ",
+  "9a104df0a71d6dd8": [
     {
       "i": 1,
+      "v": "v"
+    },
+    " can read your ",
+    {
+      "i": 2,
       "v": "v"
     },
     " session history to find the folders you worked in, and their git remotes."
   ],
   "f38cfff76578bff1": "Find my projects",
-  "1c90379ba4454864": "Also show my usage stats from these agents, which can read their sign-in to check limits",
   "2b05cda909713662": [
     "Looking for projects in your ",
     {
@@ -23049,7 +22824,14 @@
     },
     " history"
   ],
-  "0070a15f6b693068": "Use T3 Code on your phone",
+  "2a0e8bdb1deae127": [
+    "Use ",
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " on your phone"
+  ],
   "37c66042ce1906da": "Scan with your phone to get the app.",
   "1b4364ef89b07f35": "Could not check T3 Connect.",
   "7b10d40dd15938e5": "Your phone can reach this computer. Sign in to the app with the same account.",
@@ -23153,7 +22935,13 @@
   ],
   "ea8745cfdf25286d": "Clear cookies",
   "2f7b5572591cd41e": "Clear cache",
-  "08f60905277199d4": "Preview is only available in the T3 Code desktop app.",
+  "3e91fa548d2a897c": [
+    "Preview is only available in the ",
+    [
+      "appName"
+    ],
+    " desktop app."
+  ],
   "4c3c081c81a78125": "Pair this client again with preview access to control browser previews.",
   "62b5ae473fdf126c": [
     "Remove ",
@@ -23235,7 +23023,14 @@
   "b0a1af4e89b4e8f3": "Could not capture the picked element",
   "41ac21fdaa637d6d": "The annotation was kept without the screenshot.",
   "9549a160004549ab": "Page didn't load. Pick is unavailable until the page renders",
-  "770d6036de8dbcb7": "This tab is open in the T3 Code desktop app.",
+  "20dcf35ba048eaa2": [
+    "This tab is open in the ",
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " desktop app."
+  ],
   "f106196e1bc1a00a": "Unable to pop out preview",
   "0e3e43dd1a4b9723": "Floating browser preview",
   "8e68e7854bab1b9f": "Close popped-out preview",
@@ -23265,7 +23060,13 @@
   "38227f5b6b4c543f": "Open this prompt",
   "167cf684e9d85641": "It opens as a draft. Nothing runs until you press Send.",
   "7c0f0bd5e505a698": "Open this thread",
-  "f66c1ed8d17e4dd5": "It opens in T3 Code if you're connected to the machine it runs on.",
+  "849b6feb031f1c84": [
+    "It opens in ",
+    [
+      "appName"
+    ],
+    " if you're connected to the machine it runs on."
+  ],
   "cbc73ea0c2e9b6cb": "Opens one of your threads.",
   "368639f5fb5b6e49": [
     "Pull request ",
@@ -23285,20 +23086,26 @@
       "model"
     ]
   ],
-  "69ece49dd9a80d0f": [
+  "0cd731fb98b24f87": [
     [
       "count",
       "plural",
       {
         "one": [
-          "T3 Code removed ",
+          [
+            "appName"
+          ],
+          " removed ",
           [
             "count"
           ],
           " hidden character. Read the prompt before you send it."
         ],
         "other": [
-          "T3 Code removed ",
+          [
+            "appName"
+          ],
+          " removed ",
           [
             "count"
           ],
@@ -23311,7 +23118,13 @@
   "60abb7032bfcfda5": "Open in desktop app",
   "74da45ffb53c3ab1": "This prompt had hidden characters, it may be malicious",
   "2053d7c11214c657": "Continue here",
-  "5765f408ae142259": "Get T3 Code",
+  "58422e0fa1d8ae8b": [
+    "Get ",
+    {
+      "i": 1,
+      "v": "v"
+    }
+  ],
   "d2e48075c05360e5": "Remember my choice",
   "f3498c9e655a4498": [
     "The link asked for ",
@@ -23332,7 +23145,13 @@
     " does not offer here, so its default model is used."
   ],
   "4b20f4873b1cf837": "None of your machines can start a thread without a project right now.",
-  "fb8af8e37b486a3b": "This machine cannot clone from a link. Update T3 Code on it, or clone the repository from the command palette.",
+  "ac7a0705fea59a82": [
+    "This machine cannot clone from a link. Update ",
+    [
+      "appName"
+    ],
+    " on it, or clone the repository from the command palette."
+  ],
   "d15324f768b3e25e": "The clone started, but its project did not appear.",
   "59be9c259fa76f57": [
     "Cloning ",
@@ -25449,7 +25268,13 @@
   "a29603c0eaad2794": "Search pull requests, or label:bug",
   "15ee8bc75c1646fe": "Select a pull request first",
   "73b5306b70c02abc": "Loading pull requests…",
-  "7b70b87449bbc2ac": "Update your T3 Code servers to browse pull requests.",
+  "e19c3d3caecf7d81": [
+    "Update your ",
+    [
+      "appName"
+    ],
+    " servers to browse pull requests."
+  ],
   "afacf4f25b6a2a2a": [
     [
       "error"
@@ -26030,152 +25855,6 @@
   ],
   "18040c4f55f3b533": "Version",
   "fd1d2853467e6195": "Copy version",
-  "9b43664a04147b5d": "The ACP could not be prepared.",
-  "c1700d02d01e7577": "Search ACP Registry",
-  "63d9d513f86087ec": "Search agents…",
-  "c7cec4c4386e7d75": "Searching the ACP Registry.",
-  "5103edea2c6ef17d": "Refreshing ACP Registry results.",
-  "bd326ad12e0d5695": [
-    [
-      "count",
-      "plural",
-      {
-        "one": [
-          [
-            "count"
-          ],
-          " compatible agent found."
-        ],
-        "other": [
-          [
-            "count"
-          ],
-          " compatible agents found."
-        ]
-      }
-    ]
-  ],
-  "dd9d2b582d4110bb": "Downloading",
-  "2511766c65226760": "Preparing",
-  "a8a9cf4dbacb6fa0": [
-    "About ",
-    [
-      "name"
-    ]
-  ],
-  "7bad506049b1cd9a": [
-    "Already added ",
-    [
-      "name"
-    ]
-  ],
-  "2c2a108aee32383b": [
-    "Downloading ",
-    [
-      "name"
-    ]
-  ],
-  "cdcb2966c3be8c9f": [
-    "Preparing ",
-    [
-      "name"
-    ]
-  ],
-  "616ec985c9a18180": [
-    "Add ",
-    [
-      "name"
-    ]
-  ],
-  "5ada4dd68270c9ff": "Added",
-  "74c9bbb10516e2f7": "Add",
-  "25a62c0f3cb82bf9": "Choose an agent",
-  "38c1697744ef934b": "Enter manually",
-  "75eb4fd9db07ee00": "Local ACP command",
-  "0dc3b4628cc4ee7e": "Searching the registry...",
-  "8069bbfda001437c": "No compatible agents found",
-  "5c143e386f171670": "Try a broader search.",
-  "9b4da8fc2f0b9a30": [
-    "About ",
-    {
-      "i": 1,
-      "v": "v"
-    }
-  ],
-  "72c4913365ddfd69": "The ACP operation failed.",
-  "f77ac1fe59643605": "Headers must be valid JSON.",
-  "160709a0460c0139": "Headers must be a JSON object with string values.",
-  "5225dbce031c356d": "Could not list ACP sessions",
-  "c1c3677a80fb5eba": "ACP session imported",
-  "0b19e2c6b3bf3879": "ACP session already imported",
-  "c4f2e7b1283ce298": "Could not import ACP session",
-  "1e01c8fef070fabc": [
-    "Permanently delete native ACP session \"",
-    [
-      "session"
-    ],
-    "\"?"
-  ],
-  "3862574b70773511": "Could not delete ACP session",
-  "78137087a7b0860d": "Could not list ACP providers",
-  "26bad862b5803ed3": "Invalid provider headers",
-  "e18c3d2e1e493789": "Could not configure ACP provider",
-  "8c12bb4f449dbefc": [
-    "Disable ACP provider \"",
-    [
-      "provider"
-    ],
-    "\"?"
-  ],
-  "20f3cb39c1f669d7": "Could not disable ACP provider",
-  "47d6ece51d3ebbb2": "Could not log out of ACP agent",
-  "d625821545e3ae43": "Native sessions",
-  "d92270ccb20ba9fd": "Resume agent-owned conversations as T3 threads.",
-  "e516960215bf709e": "Add a project before importing sessions.",
-  "8b3cdd5bc557db66": "Logging out",
-  "5271f62a8c9e39ef": "Log out",
-  "0e103942c3075828": "Project for ACP sessions",
-  "7f6d7b2143902b76": "List sessions",
-  "0de5bb0237ad2aac": "Imported",
-  "d76b0cdb99764c73": "Importing",
-  "d732f806391636c1": "Import",
-  "fb985d2dcf1206af": "Deleting",
-  "c6ab5df45811c818": "Delete",
-  "d39f4427827563b3": "Load more",
-  "cf976c825778a4fd": "List providers",
-  "4e039697e2ab9f67": "Project for ACP providers",
-  "6d408ae8f8b413c5": "Disabled",
-  "fbe20b092d5576a2": "Configured",
-  "f498622283676a30": "Required",
-  "834a3685faed04a4": "Saving",
-  "bc462e9e759a690e": "Save",
-  "43fdbec826d8c6be": [
-    [
-      "provider"
-    ],
-    " protocol"
-  ],
-  "b4f2e68371e5be85": [
-    [
-      "provider"
-    ],
-    " base URL"
-  ],
-  "b2d8f33a1225dbf3": [
-    [
-      "provider"
-    ],
-    " write-only headers JSON"
-  ],
-  "670bbbd596a4be8f": [
-    "Write-only headers JSON, e.g. ",
-    [
-      "example"
-    ]
-  ],
-  "357990deea2bcf58": "Agent providers",
-  "615119bd425385a3": "Configure non-secret routing. Headers are write-only.",
-  "ab5a2a5731282a75": "Disable",
   "6a2ffa44596f88ca": "Personal",
   "ec1861cb511607a6": "Add ChatGPT account",
   "2586a4f199e1b2ab": "Each account has its own Codex instance and sign-in. Choose the other account on the sign-in page.",
@@ -26275,10 +25954,6 @@
     ],
     " Workspace"
   ],
-  "a9985abc10c7d5b5": "Executable is required.",
-  "6d514bae93eaa6c6": "Select an ACP or configure one manually.",
-  "41f5ded3b43327ed": "Local ACP command",
-  "f2c54a3cbb70d886": "Local ACP",
   "4d4bae0235d33bf5": "Could not add provider instance",
   "bdd4f321d5e8a584": "The settings update failed.",
   "6b2748dff14da0f2": "Provider instance added",
@@ -26294,45 +25969,12 @@
   ],
   "c269e209043238c5": "Show more",
   "f26ff5861e819ae9": "More providers",
-  "b52d5696e3dd83ca": "Enter manually",
-  "c3f9fa259cdecbbd": [
-    "Run an installed ACP executable on ",
-    [
-      "environment"
-    ],
-    "."
-  ],
-  "75f79257fbe9b637": "Enter an official registry ID and any local executable or auth override.",
-  "27fc1a3908e0c7bd": [
-    "Open documentation for ",
-    [
-      "name"
-    ],
-    " (",
-    [
-      "id"
-    ],
-    ")"
-  ],
-  "9d8cb9dccddedf93": [
-    "Open source for ",
-    [
-      "name"
-    ],
-    " (",
-    [
-      "id"
-    ],
-    ")"
-  ],
-  "bc0c8d53701032db": "Source",
   "b4f559305d53abfa": "Label",
   "f127c8501fcc93c3": "e.g. Work",
   "92dc35c84197a455": "Accent color",
   "a32bedfa7112003e": "Optional marker shown in the picker.",
   "a48b34d1adb829b6": "Adding...",
   "2d83ef9a9653d5cc": "Sign in to Codex",
-  "90678cefd1e1704a": "Continue to sign-in",
   "8e7ed4a9fd24edb6": "Add instance",
   "7d7b55d8d56519b0": [
     "Add an account or configure a provider on ",
@@ -26343,42 +25985,11 @@
     "."
   ],
   "ad7e13b5449c0e58": "Connect a ChatGPT account instead",
-  "87885e38700e366f": "Or choose from ACP Registry",
-  "2b69552f9e747c4e": "Search registry",
-  "9588289bb956e0d6": "Docs",
   "100e99f08fd3ab4b": "Shown in the provider list.",
   "e628a0c1626b11b1": "Instance ID",
   "dc87902396b8ade4": "Letters, digits, '-', or '_'.",
   "251dfec07b7c3612": "This driver has no required configuration. You can add the instance now.",
   "08fe32f007e788f1": "Configure manually",
-  "bc6f486ec0d07be1": "Bearer token (optional)",
-  "31effb8eda96d61c": "Management key",
-  "3c5d56cf95f2d856": "Defaults to the hub's host name",
-  "0c026221dcd2820b": "Add an HTTP quota source",
-  "e3548407052e9e12": "Add a CLIProxyAPI hub",
-  "cedbce06121a1d2f": [
-    "Read quotas from an endpoint on ",
-    {
-      "i": 1,
-      "v": "v"
-    },
-    "."
-  ],
-  "f371e2fcc7fad6bc": [
-    "Show the quota of every Codex, Claude, and Grok account the hub pools, next to the providers on ",
-    {
-      "i": 1,
-      "v": "v"
-    },
-    ". The key stays on that server."
-  ],
-  "2324770ba91371ac": "Endpoint URL",
-  "556a695b117565ac": "Hub URL",
-  "e4e5b75bba51396c": "Bearer token (optional)",
-  "e62cedcbcdbafc75": "Management key",
-  "f1b3d0634ec035cb": "Label (optional)",
-  "b35256ca61016104": "Add source",
-  "52814dd6f7d0a15c": "Add hub",
   "27b770d3402abfa2": "Advanced",
   "2f0c483a5aea8b35": "Artwork",
   "e1ade8e1d15f6e0d": "Nightly artwork",
@@ -26656,14 +26267,27 @@
     ],
     "'s cookies for this import."
   ],
-  "77251d338cdf52b3": "Access is still required. Quit and reopen T3 Code if you just allowed it, then retry the import.",
-  "21e392c4f60f319d": "If access doesn't update after you allow it, quit and reopen T3 Code, then retry the import.",
+  "a422f89ce53c28ae": [
+    "Access is still required. Quit and reopen ",
+    [
+      "appName"
+    ],
+    " if you just allowed it, then retry the import."
+  ],
+  "4136b0fb37ea5653": [
+    "If access doesn't update after you allow it, quit and reopen ",
+    [
+      "appName"
+    ],
+    ", then retry the import."
+  ],
   "e4955b221bd7c8ed": "You've reached the profile limit. Choose an existing profile to import into.",
   "85ad4f28189b521f": "From",
   "d61bde17529b8cf1": "Into",
   "4a823c3b43732ace": "New profile",
   "f74db2a7ffe4b455": "Created for these cookies",
   "ae0a862d2f967394": "Existing profile",
+  "d732f806391636c1": "Import",
   "1c1cbabb98e59c7d": "Checking Full Disk Access.",
   "28632790712fbbcc": "Checking whether the browser has closed.",
   "125988c7cb4700a3": "Checking access…",
@@ -26792,21 +26416,31 @@
     " is open, so its cookies can’t be read yet. Quit it, then continue."
   ],
   "33e46d95a6e43975": "I’ve quit it",
-  "9623c035979e93f8": [
-    "Let T3 Code read ",
+  "c065692885db9064": [
+    "Let ",
     {
       "i": 1,
       "v": "v"
     },
+    " read ",
+    {
+      "i": 2,
+      "v": "v"
+    },
     "’s cookies"
   ],
-  "a3129436abe86cbd": [
+  "b8d11acf1c59abcf": [
     "To import cookies from ",
     {
       "i": 1,
       "v": "v"
     },
-    ", T3 Code needs Full Disk Access. Turn it on in System Settings, then come back to finish the import. You can revoke it again once the import is done."
+    ", ",
+    {
+      "i": 2,
+      "v": "v"
+    },
+    " needs Full Disk Access. Turn it on in System Settings, then come back to finish the import. You can revoke it again once the import is done."
   ],
   "defcbc970d66a405": [
     "Import from ",
@@ -26869,7 +26503,13 @@
   "23c1cb8450787fa4": "Preparing changes…",
   "e5303c69b96c06dc": "Review changes",
   "c2ab637b0bf64772": "Connecting to your desktop…",
-  "a0b6b4d806b5ec1a": "Restart T3 Code to finish connecting your shortcut.",
+  "cf445ff73b0c8005": [
+    "Restart ",
+    [
+      "appName"
+    ],
+    " to finish connecting your shortcut."
+  ],
   "85474a0da7454f91": "Use your desktop's shortcut settings file. A custom --config or NIRI_CONFIG can change its location.",
   "b62fb1454a000d47": "Use your desktop's shortcut settings file. On Omarchy, use your own bindings file, not its defaults.",
   "1fea9b88e86bfcea": [
@@ -26890,10 +26530,23 @@
   "256a718904049152": "Shortcut",
   "8e69f303e7e62311": "Press your shortcut. Esc cancels.",
   "8ab8ef3dc5c9ccbe": "Only these changes will be saved. We'll keep a backup.",
-  "95e47bf4ef6fd9ca": "Allow T3 Code to read your desktop settings. You'll review any changes here before saving.",
+  "35504dfc10536dbe": [
+    "Allow ",
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " to read your desktop settings. You'll review any changes here before saving."
+  ],
   "0f3ce8b38a3b806f": "Troubleshooting",
   "b472a7b2482b54bf": "Settings file",
-  "09015c1f17899798": "T3 Code also reads any files included by this file.",
+  "e7c67a4d63ffa637": [
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " also reads any files included by this file."
+  ],
   "527020f2ae8b43af": [
     "Linked to ",
     {
@@ -26906,14 +26559,19 @@
   "e1fcc4b74faaae02": "Remove shortcut…",
   "efa55bbb1d3aa45e": "Review changes",
   "3e02b74615e20d82": "Manual setup",
-  "5d5c589966c37d41": [
-    "Turn capture off in T3 Code to stop it. Remove the shortcut from ",
+  "446be3e29b668121": [
+    "Turn capture off in ",
     {
       "i": 1,
       "v": "v"
     },
+    " to stop it. Remove the shortcut from",
     " ",
-    "to free up the keys."
+    {
+      "i": 2,
+      "v": "v"
+    },
+    " to free up the keys."
   ],
   "4bf700ad94c0c486": "I've added the shortcut",
   "cfbbe439fd61d6dd": "ChatGPT account to connect",
@@ -26922,8 +26580,16 @@
   "dc729eb6c1af3d9b": "Use a different account",
   "647aa17e2ff223b1": "Remove connection",
   "182883a609f139c2": "Continue with ChatGPT",
+  "6df4c22a9ae17336": "Manage usage",
   "6b9b6ebc5d641bc1": "Your ChatGPT plan is connected",
-  "8eadb8b01f860f30": "Eligible usage in T3 Code uses your ChatGPT plan. Manage your shared usage and any credit settings in ChatGPT.",
+  "577f5d059f15e57d": [
+    "Eligible usage in ",
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " uses your ChatGPT plan. Manage your shared usage and any credit settings in ChatGPT."
+  ],
   "9fab133b45263f32": [
     {
       "i": 1,
@@ -26938,14 +26604,24 @@
   "e2965944edd98775": "Could not install t3",
   "53d25c6a8148e181": "Could not remove t3",
   "c5e4d388ae5d901d": "Could not add t3 to PATH",
-  "c194e14b8355cfd1": [
+  "f29ffdf510965f7e": [
     "Another t3 at ",
     [
       "path"
     ],
-    " runs first in a new terminal. Remove it to use T3 Code's."
+    " runs first in a new terminal. Remove it to use ",
+    [
+      "appName"
+    ],
+    "'s."
   ],
-  "003d296d65c98d09": "Run T3 Code's CLI as `t3` from any terminal.",
+  "af8b732bea1a4eee": [
+    "Run ",
+    [
+      "appName"
+    ],
+    "'s CLI as `t3` from any terminal."
+  ],
   "497204e7b2dfae2d": [
     "Installed at ",
     [
@@ -27039,6 +26715,7 @@
     ],
     " can use this API key."
   ],
+  "bc462e9e759a690e": "Save",
   "7f4aa5f6eee7e85e": "Save and enable",
   "55ae05e6ccee9daa": "Save key",
   "a2f4d7c36423bbe5": "No transcription model matches.",
@@ -27127,16 +26804,31 @@
     ],
     "."
   ],
-  "8ab39dcbb580141d": [
-    "Managed by T3 Code · v",
+  "26314107860a50ed": [
+    "Managed by ",
+    [
+      "appName"
+    ],
+    " · v",
     [
       "version"
     ],
     "."
   ],
   "ce84e0c74d921247": "Using your installed Codex.",
-  "971ac9e4c3a1fbad": "Managed by T3 Code.",
-  "76b43259ce12e1d7": "T3 Code downloads and manages Codex for you.",
+  "914cbf2cb7886f31": [
+    "Managed by ",
+    [
+      "appName"
+    ],
+    "."
+  ],
+  "a7310196fc125c7e": [
+    [
+      "appName"
+    ],
+    " downloads and manages Codex for you."
+  ],
   "66f98835467ce801": "Finishing sign-in...",
   "222f13f4adfb81ed": [
     "Continue as ",
@@ -27163,7 +26855,13 @@
   "06356117a40f80ea": "Reconnect account",
   "564d9e9e3de4ea8d": "Could not read Codex setup status. Reconnect and try again.",
   "9a12ec418f919ea5": "Binary path",
-  "1e1898a41b16669f": "Selected by T3 Code.",
+  "fe537870f2f0da7f": [
+    "Selected by ",
+    [
+      "appName"
+    ],
+    "."
+  ],
   "5154ad8f04662671": "Codex binary path",
   "3dade534f028d632": "Could not read runtime path",
   "0ff2465b58b32b0c": "Not installed",
@@ -27186,7 +26884,14 @@
     },
     "."
   ],
-  "631ca7968ee42f73": "If sign-in doesn't return to T3 Code, paste the URL from the final localhost page.",
+  "6e7f6cc445b7f75d": [
+    "If sign-in doesn't return to ",
+    {
+      "i": 1,
+      "v": "v"
+    },
+    ", paste the URL from the final localhost page."
+  ],
   "90f46dbf8782cfde": "Connect",
   "2c2103f711ffceb5": "Try sign-in in your browser",
   "f2400365e53495c3": "Other ways to connect",
@@ -27348,7 +27053,13 @@
   "4b3ae2362abf9fda": "WSL backend",
   "40054beb65cb31c5": "(default)",
   "d239ed7c6e542da6": "WSL only",
-  "b9afdfa7a2a0bdc8": "Run only the WSL backend. T3 Code restarts when this changes.",
+  "453147a1f6e9cecc": [
+    "Run only the WSL backend. ",
+    [
+      "appName"
+    ],
+    " restarts when this changes."
+  ],
   "ba3bf51fa2a6ae22": "Run WSL only",
   "6a8d63ab52d247dd": "Use Tailscale Serve to expose this backend through a MagicDNS HTTPS URL.",
   "98d6a6eacdf5ff2b": "Enable Tailscale HTTPS",
@@ -27389,8 +27100,24 @@
   "a353886ba6693ab7": "Authorized clients",
   "320abbac2c297ca3": "Enable network access?",
   "e3f8e8aa11137a18": "Disable network access?",
-  "3b8f7de77090e308": "Let your other devices connect to T3 Code over the network. Pair devices to give them access. T3 Code will restart.",
-  "c54e82dfb776c756": "Devices connected over your local network will disconnect. Existing tunnels, such as T3 Connect or Tailscale HTTPS, keep working. T3 Code will restart.",
+  "cdd44db581675c17": [
+    "Let your other devices connect to ",
+    [
+      "appName"
+    ],
+    " over the network. Pair devices to give them access. ",
+    [
+      "appName"
+    ],
+    " will restart."
+  ],
+  "c15c8db39589276a": [
+    "Devices connected over your local network will disconnect. Existing tunnels, such as T3 Connect or Tailscale HTTPS, keep working. ",
+    [
+      "appName"
+    ],
+    " will restart."
+  ],
   "cbe80eca0e698d0a": "Restart and enable",
   "2628614d596fcd69": "Restart and disable",
   "a2d5eb6f5a1d67ea": "Turn off WSL and switch back to Windows?",
@@ -27399,12 +27126,38 @@
   "25514bc3306419ab": "Start the WSL backend",
   "05274816cd0b8669": "Run only the WSL backend?",
   "c3e67c8230a47a12": "Re-enable the Windows backend?",
-  "3cc29418bc44d000": "T3 Code will restart on the Windows backend. Threads and projects opened against WSL stay safe inside the distro and become available again when you re-enable WSL.",
-  "fe18ba9e7509e759": "The WSL backend will stop. Threads and projects opened against WSL stay safe inside the distro, but they'll be unavailable in T3 Code until you re-enable WSL.",
-  "fbf7274fe7a1fbfe": "T3 Code will restart the WSL backend on the new distro. Sessions still running on the current distro will be interrupted.",
+  "115442ed5f5f531e": [
+    [
+      "appName"
+    ],
+    " will restart on the Windows backend. Threads and projects opened against WSL stay safe inside the distro and become available again when you re-enable WSL."
+  ],
+  "d8a09d3760aa669f": [
+    "The WSL backend will stop. Threads and projects opened against WSL stay safe inside the distro, but they'll be unavailable in ",
+    [
+      "appName"
+    ],
+    " until you re-enable WSL."
+  ],
+  "378c44f9d2101569": [
+    [
+      "appName"
+    ],
+    " will restart the WSL backend on the new distro. Sessions still running on the current distro will be interrupted."
+  ],
   "bf5ef5a44a36a059": "Run the WSL backend alongside the Windows one, or stop the Windows backend and use only WSL? You can change this later from Settings.",
-  "0255a98cce960cf6": "T3 Code will restart and start only the WSL backend. Your Windows-side projects won't be accessible until you turn this off again.",
-  "1014abcc6eb046f1": "T3 Code will restart and bring the Windows backend back up alongside WSL.",
+  "debe342577df5f64": [
+    [
+      "appName"
+    ],
+    " will restart and start only the WSL backend. Your Windows-side projects won't be accessible until you turn this off again."
+  ],
+  "9e53817cd1e0781f": [
+    [
+      "appName"
+    ],
+    " will restart and bring the Windows backend back up alongside WSL."
+  ],
   "033c5775e5fb5b00": "Use only WSL",
   "c920939b5c6dd8af": "Run both backends",
   "81c78109f4ae0e38": "Switch to Windows",
@@ -27434,10 +27187,22 @@
   "5efa21c55ba2ac54": "This connection can create access links but cannot view authorized clients.",
   "40335d08877bc746": "Applying…",
   "84fc63fcbcce915e": "Disable Tailscale HTTPS?",
-  "ffc4349140138783": "T3 Code will restart the local backend without Tailscale Serve.",
+  "10baee2f0ac427e3": [
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " will restart the local backend without Tailscale Serve."
+  ],
   "336b538d6e55ed78": "Restarting…",
   "cd7ad8d91a063d09": "Set up Tailscale HTTPS?",
-  "fba4061567111460": "T3 Code will restart the local backend with Tailscale Serve enabled and ask Tailscale to proxy HTTPS traffic to this backend.",
+  "c9292292a93a3f96": [
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " will restart the local backend with Tailscale Serve enabled and ask Tailscale to proxy HTTPS traffic to this backend."
+  ],
   "2a0148ea9068a814": "HTTPS port",
   "7f4f2ba57d3d1c76": "Enter a port from 1 to 65535.",
   "82af9c66caf2f40c": "HTTPS endpoint",
@@ -27498,8 +27263,11 @@
       "environment"
     ]
   ],
-  "b1212aaa86cd9e37": [
-    "T3 Code there restarts and is back in about ",
+  "a0c0461ea8d6df2d": [
+    [
+      "appName"
+    ],
+    " there restarts and is back in about ",
     [
       "minutes"
     ],
@@ -27511,8 +27279,12 @@
       "environment"
     ]
   ],
-  "ef19ce3a31623053": [
-    "Restarts T3 Code there. It will be offline for about ",
+  "d82df64a4fdb2095": [
+    "Restarts ",
+    [
+      "appName"
+    ],
+    " there. It will be offline for about ",
     [
       "minutes"
     ],
@@ -27539,15 +27311,19 @@
     },
     "?"
   ],
-  "40864ced7f2450e1": [
-    "T3 Code on ",
+  "76b18ef4fdabc153": [
     {
       "i": 1,
       "v": "v"
     },
-    " stops, rebuilds its database, and starts again. It will be offline for about ",
+    " on ",
     {
       "i": 2,
+      "v": "v"
+    },
+    " stops, rebuilds its database, and starts again. It will be offline for about ",
+    {
+      "i": 3,
       "v": "v"
     },
     " min. Running agents stop when it restarts."
@@ -27646,6 +27422,8 @@
   "9dc8e988e685158a": "The process is not a child of the T3 Server. It might already have exited.",
   "ed33043f6024489c": "Connect an environment to see diagnostics.",
   "09dcfad3da6317c4": "Checking diagnostics access…",
+  "b336817122409a10": "Could not read diagnostics access.",
+  "9d3db6cb83b963fa": "Your current permissions do not include diagnostics access.",
   "3eb589386105b027": "Live Processes",
   "0f76b72a688bd2b0": "Refresh process diagnostics",
   "f12e33ac6932d443": "Child Processes",
@@ -28461,9 +28239,26 @@
   "82af8a0e0d14fc69": "Custom search URL",
   "31d7676b713825e4": "Use %s where the search terms go.",
   "a34a786b38317a5a": "Enter an http or https URL containing %s. Searches use DuckDuckGo until then.",
-  "990d57f287b68a18": "Clicking a pull request link opens it in T3 Code. Turn off to open pull request links like any other link, on your git host.",
-  "7db68e9926f245ec": "Reset open pull requests in T3 Code to default",
-  "90aa1603550454ad": "Open pull requests in T3 Code",
+  "69db92ad9ec26722": [
+    "Clicking a pull request link opens it in ",
+    [
+      "appName"
+    ],
+    ". Turn off to open pull request links like any other link, on your git host."
+  ],
+  "54a0b5e8f31c3b15": [
+    "Reset open pull requests in ",
+    [
+      "appName"
+    ],
+    " to default"
+  ],
+  "0b861296011cf8cf": [
+    "Open pull requests in ",
+    [
+      "appName"
+    ]
+  ],
   "94ef5d5a3b46989b": "Allow agents in this project to use the shared browser. Applies when the agent session next starts.",
   "b8769de4131b9f99": "Allow agents to use the shared browser. Projects can override it.",
   "02115dc63dd76d95": "Reset default browser access to default",
@@ -28652,7 +28447,6 @@
   "6da15ee94a19d3a5": "Command Palette: Toggle",
   "51bd15d8252ba5c0": "File Picker: Toggle",
   "cee9ef2f56b8a6fe": "Project Search: Toggle",
-  "f5ba039534aba954": "Usage: Toggle",
   "29da4b42e31e8c18": "Theme: Select",
   "3c179a2c2a4a2564": "Appearance: Cycle",
   "5e3be85aabbe71d4": "Theme Editor: Toggle",
@@ -28681,13 +28475,6 @@
   "81af34b9e2bb4ed7": "Thread: Pin",
   "8298dd9ebe225f36": "Thread: Regenerate Title",
   "e1fd2948276c18e3": "Thread: Undo",
-  "a3bcedcc70a86ee9": "Usage: Cost",
-  "b8816b28178657f0": "Usage: Tokens",
-  "933f40af3b5876b3": "Usage: Limits",
-  "2d83bb4eaf928741": "Usage: Period: Past 24h",
-  "186789c94ac9930b": "Usage: Period: 7 days",
-  "c84b603e23d52495": "Usage: Period: 30 days",
-  "503511783615a85c": "Usage: Period: 90 days",
   "b9dfc7a0e0eda610": "Reopen Closed Tab",
   "e18fd44f484b3828": "Preview: Focus URL",
   "12d674360d35e41c": "Preview: Find on Page",
@@ -28759,6 +28546,7 @@
   "a8719ef28bc70f35": "When",
   "f6000f71c73b475d": "Always",
   "43f352fb68f0096a": "When expression",
+  "834a3685faed04a4": "Saving",
   "9ccdc3db777ed5db": [
     "Edit shortcut for ",
     [
@@ -28806,7 +28594,13 @@
   "0d1271defa812dae": "Open keybindings.json",
   "ba861fd9cbf4595e": "Connect an environment to change keybindings.",
   "d2579ef5c9a5da83": "This connection can view keybindings but cannot change them.",
-  "64b7e0256ef5677d": "T3 Code does not recognize this condition yet. It can still be saved, but it may not match unless the runtime provides it.",
+  "13439a67b22b9ac0": [
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " does not recognize this condition yet. It can still be saved, but it may not match unless the runtime provides it."
+  ],
   "be1f3ea0fa490562": "The most recent matching binding wins when both conditions can apply.",
   "bc73d7a0c9ccc021": "Fix the expression above to continue editing visually.",
   "7189314b73d9fe61": "Unassigned",
@@ -28828,7 +28622,13 @@
   "bb45f1f3e73b1a88": "Mixed",
   "1fdf38562bbcf86e": "Show a predicted next message in the empty composer after a Claude or Codex turn. Tab uses it. Each is an extra cached request on your plan. Needs Codex 0.165+. Claude threads update on restart.",
   "ab8c13ed56c1c28b": "Suggest next prompt",
-  "4674823505f89562": "Agents reach HTTP MCP servers through T3 Code, which signs them in and keeps the sign-in out of the agent's config. Servers signed in elsewhere sign in again here. Open threads switch over when their agent restarts.",
+  "27397df7154323d4": [
+    "Agents reach HTTP MCP servers through ",
+    [
+      "appName"
+    ],
+    ", which signs them in and keeps the sign-in out of the agent's config. Servers signed in elsewhere sign in again here. Open threads switch over when their agent restarts."
+  ],
   "889c35cc22f62748": "MCP gateway",
   "852caba091be79ab": "On a Mac, clone new worktrees from a checkout cached in the T3 home folder instead of writing every file. Uses Git’s normal checkout when it can’t. Turning it off deletes the cache.",
   "eaa192350a5a77de": "Fast worktree checkout",
@@ -28989,7 +28789,13 @@
   "03860d65c4052ab5": "Checking which machines are already linked…",
   "6ae265d3fb660da8": "Could not load linked environments",
   "0b6c86f601844b68": "No linked environments",
-  "d50466100b38d76a": "Link another machine running T3 Code, such as a VPS, so agents here can launch and drive threads there.",
+  "71bbbdeccb2469ce": [
+    "Link another machine running ",
+    [
+      "appName"
+    ],
+    ", such as a VPS, so agents here can launch and drive threads there."
+  ],
   "193ef0f7d070bed2": [
     [
       "via"
@@ -29087,8 +28893,12 @@
     ],
     " did not answer"
   ],
-  "17acf807aa38a29a": [
-    "Revoke \"T3 Code · …\" in ",
+  "c131e7a83967bd1d": [
+    "Revoke \"",
+    [
+      "appName"
+    ],
+    " · …\" in ",
     [
       "label"
     ],
@@ -29130,13 +28940,29 @@
   ],
   "a49a651079f9664d": "New threads in shared projects start on the machine with the most free CPU and memory, weighted by each machine's preference.",
   "eee9cceb562f819c": "Couldn't change this setting.",
-  "d05c902c7595fac6": "Run agents on this computer. Turn off to use T3 Code only with remote environments.",
+  "0f52cc19be62ccea": [
+    "Run agents on this computer. Turn off to use ",
+    [
+      "appName"
+    ],
+    " only with remote environments."
+  ],
   "6dae9abc78e31699": "Turned off. Agents only run in remote environments.",
   "c876a52d35e9bda6": "Local environment",
   "98f22d2462790e6b": "Turn off local environment?",
   "b0923967c1b81c03": "Turn on local environment?",
-  "7df5338e0ff40aa1": "T3 Code will restart without running a server on this computer. Any agents and terminals running here will stop, and other devices will no longer be able to connect to this computer. Your projects, history, and remote environments are unaffected.",
-  "e23483a27292247a": "T3 Code will restart and start running a server on this computer again.",
+  "a2e4b791f734075d": [
+    [
+      "appName"
+    ],
+    " will restart without running a server on this computer. Any agents and terminals running here will stop, and other devices will no longer be able to connect to this computer. Your projects, history, and remote environments are unaffected."
+  ],
+  "2cbd142652024fd1": [
+    [
+      "appName"
+    ],
+    " will restart and start running a server on this computer again."
+  ],
   "ad4c0dc7cb149010": "Restart and turn off",
   "6cf55bab5d92fa90": "Restart and turn on",
   "46d479d1b152442f": [
@@ -29158,19 +28984,31 @@
       "server"
     ]
   ],
-  "66436082d2f0231b": [
+  "8de9e24d24306776": [
     "Add ",
     [
       "server"
     ],
-    " to T3 Code"
+    " to ",
+    [
+      "appName"
+    ]
   ],
-  "8c7e8e15a62e2dea": "How T3 Code reaches it",
+  "13af2c42d355e81a": [
+    "How ",
+    [
+      "appName"
+    ],
+    " reaches it"
+  ],
   "b9c4c7d3dfe7987e": "Client registration",
   "e97d4e7821636f8b": "Saved. Type to replace it.",
   "29dd981bf838aad1": "Only if the client has one",
-  "a09e9567c6f08d66": [
-    "T3 Code doesn't keep these settings: ",
+  "82b6534f4e1e01a8": [
+    [
+      "appName"
+    ],
+    " doesn't keep these settings: ",
     [
       "settings"
     ],
@@ -29193,7 +29031,14 @@
   ],
   "305dbd9eab931373": "Remove header",
   "a8f1086a51ee475d": "Remove variable",
-  "6c0859dc1af3b156": "Every agent gets it from T3 Code. The agent's own config stays as it is.",
+  "6e17b4c6b93b53e0": [
+    "Every agent gets it from ",
+    {
+      "i": 1,
+      "v": "v"
+    },
+    ". The agent's own config stays as it is."
+  ],
   "c6441dec648218e1": "Every agent in this environment gets it.",
   "dc634d8a4725cea7": "URL",
   "4b38d6d240fa28ea": "Arguments, one per line",
@@ -29213,15 +29058,34 @@
   "8bc4b2121710b2ea": "Client registration",
   "5f35cdb6701a255d": "Automatic",
   "503855211a14e0ae": "Manual",
-  "f119b08bc6441449": "Use a client you registered with the server, for servers such as Google's that don't let T3 Code register one.",
-  "86e96d05466345ab": "T3 Code registers a client itself when the server signs in with OAuth and allows it.",
+  "4e25c9f1af4753dc": [
+    "Use a client you registered with the server, for servers such as Google's that don't let ",
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " register one."
+  ],
+  "f4e9d8efca55cfc8": [
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " registers a client itself when the server signs in with OAuth and allows it."
+  ],
   "43c1f0f9ff920a00": "Client ID",
   "c684ff9c409fc8c0": "Client secret",
   "2645be659a9140fb": "Issuer, if not the server's own",
   "7cdd2d273988c65d": "Token endpoint, if not on the issuer's address",
   "ef9d2fa913e924e7": "This MCP server no longer exists.",
   "27b44316eab62b46": "Add server",
-  "47ad995f980033f7": "T3 Code already has a server with this name.",
+  "dc0a7614de8126f1": [
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " already has a server with this name."
+  ],
   "d5ae1220fef464ca": "Use lowercase letters, digits, - and _, starting with a letter.",
   "b8f689eb90bde889": "Enter the command that starts the server.",
   "5997d8db800cf069": "Enter the server's URL.",
@@ -29298,21 +29162,33 @@
   "111dbc8f88feacff": "No languages match.",
   "003aa9115365f752": "Sort by",
   "736406a96ddadcd8": "Downloaded only",
-  "3f2d35c74165d3fb": [
+  "9f8068384ecd7d78": [
     "We do not recommend managing multiple ",
     {
       "i": 1,
       "v": "v"
     },
-    " accounts in T3 Code.",
+    " accounts in",
+    " ",
+    {
+      "i": 2,
+      "v": "v"
+    },
+    ".",
     " ",
     {
       "t": "a",
-      "i": 2,
+      "i": 3,
       "c": "More info"
     }
   ],
-  "b98758fde5f1896b": "System alerts when a thread finishes, fails, or needs input or approval. Applies to this device while T3 Code is open.",
+  "e51f3ee3d1c6cd44": [
+    "System alerts when a thread finishes, fails, or needs input or approval. Applies to this device while ",
+    [
+      "appName"
+    ],
+    " is open."
+  ],
   "8f3543ce0f2efc8f": "Notifications need a supported browser over HTTPS, or the desktop app. Sound only is still available.",
   "ef17f1556922239b": "Notifications are unavailable in this browser. Sound only is still available.",
   "9ee6f063bf6f5ed6": "Allow notifications in your browser or system settings, then choose this option again. Sound only is still available.",
@@ -29854,13 +29730,6 @@
   "2ae162803828606a": "Status",
   "c2beebce85252a36": "Display name",
   "502e1de56ce98af5": "Instance label",
-  "9cd256a649ccf009": "Usage access",
-  "8b47a54db7cec7b7": [
-    "Usage access for ",
-    [
-      "provider"
-    ]
-  ],
   "35ec87449559ba42": "Setup",
   "7785b9c923092c58": "Runtime",
   "245c4473a9c5c88f": "Models",
@@ -29874,7 +29743,6 @@
     }
   ],
   "04f54f84318fea01": "or, update manually using",
-  "8e728d2eab98cf3d": "Continue authentication",
   "a6f85db69fe94dc7": [
     "This instance uses",
     " ",
@@ -30009,7 +29877,7 @@
   "49c842ce00271970": "Path to the Kiro CLI binary.",
   "8c50f508a32ef536": "Path to the Muse Code binary on this environment. Sign in with muse login on that host.",
   "55c5e772a15a272b": "Path to the OpenCode binary.",
-  "a52641d13d0ce376": "Leave blank to let T3 Code spawn the server when needed.",
+  "ce1eab9c9ce19a58": "Leave blank to let the app spawn the server when needed.",
   "85ed7d87f9d82e97": "Stored separately on the host.",
   "05100e67460b0231": "Path to the Pi coding agent binary.",
   "0cd1d572e8d4d0de": "Additional CLI arguments passed to pi --mode rpc on session start.",
@@ -30067,10 +29935,6 @@
   "2420c0c7634ef489": "Loading devices",
   "f2d49e0ae3c10f18": "Connect an execution environment before configuring providers.",
   "2ecca76dafee06b1": "Reading connected execution environments.",
-  "9cc93de0cf9819ba": "Authentication request expired",
-  "d1b107ee81a58916": "Refresh the provider and start the authentication flow again.",
-  "2ddfb76a951c7630": "Could not continue authentication",
-  "0fcc8a418b02afa2": "The authentication request expired.",
   "e466d65f3252de93": [
     "Could not update ",
     [
@@ -30079,7 +29943,13 @@
   ],
   "f3d22b20bb1626fd": "The provider update command could not be started.",
   "bf8dc75bfb03ff52": "Could not update provider instance",
-  "1e152e52e1854268": "This environment does not support this setting. Update T3 Code on it.",
+  "4211bf66c900f6f0": [
+    "This environment does not support this setting. Update ",
+    [
+      "appName"
+    ],
+    " on it."
+  ],
   "169deb753849aaea": [
     "Remove the ",
     [
@@ -30088,8 +29958,6 @@
     " provider instance?"
   ],
   "c7cbf68c5346e288": "Could not delete provider instance",
-  "e2b388715f77b641": "Provider deleted, but managed files remain",
-  "07d441d36e89e44a": "Managed binary cleanup failed.",
   "589d377cc1945adc": [
     "Reset the ",
     [
@@ -30117,8 +29985,6 @@
   "8c1ea46356f640a8": "Decrease provider health check interval",
   "a36126c542953a4f": "Provider health check interval in seconds",
   "0992fd545f355637": "Increase provider health check interval",
-  "dafdcff7a36c60ef": "Grok Build account",
-  "5c1087e4c251fd0e": "Using CURSOR_API_KEY. Remove it from this provider's environment to use browser sign-in.",
   "8692642720160391": [
     "Reset ",
     [
@@ -30447,7 +30313,13 @@
   "a7ed9f047a895afc": "Skip code blocks when reading",
   "c4bc14284dfb850e": "Preview",
   "327315889483ee44": "Play a short sample using the selected speech provider.",
-  "184c28e16922152d": "This is T3 Code. Your agent’s response is ready to read aloud.",
+  "9c042269f1e3c497": [
+    "This is ",
+    [
+      "appName"
+    ],
+    ". Your agent’s response is ready to read aloud."
+  ],
   "95be9183d2878d55": "Stop preview",
   "92d17671e6a4dff8": "Play preview",
   "41713934f94f2521": [
@@ -30494,7 +30366,13 @@
   "172bd168010e1783": "No speech model matches.",
   "15cf1e5f6faf65ee": "No voice matches.",
   "add9fe899cdbb545": "Connect to this environment to rename it.",
-  "b628f596e7e9e45d": "Update T3 Code on this environment to rename it.",
+  "31b1472324b65382": [
+    "Update ",
+    [
+      "appName"
+    ],
+    " on this environment to rename it."
+  ],
   "d9b307729a2ddeaf": "Machine name",
   "7a5b4572ef7aeae7": "Rename environment",
   "5316e9d9a5da0eb9": [
@@ -31094,7 +30972,13 @@
   "4f24fa4f183c947d": "Invalid interval",
   "20ff7cde5d7004c3": "Enter an interval of at least one minute.",
   "5e234c337a1af33b": "Once is not available here",
-  "5c0fceefa6b12b2c": "This environment runs an older T3 Code. Update it to schedule a one-time task, or pick another schedule.",
+  "a72982efba970cda": [
+    "This environment runs an older ",
+    [
+      "appName"
+    ],
+    ". Update it to schedule a one-time task, or pick another schedule."
+  ],
   "99799e968e7056d2": "Checkout path is required",
   "cab08d42617e77cc": "Enter the path of the checkout to run in.",
   "e9cb2528597b7ea5": "Could not save scheduled task",
@@ -31290,6 +31174,8 @@
   "f4c41486b4a774b1": "No secret providers configured.",
   "64f4418aeb64d5dc": "Add a 1Password account, then pick it as the source of a provider variable.",
   "89f807b5e63060fe": "Toggle account visibility",
+  "5c40f1cc9782862d": "Click to reveal account",
+  "e8077c880effb48e": "Click to hide account",
   "c65abbd37077ac5b": [
     "Unsupported provider (",
     [
@@ -31297,10 +31183,15 @@
     ],
     ")"
   ],
-  "4894cdf29cd39a41": [
-    "Update T3 Code on ",
+  "f0dab0a1a89bed24": [
+    "Update ",
     {
       "i": 1,
+      "v": "v"
+    },
+    " on ",
+    {
+      "i": 2,
       "v": "v"
     },
     " to manage its secret providers."
@@ -31441,6 +31332,7 @@
   "1139239b7799ba65": "Recording key presses",
   "77af5578e04f5d57": "Recording mouse presses",
   "942288093ef3e3ec": "Floating preview",
+  "7b2ad1f8ee5bee0d": "Open pull requests in app",
   "5493cb026f922103": "Wait for the full response",
   "23af08cd040b3075": "Show finished paragraphs",
   "5d029724f9064b65": "Text appears once the agent finishes its turn.",
@@ -31469,13 +31361,11 @@
   "7be755d463d8e89c": "Diff colors",
   "8093a166374c3111": "Panel animations",
   "4289aa2fe13992f5": "Language",
-  "c3a48b9bbe9004ae": "Show usage consumed",
   "3ac964c639e5b2de": "Time format",
   "6a994710fa6038b8": "In-app notifications",
   "34e6a30e96e3a25c": "Project Grouping",
   "c1ad7ceaf68ebad5": "Project order",
   "557a6e22489fb58d": "Working section",
-  "0b9bf3c26e587da8": "Resume after usage limits",
   "ce4c1599719b5fd0": "Word wrap",
   "50ae4184e50fc9f0": "Composer context",
   "5b0e2687bc15a535": "Sidebar thread rows",
@@ -31506,6 +31396,7 @@
   "e339939e626a458a": "Delete confirmation",
   "37332cedde655a07": "Quit shortcut",
   "80689a0dc7d82e6c": "Thread title instructions",
+  "42063c3ca406ea3d": "App name",
   "3536e53c8aeccfaa": "Restore default settings?",
   "921adb918d97c345": [
     "This will reset: ",
@@ -31515,6 +31406,15 @@
     "."
   ],
   "ca14743711c0ef6a": "Couldn’t restore theme settings",
+  "bfb92f79802f25fc": "Branding",
+  "beea23bf832dfbe8": [
+    "Customize the app name shown across the sidebar, window title, and interface. Leave blank for ",
+    [
+      "defaultName"
+    ],
+    "."
+  ],
+  "0fef655acfe71a95": "Reset app name to default",
   "09c824c2dfe2fb8c": "Notifications",
   "6274c9c302ffafc6": "Sidebar",
   "d3fcfd3978110b84": "Reset project grouping to default",
@@ -31533,7 +31433,6 @@
   "d270fb0473096c24": "Reset quit shortcut behavior to default",
   "3d5b9f9cfd475dd8": "Quit shortcut behavior",
   "5800d26cbadde60a": "Display",
-  "39b83a62239554fc": "Reset usage limit bar direction to default",
   "62510e88066336b3": "Reset language to default",
   "3f671ca6449aa067": "Reset time format to default",
   "f2450e56e5c042ec": "Timestamp format",
@@ -31634,7 +31533,6 @@
   "45d2bd7dfbb9f73a": "Reset add project base directory to default",
   "54eb3ed5fa2972b7": "Clones go to github.com/owner/repo under the folder above, like ghq.",
   "87925bc70e6eb4fb": "Reset clone into host folders to default",
-  "537b13fd9a0e132a": "Automatically resume threads when their usage limits reset. You can cancel auto-resume in each thread.",
   "2817cd8f9d90912d": "Text generation",
   "2853fd05d87932f7": "For thread titles and other generated text. Source control has its own setting. Text generators from Providers also appear here.",
   "539e8eba01e1978b": "Reset text generation model to default",
@@ -31664,7 +31562,13 @@
   "074d225fd9ccdd66": "Current version of the application.",
   "f21837892a7c1322": "See your agents, import projects, and set up your phone.",
   "4caaafb5bd6e5556": "Legal",
-  "54519fa37a8ba2b2": "Notices for dependencies, assets, and optional tools used by T3 Code.",
+  "99c700648a053a4c": [
+    "Notices for dependencies, assets, and optional tools used by ",
+    [
+      "appName"
+    ],
+    "."
+  ],
   "cbf6a6bbc17e75e1": "Show a toast when another thread finishes, fails, or needs input or approval while this app has focus.",
   "83ca942c7163904f": "Combine matching repositories across environments.",
   "609da998ca13521e": "Order of projects in the sidebar project picker and command palette.",
@@ -31674,7 +31578,6 @@
   "84f3d2cefc8d2a74": "Ask before deleting a thread and its chat history.",
   "ca169211b232a6c4": "Ask before closing terminals and stopping their running processes.",
   "3fc130f1e8170073": "Hold mode also quits on two quick presses.",
-  "3c6389b97a0c96f7": "Fill usage limit bars from 0% to 100% used instead of draining the remaining allowance.",
   "72c7fda6ae301e6d": "System default follows your browser or OS language.",
   "b9ebecdb8db71466": "System default follows your browser or OS clock preference.",
   "62f8a7774dc1ffb7": "Queue",
@@ -32008,8 +31911,11 @@
   "7c4ba57761477cff": "Couldn't allow app text capture",
   "f39eb68f8fe1edc6": "Could not check this shortcut.",
   "33de3826e1268c6a": "Press your shortcut. Esc cancels.",
-  "fe5dae7423558ddf": [
-    "T3 Code already uses this for \"",
+  "a021da37f15d8813": [
+    [
+      "appName"
+    ],
+    " already uses this for \"",
     [
       "command"
     ],
@@ -32058,7 +31964,7 @@
   "2d192f49e02b8859": "Access",
   "17c269657b2c23a1": "Shortcut",
   "1815b62081d354ef": "Install the extension",
-  "61012ca3fada17ac": "The T3 Code GNOME extension lets you capture other windows and bring them into your draft. Sign out once after installing.",
+  "de183e8b7de803df": "The SnapShots GNOME extension lets you capture other windows and bring them into your draft. Sign out once after installing.",
   "08a52827eb121ee5": "Extension installed",
   "82803d4b15897dd5": "Save your work, then sign out and back in. Your setup will be waiting here.",
   "7fa9827113b721e0": "Update the extension",
@@ -32066,13 +31972,13 @@
   "c0b46f14d6e28750": "Allow GNOME extensions",
   "18d968335ebca0e2": "Open GNOME Extensions and turn on extensions, then check again.",
   "9f3f07294dea7d56": "Enable the extension",
-  "d68983a388835743": "Enable T3 Code SnapShots to start capturing windows.",
+  "50803ad7ae548ef2": "Enable SnapShots in GNOME Extensions to start capturing windows.",
   "a89203266254bb69": "Capture is ready",
   "f9e09253d998c3a3": "Next, choose your shortcut.",
   "76a265aaea458a65": "Automatic capture isn't available",
   "a34017c7bb90d72b": "Use Take snapshot from the command palette to choose a window.",
   "9368ba432b822921": "Couldn't set up the extension",
-  "b699ae86604091ff": "Check T3 Code SnapShots in GNOME Extensions, then try again.",
+  "a056b7e341d3329c": "Check SnapShots in GNOME Extensions, then try again.",
   "b330a212b79494e3": "Let's try that again",
   "b2ade4e31e35e148": "Couldn't check snapshots. Try again to continue.",
   "40ad1b4baf743921": "Check capture access",
@@ -32081,7 +31987,16 @@
   "0cc7fef8947a1735": "Try reinstalling the capture helper, then check again.",
   "09b4a36d585552d2": "Update the capture helper",
   "b360e6afc4560223": "Allow snapshots",
-  "be40edef8eae1849": "T3 Code's capture helper lets you capture other apps and return to your draft. It's included with T3 Code.",
+  "c0083a45cf0f79e3": [
+    [
+      "appName"
+    ],
+    "'s capture helper lets you capture other apps and return to your draft. It's included with ",
+    [
+      "appName"
+    ],
+    "."
+  ],
   "1c17416799e52ded": "Choose a window each time",
   "83c414f0c86928ae": "Your desktop doesn't support automatic capture. You'll choose the window to capture instead.",
   "f23678ed61f02362": "Your desktop may ask for permission when you first capture.",
@@ -32118,7 +32033,14 @@
   "065d4e8c98bf7fd1": "Reinstall helper",
   "96f626130ea0ccc5": "Capture needs attention. Go back to check access.",
   "435b1ca4e061c17d": "Couldn't finish this step. Try again or check Advanced for help.",
-  "cb2d986e3d65b30a": "Included with T3 Code. No download needed.",
+  "90f80d9ae7023d5b": [
+    "Included with ",
+    {
+      "i": 1,
+      "v": "v"
+    },
+    ". No download needed."
+  ],
   "e67452f247cc5272": "Disable extension",
   "199401965e68b97b": "Remove capture helper",
   "1d75773b5a1e5557": "Hidden account",
@@ -33223,7 +33145,13 @@
   "2d5c2ae988aab0e2": "That theme file is invalid.",
   "e0dba26c06830eb7": "Choose files",
   "7a0519cb192a9918": "Reading…",
-  "d9faaa2e9a656592": "Drop T3 Code or VS Code .json files",
+  "ad18f37bc1bed223": [
+    "Drop ",
+    [
+      "appName"
+    ],
+    " or VS Code .json files"
+  ],
   "d9b33fc9ec6e71e5": "Add a theme",
   "bd980445dcea2bc1": "or import a file",
   "00980f2deaad3a4c": "Theme JSON",
@@ -33326,6 +33254,7 @@
   "ca2fbe7d996582c0": "Sort",
   "6fec51ceec4ac4c9": "Searching themes...",
   "527534aec969c018": "No supported open-source themes found",
+  "5c143e386f171670": "Try a broader search.",
   "4ca87c4e87b59c95": [
     "Update “",
     {
@@ -33619,14 +33548,48 @@
   ],
   "ed16b7112186fcee": "Found in your agents",
   "ac0e43322ffe0fa7": "Show servers from",
-  "79a8700babd53540": "Already in T3 Code.",
-  "4d1ac47e59ac5c68": "Uses SSE, which T3 Code doesn't support.",
+  "d2371dc39b7118c6": [
+    "Already in ",
+    [
+      "appName"
+    ],
+    "."
+  ],
+  "6c7b03b820ccc636": [
+    "Uses SSE, which ",
+    [
+      "appName"
+    ],
+    " doesn't support."
+  ],
   "62f675cebd956a18": "Turned off",
-  "e2ee6e4a9f2bcaaa": "Turned off in settings. T3 Code still holds its sign-in.",
+  "ac7cd2921b7472fb": [
+    "Turned off in settings. ",
+    [
+      "appName"
+    ],
+    " still holds its sign-in."
+  ],
   "0462bb0803bc46c8": "Local",
-  "cc1a9b02fe13c9a9": "Runs on this machine. T3 Code still holds its sign-in.",
+  "b4dab92c8030e68f": [
+    "Runs on this machine. ",
+    [
+      "appName"
+    ],
+    " still holds its sign-in."
+  ],
   "4fb23f60717d69d3": "Plain HTTP",
-  "507dc2d8e54de112": "Plain HTTP to another machine; T3 Code won't send it a sign-in. T3 Code still holds its sign-in.",
+  "36eafbf6fb76ba66": [
+    "Plain HTTP to another machine; ",
+    [
+      "appName"
+    ],
+    " won't send it a sign-in. ",
+    [
+      "appName"
+    ],
+    " still holds its sign-in."
+  ],
   "eb18941d08cbd941": "Unreachable",
   "56f2dbd498ad43c7": "Couldn't reach it to check for a sign-in.",
   "6e26e63dc5feafca": "Uses headers",
@@ -33634,7 +33597,13 @@
   "599789f783e8fee1": "No sign-in",
   "9eac33b5dfe37339": "Needs no sign-in. Every agent gets it.",
   "df44fd2648fe2216": "Runs on this machine; agents start it themselves.",
-  "9707bea3eb79cb1a": "Plain HTTP to another machine; T3 Code won't send it a sign-in.",
+  "c47e99535a9f0795": [
+    "Plain HTTP to another machine; ",
+    [
+      "appName"
+    ],
+    " won't send it a sign-in."
+  ],
   "87f474254f5564fe": "Turned off in settings.",
   "d7bf7c4fdd617190": "Checking your MCP servers…",
   "0b5843cf39b250c2": "Couldn't check your MCP servers",
@@ -33651,9 +33620,36 @@
   "09699211838572a5": "Needs sign-in",
   "4cfc9c05b5b568d7": "Other servers",
   "ce3e67b64d87bb9c": "Signing out…",
-  "b8754f7527d78d38": "Agents stop getting it from T3 Code, and T3 Code signs out of it.",
-  "e1c877654d08f0ac": "Agents stop getting it from T3 Code.",
-  "871c4d2ef9412bb1": "Servers from your agents' own configs. Adding one copies it to T3 Code without changing their files.",
+  "0b6b76a7ce1d3700": [
+    "Agents stop getting it from ",
+    {
+      "i": 1,
+      "v": "v"
+    },
+    ", and ",
+    {
+      "i": 2,
+      "v": "v"
+    },
+    " signs out of it."
+  ],
+  "c1aedde65996e156": [
+    "Agents stop getting it from ",
+    {
+      "i": 1,
+      "v": "v"
+    },
+    "."
+  ],
+  "62c7377642161de5": [
+    "Servers from your agents' own configs. Adding one copies it to ",
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " ",
+    "without changing their files."
+  ],
   "7d15dc75ec276b91": "Reading your agents' configs…",
   "14f96c8b70800339": "Couldn't read your agents' configs",
   "afa0931235ed3081": "No MCP servers found",
@@ -33661,9 +33657,9 @@
   "3a47c1420ef44a91": "All agents",
   "e9f4c03a60bb16e0": "From",
   "1c5d25b5c3efcf91": "SSE transport",
-  "21e94917129d1ec8": "Added",
+  "eef75651684a1fc6": "Added",
   "3b7f35692d960ae2": "Unsupported",
-  "954a6cf2ca4a8afd": "Add",
+  "3a53c1eba3bfe747": "Add",
   "885c3f0f158e54e3": "System monospace",
   "fcb3d30a4941a9ff": "Reset interface font to default",
   "cd06083d34011f56": "Everything outside code blocks and the terminal.",
@@ -33694,16 +33690,6 @@
     ],
     " family"
   ],
-  "72c93eccca3a0af2": "No usage sources configured.",
-  "2a942f0bc16dcc63": "HTTP quota source",
-  "d0c48c036ea14b08": [
-    [
-      "name"
-    ],
-    " · Disabled"
-  ],
-  "c792e744936dbe1b": "Add HTTP source",
-  "4032a03ee5301037": "The saved connection and its credentials are removed from this environment.",
   "d4d5c3f7ad6081dc": "Auto",
   "48127190ce8060ad": "Tap to toggle, hold to talk",
   "cd68c58680f1bf16": "Hold",
@@ -33993,7 +33979,13 @@
   "d0e96f3fe761fab8": "Custom API endpoint",
   "8666717172688da8": "Checking provider status",
   "e855a298a345f695": "Waiting for the server to report installation and authentication details.",
-  "c0e943a50a58a9bf": "This provider is installed but disabled for new sessions in T3 Code.",
+  "f419c46fed06f92e": [
+    "This provider is installed but disabled for new sessions in ",
+    [
+      "appName"
+    ],
+    "."
+  ],
   "0e32cc7d63961210": "Not found",
   "f07b905ec4f8c3cb": "CLI not detected on PATH.",
   "08edaeb8f59af541": [
@@ -34268,7 +34260,6 @@
   "c545435b9a68df44": "combine matching repositories environments sidebar",
   "39194bef4bf64ce3": "hide show sidebar tabs pull requests issues usage",
   "097214df6550b5b2": "sort projects sidebar manual created recent",
-  "97159b8f9c3349a4": "usage quota rate limit reset recover continue",
   "cac7d70a0cd22347": "hide fold running monitoring threads inbox sidebar shelf",
   "cb6e8342b756a092": "beta group related threads sidebar machines",
   "0419a86dcbff1088": "beta popout pop out detach floating standalone thread window",
@@ -34304,8 +34295,8 @@
   "94f4f71d712505e4": "claude context compaction idle cache tokens usage summary resume",
   "06fc34ffaa476b64": "notification sound alert completion input approval desktop",
   "e53926e46882fb86": "notification toast popup completion input approval failure",
+  "e2ffbe84cf617534": "custom name branding title sidebar header",
   "529f5410f2e5af78": "locale translation english chinese 中文 语言",
-  "c63e9a5eafa16acb": "usage limits bars direction used remaining quota percent",
   "c07429ef849c64c3": "timestamp clock locale system browser os 12 hour 24 hour",
   "91e5a5c66217e7d0": "output token paragraph buffered wait turn legacy",
   "70b8c36ffa9244b8": "diff ignore spaces edits default",
@@ -34447,7 +34438,12 @@
   "5d79960ab601b701": "Choose shortcut",
   "2fbd421139ce3c29": "Go back",
   "c4828c33d09ed09c": "Go forward",
-  "18600b36873c0a35": "T3 Code home",
+  "1b8d12f1c3904289": [
+    [
+      "appName"
+    ],
+    " home"
+  ],
   "aba2fe3ecdb4e1ed": [
     [
       "count",
@@ -34481,7 +34477,12 @@
     ],
     "\""
   ],
-  "b77bc7ec08065beb": "T3 Code could not read the folder's path.",
+  "acecf4abfa681873": [
+    [
+      "appName"
+    ],
+    " could not read the folder's path."
+  ],
   "975137f883225ea8": "Only folders can be added as projects",
   "b1334089f58d4000": "Drop files on a thread to attach them.",
   "ba96aa0a018ba351": "Drop folders to add projects",
@@ -34538,11 +34539,15 @@
   ],
   "cc68f10e6c5a1150": "Agents keep waiting while the system frees up memory, so they may stop responding. Stopping the largest agent helps the rest.",
   "86bfd4007360f1b2": "Agents fail once the disk is full. Remove worktrees you no longer need.",
-  "54088d2b7b56b87b": [
+  "3b074a46c336ba2e": [
     [
       "free"
     ],
-    " left where T3 Code keeps its data and worktrees. Agents fail once it is full. Remove worktrees you no longer need."
+    " left where ",
+    [
+      "appName"
+    ],
+    " keeps its data and worktrees. Agents fail once it is full. Remove worktrees you no longer need."
   ],
   "79c1175191d93fb9": "Work waits for a free CPU most of the time, so agents and builds run slowly.",
   "a6932d527b6e3772": "Work waits on disk reads and writes most of the time, so agents run slowly.",
@@ -34898,7 +34903,13 @@
     ],
     ")?"
   ],
-  "2dcfed864dea1128": "This permanently deletes all T3 Code conversation history and local native session files (~/.claude/projects/...), and cannot be undone. Worktree files on disk are kept.",
+  "53c0a6a2e9ba0fc5": [
+    "This permanently deletes all ",
+    [
+      "appName"
+    ],
+    " conversation history and local native session files (~/.claude/projects/...), and cannot be undone. Worktree files on disk are kept."
+  ],
   "08d566aa00c6ba33": [
     "Delete all sessions and local session files in project \"",
     [
@@ -34910,7 +34921,13 @@
     ],
     ")?"
   ],
-  "d85b60bf974a9633": "This permanently deletes all T3 Code conversation history and local native session files (~/.claude/projects/...), and cannot be undone. Project files on disk are kept.",
+  "42936add92e70443": [
+    "This permanently deletes all ",
+    [
+      "appName"
+    ],
+    " conversation history and local native session files (~/.claude/projects/...), and cannot be undone. Project files on disk are kept."
+  ],
   "450ba58267fa3018": "Failed to delete sessions",
   "5d0b870943a4bfaa": "Delete all sessions and local files…",
   "bd552766bcbbe3b3": "Desktop app",
@@ -35054,7 +35071,13 @@
   "3d9a2f6b9c114039": "Providers",
   "f4baf8deafbb227d": "Skipped",
   "f938bb483eb3d189": "restarts last",
-  "c7a96a282279387e": "update T3 Code on that machine",
+  "2d8e1533b1351f55": [
+    "update ",
+    [
+      "appName"
+    ],
+    " on that machine"
+  ],
   "4a537961b4c9ed6d": "not connected",
   "b65827a0bb2842d9": "needs a manual update",
   "034c3b83bc55849a": [
@@ -35164,6 +35187,7 @@
     ],
     " updated"
   ],
+  "dd9d2b582d4110bb": "Downloading",
   "ec53e7669c2028c5": [
     "Downloading ",
     [
@@ -35561,8 +35585,11 @@
     " minutes"
   ],
   "2d7f09fb99b5c4a9": "Update did not apply",
-  "03deefc7f37055c1": [
-    "T3 Code is still on ",
+  "a73e61524a7c756a": [
+    [
+      "appName"
+    ],
+    " is still on ",
     [
       "current"
     ],
@@ -35644,591 +35671,6 @@
       "number"
     ]
   ],
-  "8d802467f2a7f93b": "Show agent usage?",
-  "7722abfa18e471c0": "T3 Code reads these from each agent, system-wide. Pick which agents to allow.",
-  "d0eb90f0a42166b7": "Don't allow",
-  "c23c1f8ee3808edb": "Allow",
-  "bdce0ad68690fdc1": "Reads its session history, and its sign-in to match limits to your account and ask Anthropic for your reset credits.",
-  "693a46777fff9c2c": "Reads its usage database, and its Go key to ask OpenCode for your Go limits.",
-  "642b2fc0473884a4": "Reads its conversation history, and its sign-in to ask Google for your limits.",
-  "c28218a21b0c1bc4": "Asks Grok Build for your account's usage, using the API key you gave T3 Code.",
-  "dd05e52097323d6a": "Reads its session history.",
-  "7c9ec5cf59c9dbda": "Ahead of pace: spending faster than the window elapses",
-  "5c8b7faca2aff2b3": "On pace with the window",
-  "3ea87db0d6b77043": "Under pace: headroom left for the rest of the window",
-  "00820760aab71c06": "Reset applied. Your windows have cleared.",
-  "4a026afae5f2ff86": "Nothing to reset right now.",
-  "31f9b9adac633168": "No reset credit left.",
-  "24b652dda26e8062": "That credit was already redeemed.",
-  "e0baa87d79ec7ed5": [
-    [
-      "label"
-    ],
-    ": ",
-    [
-      "used"
-    ],
-    "% used, ",
-    [
-      "resetsIn"
-    ]
-  ],
-  "cdf3d054142d3cdc": [
-    [
-      "label"
-    ],
-    ": ",
-    [
-      "used"
-    ],
-    "% used, ",
-    [
-      "timeLeft"
-    ],
-    "% of the window left, ",
-    [
-      "resetsIn"
-    ]
-  ],
-  "10751469b037b920": [
-    [
-      "label"
-    ],
-    ": ",
-    [
-      "used"
-    ],
-    "% used, ",
-    [
-      "timeLeft"
-    ],
-    "% of the window left"
-  ],
-  "db30cb90467b0d08": [
-    [
-      "label"
-    ],
-    ": ",
-    [
-      "remaining"
-    ],
-    "% left, ",
-    [
-      "resetsIn"
-    ]
-  ],
-  "2e9a6585b67178ab": [
-    [
-      "label"
-    ],
-    ": ",
-    [
-      "remaining"
-    ],
-    "% left"
-  ],
-  "c87fc6747c147890": [
-    [
-      "label"
-    ],
-    ": ",
-    [
-      "remaining"
-    ],
-    "% left, ",
-    [
-      "timeLeft"
-    ],
-    "% of the window left, ",
-    [
-      "resetsIn"
-    ]
-  ],
-  "d5f8adfb2413e4cc": [
-    [
-      "label"
-    ],
-    ": ",
-    [
-      "remaining"
-    ],
-    "% left, ",
-    [
-      "timeLeft"
-    ],
-    "% of the window left"
-  ],
-  "1ce8ed8a85af072d": [
-    [
-      "used"
-    ],
-    "% used · ",
-    [
-      "timeLeft"
-    ],
-    "% of the window left"
-  ],
-  "6977df3fb154ad9c": [
-    [
-      "remaining"
-    ],
-    "% left · ",
-    [
-      "timeLeft"
-    ],
-    "% of the window left"
-  ],
-  "b7d2b3e87fd73e81": [
-    [
-      "remaining"
-    ],
-    "% left"
-  ],
-  "8916271b7399914a": [
-    "Resets ",
-    [
-      "resetsAt"
-    ],
-    " · ",
-    [
-      "resetsIn"
-    ]
-  ],
-  "655e5ff47f47156c": [
-    "Resets ",
-    [
-      "resetsAt"
-    ]
-  ],
-  "c517732cc9303a51": "Using…",
-  "59e6cdf357f52c19": "The line is where even spending would be.",
-  "82f94ffdb2c10992": "Use a reset credit?",
-  "2ddc8e12899a5f25": "Use credit",
-  "41f3328940bf1211": [
-    "Account ",
-    [
-      "initials"
-    ]
-  ],
-  "21fbd82ecb2862c7": "Plan",
-  "542b6cc324265cb6": "Via",
-  "1d28859f957f9a4b": "Used",
-  "b542cf2e60ab1a0a": "Left",
-  "d842db45f35ec58e": "Resets",
-  "e686e0ac1986b577": "Even pace",
-  "4817dcff4ca87b3a": [
-    [
-      "elapsed"
-    ],
-    "% used by now"
-  ],
-  "9915572f1f5d2fac": [
-    [
-      "timeLeft"
-    ],
-    "% left by now"
-  ],
-  "1c882890d60a10ff": "Restores",
-  "978ddc74c8ebe025": [
-    "+",
-    [
-      "percent"
-    ],
-    "% of pool"
-  ],
-  "1d276746d73a51bd": "Using reset credit…",
-  "aaece382549a115a": [
-    [
-      "name"
-    ],
-    ": ",
-    [
-      "used"
-    ],
-    "% used"
-  ],
-  "06ec0d8964fa64d8": [
-    [
-      "name"
-    ],
-    ": ",
-    [
-      "remaining"
-    ],
-    "% left"
-  ],
-  "a8a79aa2f38c0d46": "Segment",
-  "6bbf019322d4310a": "$0 cap",
-  "809a44f7d19a7a67": "Manage usage",
-  "8df7cab528d61531": "used",
-  "a00e74aaa421c524": "left",
-  "79dc57b3b1a40f91": [
-    {
-      "t": "span",
-      "i": 1,
-      "c": [
-        "↻ +",
-        {
-          "i": 2,
-          "v": "v"
-        },
-        "%"
-      ]
-    },
-    " ",
-    "in ",
-    {
-      "i": 3,
-      "v": "v"
-    }
-  ],
-  "2bebb2c9c65ced7b": "T3 Code cannot show limits for ChatGPT connections. View your usage in ChatGPT, or use a Codex CLI subscription login to see limits here.",
-  "8bd6f07136317c8f": "No provider on the selected environments reports subscription limits.",
-  "d57eef71f53204b9": "Cost",
-  "794c799ae95f95cd": "Unpriced",
-  "f22f04439026c7a9": "Tokens",
-  "ccc3d1ee721610e0": "Per 1M tokens",
-  "d2ab31a194e6bdba": "Cache hit",
-  "b8edb943bfbbf168": [
-    [
-      "share"
-    ],
-    " of cost"
-  ],
-  "3a736de489f995bd": "Cost by type",
-  "9be2f7b6831b596e": "Tokens by type",
-  "c29302a15d3678f6": "Cost by speed",
-  "aba7794d3615402e": [
-    [
-      "n",
-      "plural",
-      {
-        "one": [
-          [
-            "tokens"
-          ],
-          " token has no known price"
-        ],
-        "other": [
-          [
-            "tokens"
-          ],
-          " tokens have no known price"
-        ]
-      }
-    ]
-  ],
-  "bdd13272e8285146": "Set price",
-  "0d636809b805bdd5": [
-    "Premium",
-    " ",
-    {
-      "t": "span",
-      "i": 1,
-      "c": {
-        "i": 2,
-        "v": "v"
-      }
-    }
-  ],
-  "982fab1ffc4881b4": [
-    [
-      "label"
-    ],
-    " (",
-    [
-      "shortcut"
-    ],
-    ")"
-  ],
-  "8b0f4fd2fc72dc41": [
-    [
-      "start"
-    ],
-    " to ",
-    [
-      "end"
-    ]
-  ],
-  "40093c0b46900f0d": "Usage breadcrumb",
-  "5adbe01453656c71": "Usage period",
-  "8751a5e7387b6e20": "Usage metric",
-  "5261e23d30fab800": "Refresh limits",
-  "956bbf714c7aa12a": "Refresh usage",
-  "d2da9b34a4ad54f6": "Connect an environment to see limits.",
-  "7c77c69eb7aa0d05": "Connect an environment to see usage.",
-  "748868c96e771b99": "Select an environment to see limits.",
-  "9f69134e21a5865e": "Select an environment to see usage.",
-  "451292eabe8e5d5a": [
-    [
-      "environment"
-    ],
-    ": ",
-    [
-      "error"
-    ]
-  ],
-  "fb8d1b27c581abb5": [
-    [
-      "count",
-      "plural",
-      {
-        "one": [
-          [
-            "formatted"
-          ],
-          " session"
-        ],
-        "other": [
-          [
-            "formatted"
-          ],
-          " sessions"
-        ]
-      }
-    ]
-  ],
-  "d818fe0e2e529c56": "API estimate",
-  "5966626a3cd05f14": "Unpriced usage details",
-  "a9f93d88f46da966": [
-    [
-      "share"
-    ],
-    " of cost · ",
-    [
-      "tokens"
-    ],
-    " ",
-    [
-      "n",
-      "plural",
-      {
-        "one": "token",
-        "other": "tokens"
-      }
-    ]
-  ],
-  "537e46319d96bb6d": [
-    [
-      "share"
-    ],
-    " of tokens · ",
-    [
-      "cost"
-    ]
-  ],
-  "68fe54fc4a6d82fb": "Hourly processed tokens",
-  "f1c45cccbcfd7a51": "Hourly cost",
-  "0c581a229e4b9f18": "Daily processed tokens",
-  "49d64133cd934a93": "Daily cost",
-  "1970dd579f8318a4": "Processed tokens",
-  "30337227be32fc13": "Cached input",
-  "75c9bfc379dc7215": "Uncached input",
-  "4d2f2a8680252882": "Output",
-  "3871b65032981a52": "Cache savings",
-  "d31a081b889a9bd7": "Usage breakdown",
-  "867635f7b1a0258b": "Hour",
-  "1a0bf0162853daed": "Day",
-  "0aa37dcd9bafb7d8": "Usage breakdown by time",
-  "59e2cb8caa77614c": [
-    "Counted once across environments sharing a transcript directory: ",
-    [
-      "sources"
-    ]
-  ],
-  "5758f87ffa26c1a3": [
-    [
-      "count",
-      "plural",
-      {
-        "one": [
-          [
-            "count"
-          ],
-          " environments"
-        ],
-        "other": [
-          [
-            "count"
-          ],
-          " environments"
-        ]
-      }
-    ]
-  ],
-  "05df841368f3c7ec": "Some environments could not report usage",
-  "d66fb5526257009b": "Scanning…",
-  "9e0cde6ba449c59f": "Ready",
-  "cd31d4062208981f": "All providers",
-  "8a34e6f68c332c58": "No providers",
-  "ad11c55af6f82c01": [
-    [
-      "count",
-      "plural",
-      {
-        "one": [
-          [
-            "count"
-          ],
-          " providers"
-        ],
-        "other": [
-          [
-            "count"
-          ],
-          " providers"
-        ]
-      }
-    ]
-  ],
-  "19ace67a44293eba": "Usage",
-  "735721dc1728e03f": [
-    "API estimate excludes ",
-    {
-      "i": 1,
-      "v": "v"
-    },
-    " unpriced records."
-  ],
-  "6753deea17e91bf5": "ChatGPT shared usage",
-  "b3481abb98960bd9": "Totals",
-  "8a86175b5560c0b4": "Breakdown",
-  "8257030da7a4ad4e": "Model",
-  "f144193ca84271f5": "Cost",
-  "fc41173bcd7495a4": "Share",
-  "b4ae29a86f8a6ade": "Tokens",
-  "49c4cd88ca4d260a": "No activity in this window.",
-  "0a492183a4c7bb3d": "Unpriced",
-  "7853bd9e23f25bb6": "Total",
-  "873ae13250e5bc5c": "All environments",
-  "e051bdc6c63a0b4b": "No environments connected.",
-  "b11af3f3da3d494e": "Totals are partial while selected environments scan.",
-  "8062808b87ce6032": "Model prices",
-  "cf5409d12fc3f53b": "All providers",
-  "624edfb10567d447": "Prices not loaded",
-  "2614b8d802282577": "Read-only access",
-  "2ffd304d8c1d42b1": "Enter a model ID.",
-  "851047236f2ca6d3": "This model already has a row. Edit its prices there.",
-  "7473d7e64ef5e2f7": "Environment removed",
-  "8a0556dd1ca859bf": "Connect an environment to set model prices.",
-  "23bfb0517f7561f2": "Select an environment to see and change its model prices.",
-  "e860119a20aefc33": "Custom model prices",
-  "88097ee30c3ceb3b": "Add model price",
-  "74860643820a198d": "Some environment prices are unavailable.",
-  "15ff0de995d2f414": "No custom prices or mappings. Add a row to set one.",
-  "abad34cbe8236a3d": "New model ID",
-  "54d2358efdae8e57": "Model ID",
-  "edbb6302eec8dfd6": [
-    "Map ",
-    [
-      "model"
-    ],
-    " to model"
-  ],
-  "c36548f319d7bfff": "new model",
-  "e2308f51e089a1a7": "Optional",
-  "734122215c56149a": [
-    [
-      "field"
-    ],
-    " price for ",
-    [
-      "model"
-    ]
-  ],
-  "e69c3aa0be928f38": "Input rate",
-  "b2cfab07692c7974": [
-    "Undo reset for ",
-    [
-      "model"
-    ]
-  ],
-  "86390b0ef3b87161": "Remove new model",
-  "5d9415f814e7cbc1": [
-    "Reset price for ",
-    [
-      "model"
-    ],
-    " to automatic"
-  ],
-  "eaec676ec53e0213": "Undo reset",
-  "b7aabade6ad73139": "Remove row",
-  "c5eeb70175e6c20a": "Reset to automatic",
-  "8f20500901849848": "Blank cache rates use the input price. Enter 0 for free tokens. A mapped model’s usage counts as the model it maps to.",
-  "e3b21669ee91d865": "Mixed cells keep each environment’s rate until you edit them.",
-  "c85fc464592e4a64": [
-    "Not saved · ",
-    [
-      "error"
-    ]
-  ],
-  "a88a5f313dac798f": "Saved",
-  "842d1da3568f931c": [
-    "Changes apply to ",
-    [
-      "destination"
-    ]
-  ],
-  "e9c2ea712df2dc1c": "Discard pending changes",
-  "a96c8598ac960564": "Discard changes",
-  "94bad292dda970dc": "Retry failed saves",
-  "444207c5e39fb191": "Custom model prices",
-  "551ebfb727b3c9a4": "Prices and mappings apply to all past and future usage on the environments you select.",
-  "61387b1a11ef4210": "Apply to",
-  "04dbd50dba035a4c": "USD / million tokens",
-  "d35fe55664fb3c2c": "Model ID",
-  "3ace8fd09305b601": "Map to",
-  "cb4c62402fe1409a": "Automatic pricing after saving",
-  "30a1e6aebc984cc5": [
-    "Counted as ",
-    {
-      "i": 1,
-      "v": "v"
-    }
-  ],
-  "5ea59c69eab27009": "Hourly processed tokens by provider",
-  "c11edf3b18611877": "Hourly cost by provider",
-  "b29c533ced7a7884": "Daily processed tokens by provider",
-  "5785fd3d7b2b3e8d": "Daily cost by provider",
-  "5012753505e77a68": "Input",
-  "28b61d66af6934a2": "Cache read",
-  "8a51da6d48b38844": "Cache write",
-  "0d0ebe731397aaf5": "Output",
-  "d1d1a52cef61e4ec": "Standard",
-  "713e62905a105d79": "Fast",
-  "b451c62a2d45932a": "Ultrafast",
-  "f8bfe6b9e3a7d662": [
-    [
-      "target"
-    ],
-    " maps this model. Remove it from \"Apply to\" or clear its mapping first."
-  ],
-  "bb2db27d3ed868e3": "Map to a different model.",
-  "71d97f138542bbf4": [
-    [
-      "field"
-    ],
-    " is required on ",
-    [
-      "target"
-    ],
-    "."
-  ],
-  "e54f751c41b4342b": "Use non-negative numbers for prices.",
-  "ffcc98184d347eb2": [
-    "Model mappings cannot form a cycle on ",
-    [
-      "target"
-    ],
-    "."
-  ],
-  "bb73dd0d9c91a45a": "Update server to map models",
-  "00933e00ea3ba26b": "Could not save. Try again.",
-  "99a4c3e88fad5453": "Limits",
-  "d62deebbf56a21aa": "Past 24h",
-  "31d67745f32ff01e": "7 days",
-  "034099202926ab1d": "30 days",
-  "c641e18bae73f231": "90 days",
   "ce090394867122c2": "Leave without saving? Your changes to this file are lost.",
   "b2b0196ed100a298": "Unsaved changes",
   "e2c568e32501dd8e": "Saved and running",
