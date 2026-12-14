@@ -30,11 +30,11 @@ describe("groupWelcomeAgents", () => {
     const groups = groupWelcomeAgents(
       [
         provider("Zeta", { auth: { status: "unauthenticated" }, status: "error" }),
-        provider("Kiro"),
-        provider("Pi", { enabled: false, status: "disabled" }),
-        provider("Grok", { installed: false, status: "error", auth: { status: "unknown" } }),
+        provider("Beta"),
+        provider("Delta", { enabled: false, status: "disabled" }),
+        provider("Alpha", { installed: false, status: "error", auth: { status: "unknown" } }),
         provider("Claude"),
-        provider("Cursor", { installed: false, status: "warning", auth: { status: "unknown" } }),
+        provider("Gamma", { installed: false, status: "warning", auth: { status: "unknown" } }),
         // Dev servers always have this one ready; it must not count as a set-up agent.
         { ...provider("Replay"), instanceId: ProviderInstanceId.make("devReplay") },
       ],
@@ -43,19 +43,18 @@ describe("groupWelcomeAgents", () => {
       allowAll,
     );
 
-    expect(names(groups.found)).toEqual(["Claude", "Kiro", "Zeta"]);
-    // Cursor is still being checked; it stays listed instead of disappearing.
-    expect(names(groups.available)).toEqual(["Cursor", "Grok", "Pi", "Replay"]);
+    expect(names(groups.found)).toEqual(["Beta", "Claude", "Zeta"]);
+    expect(names(groups.available)).toEqual(["Alpha", "Delta", "Gamma", "Replay"]);
     expect(groups.checking).toBe(true);
     expect(groups.readyCount).toBe(2);
   });
 
-  it("puts Claude Code, Codex, and Antigravity first in that order, whatever their state", () => {
+  it("puts Claude Code, Codex, and Pi first in that order, whatever their state", () => {
     const named = (name: string, driver: string, overrides: Partial<ServerProvider> = {}) =>
       provider(name, { driver: ProviderDriverKind.make(driver), ...overrides });
     const groups = groupWelcomeAgents(
       [
-        named("Antigravity", "antigravity", { enabled: false, status: "disabled" }),
+        named("Pi", "pi", { enabled: false, status: "disabled" }),
         // A second Codex account is listed like any other agent; the default instance leads.
         named("Codex_Work", "codex"),
         named("Codex", "codex", {
@@ -65,15 +64,15 @@ describe("groupWelcomeAgents", () => {
           auth: { status: "unknown" },
         }),
         named("Claude", "claudeAgent", { instanceId: ProviderInstanceId.make("claudeAgent") }),
-        provider("Pi"),
+        provider("Custom"),
       ],
       undefined,
       nameOf,
       allowAll,
     );
 
-    expect(names(groups.firstClass)).toEqual(["Claude", "Codex", "Antigravity"]);
-    expect(names(groups.found)).toEqual(["Codex_Work", "Pi"]);
+    expect(names(groups.firstClass)).toEqual(["Claude", "Codex", "Pi"]);
+    expect(names(groups.found)).toEqual(["Codex_Work", "Custom"]);
     expect(groups.readyCount).toBe(3);
   });
 });

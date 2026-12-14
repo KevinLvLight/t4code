@@ -6,6 +6,7 @@ import type {
 import { msg } from "gt-react";
 
 import { m, type MessageResolver } from "../../i18n/messages";
+import { getAppBaseName } from "../../hooks/useAppBranding";
 
 export const PROVIDER_STATUS_STYLES = {
   disabled: {
@@ -73,7 +74,7 @@ export function getProviderSummary(
       headline: resolve(msg({ context: "provider status" })`Disabled`),
       detail:
         provider.message ??
-        resolve(msg("This provider is installed but disabled for new sessions in T3 Code.")),
+        resolve(msg`This provider is installed but disabled for new sessions in ${{ appName: getAppBaseName() }}.`),
     };
   }
   if (!provider.installed) {

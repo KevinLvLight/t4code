@@ -3,7 +3,6 @@ import { createStackNavigator } from "nitro-ui-navigation";
 
 import { BrowserPreviewScreen } from "../features/browser/BrowserPreviewScreen.tsx";
 import { LocalPreviewScreen } from "../features/browser/LocalPreviewScreen.tsx";
-import { DevicePreviewScreen } from "../features/devices/DevicePreviewScreen.tsx";
 import { ThreadArrangementSheet } from "../features/home/ThreadArrangementSheet.tsx";
 import { ThreadAttachmentScreen } from "../features/files/AttachmentScreen.tsx";
 import { ImagePreviewScreen } from "../features/files/FilePreviews.tsx";
@@ -198,11 +197,6 @@ export function detailScreens(m: MessageResolver) {
         name="ThreadBrowserPreview"
         component={BrowserPreviewScreen}
         options={{ title: m(msg({ context: "screen title" })`Browser`), headerShown: false }}
-      />
-      <DetailStack.Screen
-        name="ThreadDevicePreview"
-        component={DevicePreviewScreen}
-        options={{ title: m(msg({ context: "screen title" })`Devices`), headerShown: false }}
       />
       <DetailStack.Screen
         name="ThreadLocalPreview"

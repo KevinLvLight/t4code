@@ -9,11 +9,23 @@ import {
   CodexSettings,
   ProviderDriverKind,
   ProviderInstanceId,
+  ThreadId,
+  TrimmedNonEmptyString,
   resolveProviderInstanceEnabled,
   trimAsciiWhitespace,
+  type AgentSessionDeleteNativeInput,
+  type AgentSessionDeleteNativeResult,
+  type AgentSessionLineageInput,
+  type AgentSessionLineageNode,
+  type AgentSessionLineageResult,
+  type AgentSessionListTreeInput,
+  type AgentSessionListTreeResult,
+  type AgentSessionNativeThreadSummary,
   type AgentSessionProjectCandidate,
   type AgentSessionProjectGit,
   type AgentSessionScanResult,
+  type AgentSessionWorkspaceProject,
+  type AgentSessionWorktreeGroup,
   type ProviderInstanceConfig,
 } from "@t3tools/contracts";
 import * as Clock from "effect/Clock";
@@ -42,7 +54,7 @@ import * as ProviderSessionRuntime from "../persistence/ProviderSessionRuntime.t
 import { resolveCodexHomeLayout } from "../provider/Drivers/CodexHomeLayout.ts";
 import { mergeProviderInstanceEnvironment } from "@t3tools/provider-core/server/instanceEnvironment";
 import { expandHomePath } from "@t3tools/provider-core/server/pathExpansion";
-import { piHome, resolvePiSessionsDir } from "@t3tools/provider-pi/server/usage";
+import { piHome, resolvePiSessionsDir } from "@t3tools/provider-pi/server";
 import * as ServerSettings from "../serverSettings.ts";
 import { sourceControlDefinitions } from "../sourceControl/sourceControlDefinitions.ts";
 import { parseGitfileTarget } from "./worktreeContainer.ts";
@@ -51,6 +63,7 @@ import {
   createTranscriptJsonSelector,
   TranscriptJsonLimitError,
 } from "./AgentSessionJson.ts";
+import { computeSessionLineage, type LineageTranscriptRef } from "./AgentSessionLineage.ts";
 
 const TRANSCRIPT_PREFIX_BYTES = 32 * 1024;
 
@@ -247,9 +260,29 @@ export class AgentSessionScanner extends Context.Service<
   AgentSessionScanner,
   {
     readonly scan: Effect.Effect<AgentSessionScanResult, AgentSessionScanError>;
+    readonly listWorkspaceTree: (
+      input?: AgentSessionListTreeInput,
+    ) => Effect.Effect<AgentSessionListTreeResult, AgentSessionScanError>;
+    readonly getSessionLineage: (
+      input: AgentSessionLineageInput,
+    ) => Effect.Effect<AgentSessionLineageResult, AgentSessionScanError>;
+    readonly deleteNativeSession: (
+      input: AgentSessionDeleteNativeInput,
+    ) => Effect.Effect<AgentSessionDeleteNativeResult, AgentSessionScanError>;
+    readonly deleteWorkspaceNativeSessions: (input: {
+      readonly projectPath: string;
+      readonly worktreePath?: string | null;
+      readonly isMainWorktree?: boolean;
+      readonly extraNativeTargets?: ReadonlyArray<AgentSessionDeleteNativeInput>;
+    }) => Effect.Effect<AgentSessionDeleteNativeResult, AgentSessionScanError>;
+    readonly invalidateCache: Effect.Effect<void>;
     readonly recentThreads: (
       workspaceRoot: string,
       completedSources?: ReadonlyArray<AgentSessionImportSource>,
+      options?: {
+        readonly includeOlder?: boolean;
+        readonly targetSessionId?: string;
+      },
     ) => Stream.Stream<AgentSessionRecentThread, AgentSessionScanError>;
   }
 >()("t3/project/AgentSessionScanner") {}
@@ -2200,9 +2233,414 @@ export const make = Effect.gen(function* () {
     };
   });
 
+  const SUMMARY_READ_BYTES = 256 * 1024;
+  const SUMMARY_MAX_RECORDS = 80;
+
+  const readTranscriptSummary = Effect.fn("AgentSessionScanner.readTranscriptSummary")(function* (
+    source: AgentSessionSource,
+    transcript: {
+      readonly filePath: string;
+      readonly mtimeMs: number | null;
+      readonly providerInstanceId: ProviderInstanceId;
+    },
+  ) {
+    const fallbackSessionId = path.basename(
+      transcript.filePath,
+      isCompressedTranscript(transcript.filePath) ? COMPRESSED_TRANSCRIPT_SUFFIX : ".jsonl",
+    );
+    const records: Array<typeof TranscriptRecord.Type> = [];
+    yield* Effect.scoped(
+      fileSystem.open(transcript.filePath, { flag: "r" }).pipe(
+        Effect.flatMap((file) =>
+          Effect.gen(function* () {
+            const readChunk = yield* transcriptChunkReader(file, transcript.filePath);
+            let bytesRead = 0;
+            let selectedBytes = 0;
+            const reserveSelected = (bytes: number) => {
+              selectedBytes += bytes;
+              if (selectedBytes > MAX_TRANSCRIPT_SCAN_BYTES) {
+                throw new TranscriptJsonLimitError({
+                  message: "Transcript summary fields exceed the scan limit",
+                });
+              }
+            };
+            let reader = createTranscriptJsonReader(reserveSelected, selectTranscriptPath);
+            let decoder = new TextDecoder();
+            let recordStarted = false;
+            const finishRecord = () => {
+              reader.write(decoder.decode());
+              const value = reader.finish();
+              reader = createTranscriptJsonReader(reserveSelected, selectTranscriptPath);
+              decoder = new TextDecoder();
+              recordStarted = false;
+              selectedBytes = 0;
+              const decoded = decodeTranscriptValue(value);
+              if (Option.isSome(decoded)) {
+                records.push(decoded.value);
+              }
+            };
+
+            while (bytesRead < SUMMARY_READ_BYTES && records.length < SUMMARY_MAX_RECORDS) {
+              const next = yield* readChunk(
+                Math.min(METADATA_READ_BYTES, SUMMARY_READ_BYTES - bytesRead),
+              );
+              if (Option.isNone(next)) {
+                if (recordStarted) finishRecord();
+                break;
+              }
+              const chunk = next.value;
+              bytesRead += chunk.byteLength;
+              let start = 0;
+              while (start < chunk.byteLength && records.length < SUMMARY_MAX_RECORDS) {
+                const newline = chunk.indexOf(10, start);
+                const end = newline === -1 ? chunk.byteLength : newline;
+                if (end > start) {
+                  recordStarted = true;
+                  reader.write(decoder.decode(chunk.subarray(start, end), { stream: true }));
+                }
+                if (newline === -1) break;
+                if (recordStarted) finishRecord();
+                start = newline + 1;
+              }
+            }
+          }),
+        ),
+        Effect.ignore,
+      ),
+    );
+
+    const claudeFields =
+      source === "claudeAgent"
+        ? records.reduce(foldClaudeFields, emptyClaudeFields)
+        : emptyClaudeFields;
+    const nowMs = yield* Clock.currentTimeMillis;
+    const parsed = parseAgentSessionRecords(
+      {
+        source,
+        providerInstanceId: transcript.providerInstanceId,
+        fallbackSessionId,
+        lastActiveAtMs: transcript.mtimeMs ?? nowMs,
+      },
+      records,
+      claudeFields,
+      0,
+    );
+    const resolvedParsed = parsed !== null && parsed !== "empty" ? parsed : null;
+    const codexMetaRecord =
+      source === "codex" ? records.find((rec) => rec.type === "session_meta") : undefined;
+    const codexMetaId =
+      codexMetaRecord?.payload?.id?.trim() ||
+      codexMetaRecord?.payload?.session_id?.trim() ||
+      undefined;
+    const codexFilenameMatch =
+      source === "codex" ? CODEX_ROLLOUT_ID_PATTERN.exec(transcript.filePath) : null;
+    const codexFilenameId = codexFilenameMatch?.[2] ?? codexFilenameMatch?.[1];
+    let fallbackTitle: string | undefined = claudeFields.title ?? undefined;
+    if (!fallbackTitle) {
+      for (const rec of records) {
+        if (source === "claudeAgent" && rec.type === "user" && rec.message?.role === "user") {
+          const { titleText } = claudeUserText(extractText(rec.message.content));
+          const derived = deriveTitle("claudeAgent", titleText);
+          if (derived) {
+            fallbackTitle = derived;
+            break;
+          }
+        } else if (source === "codex") {
+          if (rec.type === "event_msg" && rec.payload?.type === "user_message") {
+            const derived = deriveTitle("codex", rec.payload.message ?? "");
+            if (derived) {
+              fallbackTitle = derived;
+              break;
+            }
+          } else if (
+            rec.type === "response_item" &&
+            rec.payload?.type === "message" &&
+            rec.payload.role === "user"
+          ) {
+            const derived = deriveTitle("codex", extractText(rec.payload.content));
+            if (derived) {
+              fallbackTitle = derived;
+              break;
+            }
+          }
+        }
+      }
+    }
+    const resolvedSessionId =
+      source === "claudeAgent"
+        ? fallbackSessionId
+        : (resolvedParsed?.providerSessionId ?? codexMetaId ?? codexFilenameId ?? fallbackSessionId);
+    const title =
+      resolvedParsed?.title ?? fallbackTitle ?? (resolvedSessionId.slice(0, 12) || "Session");
+    return {
+      providerSessionId: TrimmedNonEmptyString.make(resolvedSessionId),
+      title: TrimmedNonEmptyString.make(title),
+      messageCount: resolvedParsed?.messages.length ?? 0,
+    };
+  });
+
+  const readImportedThreadMaps = Effect.fn("AgentSessionScanner.readImportedThreadMaps")(
+    function* () {
+      const [runtimeRows, nativeOwners] = yield* Effect.all([
+        runtimes
+          .list()
+          .pipe(
+            Effect.mapError(
+              (cause) => new AgentSessionScanError({ operation: "read-projects", cause }),
+            ),
+          ),
+        runtimes
+          .listNativeThreadOwners()
+          .pipe(
+            Effect.mapError(
+              (cause) => new AgentSessionScanError({ operation: "read-projects", cause }),
+            ),
+          ),
+      ]);
+      const bySessionKey = new Map<string, ThreadId>();
+      const byFileKey = new Map<string, ThreadId>();
+      for (const runtime of runtimeRows) {
+        const payload = decodeImportedTranscriptPayload(runtime.runtimePayload);
+        if (Option.isNone(payload)) continue;
+        for (const source of payload.value.importedTranscripts ?? []) {
+          bySessionKey.set(
+            `${source.provider}\0${source.providerInstanceId}\0${source.providerSessionId}`,
+            runtime.threadId,
+          );
+          byFileKey.set(
+            `${source.provider}\0${source.providerInstanceId}\0${source.filePath}`,
+            runtime.threadId,
+          );
+        }
+      }
+      for (const owner of nativeOwners) {
+        bySessionKey.set(
+          `${owner.driver}\0${owner.providerInstanceId}\0${owner.nativeId}`,
+          owner.threadId,
+        );
+        if (owner.driver === "pi") {
+          byFileKey.set(
+            `${owner.driver}\0${owner.providerInstanceId}\0${owner.nativeId}`,
+            owner.threadId,
+          );
+        }
+      }
+      return { bySessionKey, byFileKey };
+    },
+  );
+
+  const listWorkspaceTree: AgentSessionScanner["Service"]["listWorkspaceTree"] = Effect.fn(
+    "AgentSessionScanner.listWorkspaceTree",
+  )(function* (input) {
+    const includeDismissed = input?.includeDismissed === true;
+    cachedCandidates = yield* collectCandidates();
+    const { candidates: raw, truncated } = cachedCandidates;
+
+    const resolvedDirs = raw.flatMap((candidate) => {
+      const expanded = expandHomePath(candidate.cwd.trim(), homeDir);
+      return path.isAbsolute(expanded) ? [path.resolve(expanded)] : [];
+    });
+    const directoryProjects = yield* resolveDirectoryProjects(resolvedDirs);
+
+    const [importedProjects, importedThreadMaps, dismissedRows] = yield* Effect.all([
+      projectStore
+        .listShells()
+        .pipe(
+          Effect.mapError(
+            (cause) => new AgentSessionScanError({ operation: "read-projects", cause }),
+          ),
+        ),
+      readImportedThreadMaps(),
+      runtimes
+        .listDismissedNativeSessions()
+        .pipe(
+          Effect.mapError(
+            (cause) => new AgentSessionScanError({ operation: "read-projects", cause }),
+          ),
+        ),
+    ]);
+
+    const importedProjectsByRoot = new Map<string, (typeof importedProjects)[number]>();
+    for (const project of importedProjects) {
+      const projectRoot = path.resolve(expandHomePath(project.workspaceRoot, homeDir));
+      importedProjectsByRoot.set(normalizeProjectPathForComparison(projectRoot), project);
+      importedProjectsByRoot.set(yield* directoryIdentity(projectRoot), project);
+    }
+
+    const { bySessionKey: importedThreadBySessionKey, byFileKey: importedThreadByFileKey } =
+      importedThreadMaps;
+
+    const dismissedSet = new Set(
+      dismissedRows.map(
+        (row) => `${row.provider}\0${row.providerInstanceId}\0${row.providerSessionId}`,
+      ),
+    );
+
+    const projectBuckets = new Map<
+      string,
+      {
+        path: string;
+        projectId: (typeof importedProjects)[number]["id"] | undefined;
+        git: AgentSessionProjectGit | null;
+        worktrees: Map<
+          string,
+          {
+            path: string;
+            isMain: boolean;
+            branch: string | null;
+            sessions: Array<AgentSessionNativeThreadSummary>;
+            lastActiveAtMs: number;
+          }
+        >;
+      }
+    >();
+
+    for (const candidate of raw) {
+      const expanded = expandHomePath(candidate.cwd.trim(), homeDir);
+      if (!path.isAbsolute(expanded)) continue;
+      const resolvedCwd = path.resolve(expanded);
+      const project = directoryProjects.get(resolvedCwd);
+      if (project === undefined || project === null) continue;
+
+      const importedProject =
+        importedProjectsByRoot.get(normalizeProjectPathForComparison(project.path)) ??
+        importedProjectsByRoot.get(project.key);
+      const projectPath = importedProject?.workspaceRoot ?? project.path;
+
+      let bucket = projectBuckets.get(project.key);
+      if (!bucket) {
+        bucket = {
+          path: projectPath,
+          projectId: importedProject?.id,
+          git: project.git,
+          worktrees: new Map(),
+        };
+        projectBuckets.set(project.key, bucket);
+      }
+
+      const isMainWorktree = project.worktreeGitDir === null;
+      const worktreePath = isMainWorktree ? projectPath : resolvedCwd;
+      const worktreeKey = normalizeProjectPathForComparison(worktreePath);
+
+      let worktreeBucket = bucket.worktrees.get(worktreeKey);
+      if (!worktreeBucket) {
+        const gitHeadDir = project.worktreeGitDir ?? (project.git !== null ? path.join(projectPath, ".git") : null);
+        let branch: string | null = null;
+        if (gitHeadDir !== null) {
+          const headPath = path.join(gitHeadDir, "HEAD");
+          const headText = (yield* readGitFiles([headPath])).get(headPath) ?? "";
+          const parsed = /^ref: refs\/heads\/(.+)$/.exec(trimAsciiWhitespace(headText))?.[1] ?? null;
+          branch = parsed === ".invalid" ? null : parsed;
+        }
+        worktreeBucket = {
+          path: worktreePath,
+          isMain: isMainWorktree,
+          branch,
+          sessions: [],
+          lastActiveAtMs: 0,
+        };
+        bucket.worktrees.set(worktreeKey, worktreeBucket);
+      }
+
+      for (const transcript of candidate.transcripts) {
+        const summary = yield* readTranscriptSummary(candidate.source, {
+          filePath: transcript.filePath,
+          mtimeMs: transcript.mtimeMs,
+          providerInstanceId: candidate.providerInstanceId,
+        });
+        const sessionKey = `${candidate.source}\0${candidate.providerInstanceId}\0${summary.providerSessionId}`;
+        const isDismissed = dismissedSet.has(sessionKey);
+        if (isDismissed && !includeDismissed) continue;
+
+        const importedThreadId =
+          importedThreadBySessionKey.get(sessionKey) ??
+          importedThreadByFileKey.get(
+            `${candidate.source}\0${candidate.providerInstanceId}\0${transcript.filePath}`,
+          ) ??
+          null;
+        const mtimeMs = transcript.mtimeMs ?? 0;
+        if (mtimeMs > worktreeBucket.lastActiveAtMs) {
+          worktreeBucket.lastActiveAtMs = mtimeMs;
+        }
+        // Deduplicate same sessionId within the worktree bucket
+        const existingIndex = worktreeBucket.sessions.findIndex(
+          (item) =>
+            item.provider === candidate.source &&
+            item.providerInstanceId === candidate.providerInstanceId &&
+            item.providerSessionId === summary.providerSessionId,
+        );
+        const item: AgentSessionNativeThreadSummary = {
+          provider: candidate.source,
+          providerInstanceId: candidate.providerInstanceId,
+          providerSessionId: summary.providerSessionId,
+          title: summary.title,
+          lastActiveAt:
+            transcript.mtimeMs === null
+              ? null
+              : DateTime.formatIso(DateTime.makeUnsafe(transcript.mtimeMs)),
+          messageCount: summary.messageCount,
+          importedThreadId,
+          dismissed: isDismissed,
+        };
+        if (existingIndex === -1) {
+          worktreeBucket.sessions.push(item);
+        } else if (
+          (item.lastActiveAt ?? "") > (worktreeBucket.sessions[existingIndex]!.lastActiveAt ?? "")
+        ) {
+          worktreeBucket.sessions[existingIndex] = item;
+        }
+      }
+    }
+
+    const projects: Array<AgentSessionWorkspaceProject> = [];
+    for (const bucket of projectBuckets.values()) {
+      const worktrees: Array<AgentSessionWorktreeGroup> = [];
+      for (const wt of bucket.worktrees.values()) {
+        if (wt.sessions.length === 0) continue;
+        wt.sessions.sort((a, b) => (b.lastActiveAt ?? "").localeCompare(a.lastActiveAt ?? ""));
+        worktrees.push({
+          path: TrimmedNonEmptyString.make(wt.path),
+          isMain: wt.isMain,
+          branch: wt.branch,
+          sessions: wt.sessions,
+        });
+      }
+      if (worktrees.length === 0) continue;
+      worktrees.sort((a, b) => {
+        if (a.isMain !== b.isMain) return a.isMain ? -1 : 1;
+        const aTime = a.sessions[0]?.lastActiveAt ?? "";
+        const bTime = b.sessions[0]?.lastActiveAt ?? "";
+        return bTime.localeCompare(aTime) || a.path.localeCompare(b.path);
+      });
+      projects.push({
+        path: TrimmedNonEmptyString.make(bucket.path),
+        title: TrimmedNonEmptyString.make(path.basename(bucket.path) || bucket.path),
+        ...(bucket.projectId === undefined ? {} : { projectId: bucket.projectId }),
+        git: bucket.git,
+        worktrees,
+      });
+    }
+
+    projects.sort((a, b) => {
+      const aTime = a.worktrees[0]?.sessions[0]?.lastActiveAt ?? "";
+      const bTime = b.worktrees[0]?.sessions[0]?.lastActiveAt ?? "";
+      return bTime.localeCompare(aTime) || a.path.localeCompare(b.path);
+    });
+
+    return {
+      projects,
+      scannedAt: DateTime.formatIso(yield* DateTime.now),
+      ...(truncated ? { truncated: true } : {}),
+    };
+  });
+
   const prepareRecentThreads = Effect.fn("AgentSessionScanner.prepareRecentThreads")(function* (
     workspaceRoot: string,
     completedSources: ReadonlyArray<AgentSessionImportSource>,
+    options?: {
+      readonly includeOlder?: boolean;
+      readonly targetSessionId?: string;
+    },
   ) {
     const root = path.resolve(expandHomePath(workspaceRoot, homeDir));
     const realRoot = yield* fileSystem.realPath(root).pipe(Effect.orElseSucceed(() => root));
@@ -2286,7 +2724,7 @@ export const make = Effect.gen(function* () {
       for (const transcript of candidate.transcripts) {
         if (
           transcript.mtimeMs === null ||
-          transcript.mtimeMs < cutoffMs ||
+          (options?.includeOlder !== true && transcript.mtimeMs < cutoffMs) ||
           transcript.mtimeMs > nowMs
         ) {
           continue;
@@ -2395,13 +2833,18 @@ export const make = Effect.gen(function* () {
       }
       return prefixes.flat();
     });
+    const hasTargetSession = options?.targetSessionId !== undefined;
     return Stream.fromIteratorSucceed(eligibleTranscripts.values(), 1).pipe(
       Stream.mapEffect(({ candidate, transcript }) =>
         Effect.gen(function* () {
           const completed = completedByFile.get(
             `${candidate.providerInstanceId}\0${transcript.filePath}`,
           );
-          if (completed === undefined && (transcriptsRemaining === 0 || bytesRemaining === 0)) {
+          if (
+            !hasTargetSession &&
+            completed === undefined &&
+            (transcriptsRemaining === 0 || bytesRemaining === 0)
+          ) {
             return Option.some<AgentSessionRecentThread>({ _tag: "Skipped" });
           }
           const stats = yield* statOption(transcript.filePath);
@@ -2422,16 +2865,21 @@ export const make = Effect.gen(function* () {
               source: completedSource,
             });
           }
+          if (identity.size > MAX_IMPORTED_TRANSCRIPT_BYTES) {
+            return Option.some<AgentSessionRecentThread>({ _tag: "Skipped" });
+          }
           if (
-            transcriptsRemaining === 0 ||
-            identity.size > MAX_IMPORTED_TRANSCRIPT_BYTES ||
-            identity.size > bytesRemaining ||
-            (isCompressedTranscript(transcript.filePath) &&
-              decompressionBudget.bytesRemaining === 0)
+            !hasTargetSession &&
+            (transcriptsRemaining === 0 ||
+              identity.size > bytesRemaining ||
+              (isCompressedTranscript(transcript.filePath) &&
+                decompressionBudget.bytesRemaining === 0))
           ) {
             return Option.some<AgentSessionRecentThread>({ _tag: "Skipped" });
           }
-          bytesRemaining -= identity.size;
+          if (!hasTargetSession) {
+            bytesRemaining -= identity.size;
+          }
           const snapshot = yield* readTranscript(
             transcript.filePath,
             identity,
@@ -2491,6 +2939,19 @@ export const make = Effect.gen(function* () {
           if (parsedThread === null) {
             return Option.some<AgentSessionRecentThread>({ _tag: "Skipped" });
           }
+          const fallbackId = path.basename(
+            transcript.filePath,
+            isCompressedTranscript(transcript.filePath)
+              ? COMPRESSED_TRANSCRIPT_SUFFIX
+              : ".jsonl",
+          );
+          if (
+            options?.targetSessionId !== undefined &&
+            parsedThread.providerSessionId !== options.targetSessionId &&
+            fallbackId !== options.targetSessionId
+          ) {
+            return Option.none<AgentSessionRecentThread>();
+          }
           // Unusable transcripts still cost bytes, but charging a slot would block older
           // sessions on every retry because those files are never recorded as imported.
           transcriptsRemaining -= 1;
@@ -2528,12 +2989,330 @@ export const make = Effect.gen(function* () {
     );
   });
 
+  const getSessionLineage = Effect.fn(
+    "AgentSessionScanner.getSessionLineage",
+  )(function* (input: AgentSessionLineageInput) {
+    cachedCandidates = yield* collectCandidates();
+    const { candidates } = cachedCandidates;
+    const matchingCandidates = candidates.filter(
+      (c) => c.source === input.provider && c.providerInstanceId === input.providerInstanceId,
+    );
+    const transcripts: Array<LineageTranscriptRef> = [];
+    for (const candidate of matchingCandidates) {
+      for (const transcript of candidate.transcripts) {
+        transcripts.push({
+          filePath: transcript.filePath,
+          mtimeMs: transcript.mtimeMs,
+          cwd: candidate.cwd,
+          providerInstanceId: candidate.providerInstanceId,
+          homePath: candidate.homePath,
+        });
+      }
+    }
+
+    const { bySessionKey: importedThreadBySessionKey, byFileKey: importedThreadByFileKey } =
+      yield* readImportedThreadMaps();
+
+    const resolvedDirs = matchingCandidates.flatMap((candidate) => {
+      const expanded = expandHomePath(candidate.cwd.trim(), homeDir);
+      return path.isAbsolute(expanded) ? [path.resolve(expanded)] : [];
+    });
+    const directoryProjects = yield* resolveDirectoryProjects(resolvedDirs);
+
+    const buildNode = (ref: LineageTranscriptRef): Effect.Effect<AgentSessionLineageNode, never> =>
+      Effect.gen(function* () {
+        const summary = yield* readTranscriptSummary(input.provider, {
+          filePath: ref.filePath,
+          mtimeMs: ref.mtimeMs,
+          providerInstanceId: ref.providerInstanceId,
+        });
+        const expanded = expandHomePath(ref.cwd.trim(), homeDir);
+        const resolvedCwd = path.isAbsolute(expanded) ? path.resolve(expanded) : ref.cwd;
+        const proj = directoryProjects.get(resolvedCwd);
+        const projectPath = proj?.path ?? resolvedCwd;
+        const isMain = proj?.worktreeGitDir == null;
+        const worktreePath = isMain ? null : resolvedCwd;
+        let branch: string | null = null;
+        if (proj?.worktreeGitDir) {
+          const headPath = path.join(proj.worktreeGitDir, "HEAD");
+          const headText = (yield* readGitFiles([headPath])).get(headPath) ?? "";
+          branch = /^ref: refs\/heads\/(.+)$/.exec(trimAsciiWhitespace(headText))?.[1] ?? null;
+        }
+        const sessionKey = `${input.provider}\0${ref.providerInstanceId}\0${summary.providerSessionId}`;
+        return {
+          provider: input.provider,
+          providerInstanceId: ref.providerInstanceId,
+          providerSessionId: summary.providerSessionId,
+          title: summary.title,
+          projectPath: TrimmedNonEmptyString.make(projectPath),
+          worktreePath: worktreePath ? TrimmedNonEmptyString.make(worktreePath) : null,
+          branch,
+          lastActiveAt:
+            ref.mtimeMs === null ? null : DateTime.formatIso(DateTime.makeUnsafe(ref.mtimeMs)),
+          messageCount: summary.messageCount,
+          importedThreadId:
+            importedThreadBySessionKey.get(sessionKey) ??
+            importedThreadByFileKey.get(
+              `${input.provider}\0${ref.providerInstanceId}\0${ref.filePath}`,
+            ) ??
+            null,
+        };
+      });
+
+    return yield* computeSessionLineage({
+      provider: input.provider,
+      providerInstanceId: input.providerInstanceId,
+      providerSessionId: input.providerSessionId,
+      transcripts,
+      buildNode,
+      codexRolloutIdPattern: CODEX_ROLLOUT_ID_PATTERN,
+      importedThreadBySessionKey,
+    });
+  }, (effect) =>
+    effect.pipe(
+      Effect.provideService(FileSystem.FileSystem, fileSystem),
+      Effect.provideService(Path.Path, path),
+    ),
+  );
+
+  const deleteNativeSession = Effect.fn(
+    "AgentSessionScanner.deleteNativeSession",
+  )(
+    function* (input: AgentSessionDeleteNativeInput) {
+      const { candidates } = yield* collectCandidates();
+      const matchingCandidates = candidates.filter(
+        (c) => c.source === input.provider && c.providerInstanceId === input.providerInstanceId,
+      );
+      let deletedFiles = 0;
+      for (const candidate of matchingCandidates) {
+        for (const transcript of candidate.transcripts) {
+          const baseName = path.basename(transcript.filePath);
+          const matchesDirectClaude =
+            input.provider === "claudeAgent" && baseName === `${input.providerSessionId}.jsonl`;
+          let matches = matchesDirectClaude;
+          if (!matches) {
+            const summary = yield* readTranscriptSummary(input.provider, {
+              filePath: transcript.filePath,
+              mtimeMs: transcript.mtimeMs,
+              providerInstanceId: candidate.providerInstanceId,
+            }).pipe(Effect.orElseSucceed(() => null));
+            matches = summary?.providerSessionId === input.providerSessionId;
+          }
+          if (!matches) continue;
+          yield* fileSystem
+            .remove(transcript.filePath, { force: true })
+            .pipe(Effect.ignore);
+          deletedFiles += 1;
+          if (input.provider === "claudeAgent") {
+            const subagentDir = path.join(
+              path.dirname(transcript.filePath),
+              input.providerSessionId,
+            );
+            yield* fileSystem
+              .remove(subagentDir, { recursive: true, force: true })
+              .pipe(Effect.ignore);
+          }
+        }
+      }
+      yield* runtimes
+        .undismissNativeSession({
+          provider: input.provider,
+          providerInstanceId: input.providerInstanceId,
+          providerSessionId: input.providerSessionId,
+        })
+        .pipe(Effect.ignore);
+      cachedCandidates = null;
+      return { deletedFiles } satisfies AgentSessionDeleteNativeResult;
+    },
+    (effect) =>
+      effect.pipe(
+        Effect.provideService(FileSystem.FileSystem, fileSystem),
+        Effect.provideService(Path.Path, path),
+      ),
+  );
+
+  const deleteWorkspaceNativeSessions = Effect.fn(
+    "AgentSessionScanner.deleteWorkspaceNativeSessions",
+  )(
+    function* (input: {
+      readonly projectPath: string;
+      readonly worktreePath?: string | null;
+      readonly isMainWorktree?: boolean;
+      readonly extraNativeTargets?: ReadonlyArray<AgentSessionDeleteNativeInput>;
+    }) {
+      const { candidates } = yield* collectCandidates();
+      const targetProjectRoot = path.resolve(expandHomePath(input.projectPath.trim(), homeDir));
+      const targetProjectKeys = new Set([
+        normalizeProjectPathForComparison(targetProjectRoot),
+        yield* directoryIdentity(targetProjectRoot),
+      ]);
+      const targetWorktreeRoot =
+        input.worktreePath != null && input.worktreePath.trim() !== ""
+          ? path.resolve(expandHomePath(input.worktreePath.trim(), homeDir))
+          : null;
+      const targetWorktreeKeys =
+        targetWorktreeRoot === null
+          ? null
+          : new Set([
+              normalizeProjectPathForComparison(targetWorktreeRoot),
+              yield* directoryIdentity(targetWorktreeRoot),
+            ]);
+
+      const resolvedDirs = candidates.flatMap((candidate) => {
+        const expanded = expandHomePath(candidate.cwd.trim(), homeDir);
+        return path.isAbsolute(expanded) ? [path.resolve(expanded)] : [];
+      });
+      const directoryProjects = yield* resolveDirectoryProjects(resolvedDirs);
+      const importedProjects = yield* projectStore
+        .listShells()
+        .pipe(
+          Effect.mapError(
+            (cause) => new AgentSessionScanError({ operation: "read-projects", cause }),
+          ),
+        );
+      const importedProjectsByRoot = new Map<string, (typeof importedProjects)[number]>();
+      for (const project of importedProjects) {
+        const projectRoot = path.resolve(expandHomePath(project.workspaceRoot, homeDir));
+        importedProjectsByRoot.set(normalizeProjectPathForComparison(projectRoot), project);
+        importedProjectsByRoot.set(yield* directoryIdentity(projectRoot), project);
+      }
+
+      const extraByProviderInstance = new Map<string, Set<string>>();
+      for (const target of input.extraNativeTargets ?? []) {
+        const bucketKey = `${target.provider}\0${target.providerInstanceId}`;
+        let set = extraByProviderInstance.get(bucketKey);
+        if (!set) {
+          set = new Set();
+          extraByProviderInstance.set(bucketKey, set);
+        }
+        set.add(target.providerSessionId);
+      }
+
+      const removedFiles = new Set<string>();
+      const deletedSessionKeys: Array<AgentSessionDeleteNativeInput> = [
+        ...(input.extraNativeTargets ?? []),
+      ];
+
+      for (const candidate of candidates) {
+        const expanded = expandHomePath(candidate.cwd.trim(), homeDir);
+        let scopeMatches = false;
+        if (path.isAbsolute(expanded)) {
+          const resolvedCwd = path.resolve(expanded);
+          const project = directoryProjects.get(resolvedCwd);
+          if (project !== undefined && project !== null) {
+            const importedProject =
+              importedProjectsByRoot.get(normalizeProjectPathForComparison(project.path)) ??
+              importedProjectsByRoot.get(project.key);
+            const resolvedProjectPath = path.resolve(
+              expandHomePath((importedProject?.workspaceRoot ?? project.path).trim(), homeDir),
+            );
+            const projectMatches =
+              targetProjectKeys.has(normalizeProjectPathForComparison(resolvedProjectPath)) ||
+              targetProjectKeys.has(yield* directoryIdentity(resolvedProjectPath)) ||
+              targetProjectKeys.has(normalizeProjectPathForComparison(project.path)) ||
+              targetProjectKeys.has(project.key);
+
+            if (projectMatches) {
+              if (targetWorktreeKeys === null) {
+                scopeMatches = true;
+              } else {
+                const candidateIsMain = project.worktreeGitDir === null;
+                const candidateWorktreePath = candidateIsMain ? resolvedProjectPath : resolvedCwd;
+                scopeMatches =
+                  (input.isMainWorktree === true && candidateIsMain) ||
+                  targetWorktreeKeys.has(
+                    normalizeProjectPathForComparison(candidateWorktreePath),
+                  ) ||
+                  targetWorktreeKeys.has(yield* directoryIdentity(candidateWorktreePath));
+              }
+            }
+          }
+        }
+
+        const extraIds = extraByProviderInstance.get(
+          `${candidate.source}\0${candidate.providerInstanceId}`,
+        );
+        if (!scopeMatches && (extraIds === undefined || extraIds.size === 0)) continue;
+
+        for (const transcript of candidate.transcripts) {
+          if (removedFiles.has(transcript.filePath)) continue;
+          const summary = yield* readTranscriptSummary(candidate.source, {
+            filePath: transcript.filePath,
+            mtimeMs: transcript.mtimeMs,
+            providerInstanceId: candidate.providerInstanceId,
+          }).pipe(Effect.orElseSucceed(() => null));
+          const sessionId =
+            summary?.providerSessionId ??
+            (candidate.source === "claudeAgent"
+              ? path.basename(transcript.filePath, ".jsonl")
+              : null);
+          const extraMatch =
+            extraIds !== undefined &&
+            ((sessionId !== null && extraIds.has(sessionId)) ||
+              extraIds.has(transcript.filePath));
+          if (!scopeMatches && !extraMatch) continue;
+
+          yield* fileSystem
+            .remove(transcript.filePath, { force: true })
+            .pipe(Effect.ignore);
+          removedFiles.add(transcript.filePath);
+
+          if (sessionId !== null) {
+            const parsedId = TrimmedNonEmptyString.make(sessionId);
+            deletedSessionKeys.push({
+              provider: candidate.source,
+              providerInstanceId: candidate.providerInstanceId,
+              providerSessionId: parsedId,
+            });
+            if (candidate.source === "claudeAgent") {
+              const subagentDir = path.join(path.dirname(transcript.filePath), sessionId);
+              yield* fileSystem
+                .remove(subagentDir, { recursive: true, force: true })
+                .pipe(Effect.ignore);
+            }
+          }
+        }
+      }
+
+      for (const target of deletedSessionKeys) {
+        yield* runtimes
+          .undismissNativeSession({
+            provider: target.provider,
+            providerInstanceId: target.providerInstanceId,
+            providerSessionId: target.providerSessionId,
+          })
+          .pipe(Effect.ignore);
+      }
+
+      cachedCandidates = null;
+      return { deletedFiles: removedFiles.size } satisfies AgentSessionDeleteNativeResult;
+    },
+    (effect) =>
+      effect.pipe(
+        Effect.provideService(FileSystem.FileSystem, fileSystem),
+        Effect.provideService(Path.Path, path),
+      ),
+  );
+
+  const invalidateCache = Effect.sync(() => {
+    cachedCandidates = null;
+  });
+
   const recentThreads: AgentSessionScanner["Service"]["recentThreads"] = (
     workspaceRoot,
     completedSources = [],
-  ) => Stream.unwrap(prepareRecentThreads(workspaceRoot, completedSources));
+    options,
+  ) => Stream.unwrap(prepareRecentThreads(workspaceRoot, completedSources, options));
 
-  return AgentSessionScanner.of({ scan, recentThreads });
+  return AgentSessionScanner.of({
+    scan,
+    listWorkspaceTree,
+    getSessionLineage,
+    deleteNativeSession,
+    deleteWorkspaceNativeSessions,
+    invalidateCache,
+    recentThreads,
+  });
 });
 
 export const layer = Layer.effect(AgentSessionScanner, make).pipe(

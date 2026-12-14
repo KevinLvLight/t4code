@@ -993,6 +993,11 @@ export const DESKTOP_FILE_EXCLUSIONS = [
   "!**/node_modules/@anthropic-ai/claude-agent-sdk-*/**/*",
   "!**/*.map",
   "!**/*.d.cts",
+  "!apps/server/dist/client/assets/*.glb",
+  "!apps/server/dist/client/assets/*docx*wasm*",
+  "!apps/server/dist/client/assets/*pptx*wasm*",
+  "!apps/server/dist/client/assets/*xlsx*wasm*",
+  "!apps/server/dist/client/assets/Noto*.zst",
   "!apps/desktop/resources/browser-secret",
   "!apps/desktop/resources/browser-secret/**/*",
   "!apps/desktop/prod-resources/browser-secret",
@@ -1048,6 +1053,11 @@ export const WINDOWS_SERVER_ASAR_IGNORE_GLOBS = [
   "**/node_modules/.bin",
   "**/node_modules/.bin/**",
   "**/*.map",
+  "**/apps/server/dist/client/assets/*.glb",
+  "**/apps/server/dist/client/assets/*docx*wasm*",
+  "**/apps/server/dist/client/assets/*pptx*wasm*",
+  "**/apps/server/dist/client/assets/*xlsx*wasm*",
+  "**/apps/server/dist/client/assets/Noto*.zst",
 ] as const;
 
 export function resolveWindowsServerAsarIgnoreGlobs(arch: typeof BuildArch.Type) {
@@ -1566,9 +1576,17 @@ const stageClerkPasskeyNativeBinaries = Effect.fn("stageClerkPasskeyNativeBinari
 ) {
   const fs = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
-  const packageEntryPath = yield* fs.realPath(
-    path.join(stageAppDir, "node_modules", "@clerk", "electron-passkeys", "index.js"),
+  const entryCandidate = path.join(
+    stageAppDir,
+    "node_modules",
+    "@clerk",
+    "electron-passkeys",
+    "index.js",
   );
+  if (!(yield* fs.exists(entryCandidate))) {
+    return;
+  }
+  const packageEntryPath = yield* fs.realPath(entryCandidate);
   const packageDir = path.dirname(packageEntryPath);
   const packageRequire = NodeModule.createRequire(packageEntryPath);
 
@@ -1980,16 +1998,20 @@ export const preflightMacDesktopBuild = Effect.fn("preflightMacDesktopBuild")(fu
   const reuseResourceMonitor = yield* Config.Boolean("T3CODE_DESKTOP_REUSE_RESOURCE_MONITOR").pipe(
     Config.withDefault(false),
   );
+  const skipResourceMonitor = yield* Config.Boolean("T3CODE_DESKTOP_SKIP_RESOURCE_MONITOR").pipe(
+    Config.withDefault(false),
+  );
   const checks = yield* Effect.all(
     {
-      rust: reuseResourceMonitor
-        ? Effect.succeed(true)
-        : Effect.all([
-            desktopBuildProbeSucceeds(ChildProcess.make("cargo", ["--version"]), "cargo"),
-            Effect.forEach(rustTargets, rustTargetIsInstalled).pipe(
-              Effect.map((results) => results.every(Boolean)),
-            ),
-          ]).pipe(Effect.map(([cargo, targets]) => cargo && targets)),
+      rust:
+        reuseResourceMonitor || skipResourceMonitor
+          ? Effect.succeed(true)
+          : Effect.all([
+              desktopBuildProbeSucceeds(ChildProcess.make("cargo", ["--version"]), "cargo"),
+              Effect.forEach(rustTargets, rustTargetIsInstalled).pipe(
+                Effect.map((results) => results.every(Boolean)),
+              ),
+            ]).pipe(Effect.map(([cargo, targets]) => cargo && targets)),
       clang: desktopBuildProbeSucceeds(ChildProcess.make("clang", ["--version"]), "clang"),
       make: desktopBuildProbeSucceeds(ChildProcess.make("make", ["--version"]), "make"),
       sips: desktopBuildProbeSucceeds(ChildProcess.make("sips", ["--help"]), "sips"),
@@ -2386,6 +2408,15 @@ export const stageResourceMonitor = Effect.fn("stageResourceMonitor")(function* 
   const reuseResourceMonitor = yield* Config.Boolean("T3CODE_DESKTOP_REUSE_RESOURCE_MONITOR").pipe(
     Config.withDefault(false),
   );
+  const skipResourceMonitor = yield* Config.Boolean("T3CODE_DESKTOP_SKIP_RESOURCE_MONITOR").pipe(
+    Config.withDefault(false),
+  );
+  if (skipResourceMonitor) {
+    yield* Effect.log(
+      "[desktop-artifact] Skipping resource monitor build (T3CODE_DESKTOP_SKIP_RESOURCE_MONITOR=1).",
+    );
+    return;
+  }
   const builtBinaries: string[] = [];
 
   for (const rustTarget of rustTargets) {
@@ -2808,8 +2839,8 @@ export function resolvePackageManagerUserAgent(packageManager: string): string {
 
 export function resolveDesktopProductName(version: string): string {
   return resolveDesktopUpdateChannel(version) === "nightly"
-    ? "T3 Code (Nightly)"
-    : (desktopPackageJson.productName ?? "T3 Code");
+    ? "T4 Code (Nightly)"
+    : (desktopPackageJson.productName ?? "T4 Code");
 }
 
 export const createBuildConfig = Effect.fn("createBuildConfig")(function* (
@@ -2832,7 +2863,7 @@ export const createBuildConfig = Effect.fn("createBuildConfig")(function* (
     afterPack: (yield* Path.Path).join(yield* RepoRoot, "scripts/prepare-server-compile-cache.cjs"),
     appId: DESKTOP_APP_ID,
     productName: resolveDesktopProductName(version),
-    artifactName: "T3-Code-${version}-${arch}.${ext}",
+    artifactName: "T4-Code-${version}-${arch}.${ext}",
     electronLanguages: [...DESKTOP_ELECTRON_LANGUAGES],
     // runAsNode stays on: the app starts its server, helpers and the `t3` shim by running this
     // binary as Node, and that mode still accepts inspector flags.
@@ -2860,7 +2891,7 @@ export const createBuildConfig = Effect.fn("createBuildConfig")(function* (
             "**/node_modules/@transcribe-cpp/**/*.{dylib,so,so.*}",
             // Independent ZIP entries let the Mac updater reuse these assets across ASAR changes.
             ...(platform === "mac"
-              ? ["apps/server/dist/client/assets/*.{otf,ttf,woff,woff2,glb}"]
+              ? ["apps/server/dist/client/assets/*.{otf,ttf,woff,woff2}"]
               : []),
           ],
         }),
@@ -2901,23 +2932,23 @@ export const createBuildConfig = Effect.fn("createBuildConfig")(function* (
         // macOS 26 offers Messages/Mail codes in every text field unless opted out.
         NSAutoFillRequiresTextContentTypeForOneTimeCodeOnMac: true,
         NSLocalNetworkUsageDescription:
-          "T3 Code connects to devices on your local network for remote environments and commands run by terminals and coding agents.",
+          "T4 Code connects to devices on your local network for remote environments and commands run by terminals and coding agents.",
         NSCalendarsUsageDescription:
-          "Commands you run in T3 Code may need access to your calendars.",
+          "Commands you run in T4 Code may need access to your calendars.",
         NSCalendarsFullAccessUsageDescription:
-          "Commands you run in T3 Code may need to read and write your calendar events.",
+          "Commands you run in T4 Code may need to read and write your calendar events.",
         NSCalendarsWriteOnlyAccessUsageDescription:
-          "Commands you run in T3 Code may need to add events to your calendars.",
+          "Commands you run in T4 Code may need to add events to your calendars.",
         NSScreenCaptureUsageDescription:
-          "T3 Code captures the active window when you use the window capture shortcut.",
+          "T4 Code captures the active window when you use the window capture shortcut.",
         NSCameraUsageDescription:
-          "T3 Code lets commands run by terminals and coding agents use the camera.",
+          "T4 Code lets commands run by terminals and coding agents use the camera.",
         NSMicrophoneUsageDescription:
-          "T3 Code lets commands run by terminals and coding agents use the microphone.",
+          "T4 Code lets commands run by terminals and coding agents use the microphone.",
         NSAppleEventsUsageDescription:
-          "T3 Code lets commands run by terminals and coding agents control other apps.",
+          "T4 Code lets commands run by terminals and coding agents control other apps.",
         NSSpeechRecognitionUsageDescription:
-          "T3 Code transcribes your dictation on this Mac when you choose Apple Speech.",
+          "T4 Code transcribes your dictation on this Mac when you choose Apple Speech.",
         // macOS lists an app under Default web browser only when it opens web
         // pages as documents as well as http and https links (see protocols).
         CFBundleDocumentTypes: [
@@ -2931,7 +2962,7 @@ export const createBuildConfig = Effect.fn("createBuildConfig")(function* (
       },
       protocols: [
         {
-          name: "T3 Code",
+          name: "T4 Code",
           schemes: ["t3code", "t3code-dev"],
         },
         {
@@ -2984,7 +3015,7 @@ export const createBuildConfig = Effect.fn("createBuildConfig")(function* (
       maintainer: "T3 Tools <hello@t3.codes>",
       protocols: [
         {
-          name: "T3 Code",
+          name: "T4 Code",
           schemes: ["t3code", "t3code-dev"],
         },
       ],
@@ -3399,6 +3430,7 @@ export const validateWindowsPackagedPayload = Effect.fn(
   readonly appExecutableName: string;
   readonly targetArch: typeof BuildArch.Type;
   readonly appVersion: string;
+  readonly expectResourceMonitor?: boolean;
   readonly expectWslRuntime?: boolean;
   readonly fileLimit?: number;
   readonly verbose?: boolean;
@@ -3486,7 +3518,7 @@ export const validateWindowsPackagedPayload = Effect.fn(
     "resource-monitor",
     resourceMonitorExecutableName("win"),
   );
-  if (!(yield* isFile(resourceMonitorPath))) {
+  if (input.expectResourceMonitor !== false && !(yield* isFile(resourceMonitorPath))) {
     return yield* new WindowsPackagedPayloadValidationError({
       reason: "resource-monitor-missing",
       packagedAppDir,
@@ -4283,11 +4315,15 @@ const buildDesktopArtifactUnlocked = Effect.fn("buildDesktopArtifactUnlocked")(f
   }
 
   if (options.platform === "win") {
+    const skipResourceMonitor = yield* Config.Boolean("T3CODE_DESKTOP_SKIP_RESOURCE_MONITOR").pipe(
+      Config.withDefault(false),
+    );
     yield* validateWindowsPackagedPayload({
       stageDistDir,
       appExecutableName: `${resolveDesktopProductName(appVersion)}.exe`,
       targetArch: options.arch,
       appVersion,
+      expectResourceMonitor: !skipResourceMonitor,
       expectWslRuntime: bundlesWslRuntime({
         platform: options.platform,
         runtimeArchivePath: options.wslRuntime,

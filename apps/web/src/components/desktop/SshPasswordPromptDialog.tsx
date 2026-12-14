@@ -4,6 +4,7 @@ import type { DesktopSshPasswordPromptRequest } from "@t3tools/contracts";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
 import * as Cause from "effect/Cause";
 import { msg, T, useGT, Var } from "gt-react";
+import { useAppBaseName } from "../../hooks/useAppBranding";
 import { useId, useRef, useState, useSyncExternalStore } from "react";
 
 import { m } from "../../i18n/messages";
@@ -95,6 +96,7 @@ function ActiveSshPasswordPrompt({
   readonly request: DesktopSshPasswordPromptRequest;
 }) {
   const gt = useGT();
+  const appName = useAppBaseName();
   const [password, setPassword] = useState("");
   const [isResponding, setIsResponding] = useState(false);
   const [responseError, setResponseError] = useState<string | null>(null);
@@ -177,8 +179,8 @@ function ActiveSshPasswordPrompt({
               <code>
                 <Var>{target}</Var>
               </code>
-              . T3 Code passes your response to the local SSH process and keeps it in memory to
-              reuse for this host. T3 Code does not write it to disk.
+              . <Var>{appName}</Var> passes your response to the local SSH process and keeps it in
+              memory to reuse for this host. <Var>{appName}</Var> does not write it to disk.
             </T>
           </DialogDescription>
         </DialogHeader>

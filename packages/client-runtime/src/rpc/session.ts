@@ -3,12 +3,10 @@ import { translatableDetail } from "../errors/translatable.ts";
 import {
   applyServerProviderCheckStamps,
   applyServerProviderDeltas,
-  applyUsageLimitSourceCheckStamps,
   SERVER_SETTINGS_DEFAULTS_DIGEST,
   type ServerConfig,
   type ServerConfigStreamEvent,
   type ServerProvider,
-  type UsageLimitSourceSnapshot,
   WsSubscribeServerConfigRpc,
   WS_METHODS,
 } from "@t3tools/contracts";
@@ -183,9 +181,7 @@ export interface RpcSessionOptions {
   readonly keybindingsOverridesOnly?: boolean;
   readonly sparseSettings?: boolean;
   readonly environmentThemes?: boolean | ((target: ConnectionTarget) => boolean);
-  readonly usageLimitSources?: boolean;
   readonly hostPressure?: boolean;
-  readonly usageLimitsCommand?: boolean;
   readonly providerCatalogsOnDemand?: boolean;
   readonly providerCatalogDigests?: boolean;
   readonly providerStatusDeltas?: boolean;
@@ -221,10 +217,6 @@ type EnvironmentThemesUpdatedEvent = Extract<
   ServerConfigStreamEvent,
   { readonly type: "environmentThemesUpdated" }
 >;
-type UsageLimitSourcesUpdatedEvent = Extract<
-  ServerConfigStreamEvent,
-  { readonly type: "usageLimitSourcesUpdated" }
->;
 type HostPressureUpdatedEvent = Extract<
   ServerConfigStreamEvent,
   { readonly type: "hostPressureUpdated" }
@@ -234,7 +226,6 @@ interface ServerConfigReplayState {
   readonly projection: ServerConfigProjection;
   readonly revision: number;
   readonly themesEvent: EnvironmentThemesUpdatedEvent | undefined;
-  readonly sourcesEvent: UsageLimitSourcesUpdatedEvent | undefined;
   readonly pressureEvent: HostPressureUpdatedEvent | undefined;
 }
 
@@ -255,7 +246,6 @@ function serverConfigReplayEvents(
   return [
     snapshot,
     ...(state.themesEvent === undefined ? [] : [state.themesEvent]),
-    ...(state.sourcesEvent === undefined ? [] : [state.sourcesEvent]),
     ...(state.pressureEvent === undefined ? [] : [state.pressureEvent]),
   ];
 }
@@ -321,9 +311,7 @@ export const make = Effect.fn("RpcSessionFactory.make")(function* (
       ...(keybindingsOverridesOnly ? { keybindingsOverridesOnly: true } : {}),
       ...(options.sparseSettings === true ? { sparseSettings: true } : {}),
       ...(environmentThemes ? { environmentThemes: true } : {}),
-      ...(options.usageLimitSources === true ? { usageLimitSources: true } : {}),
       ...(options.hostPressure === true ? { hostPressure: true } : {}),
-      ...(options.usageLimitsCommand === true ? { usageLimitsCommand: true } : {}),
       ...(options.providerCatalogsOnDemand === true ? { providerCatalogsOnDemand: true } : {}),
       ...(options.providerCatalogDigests === true ? { providerCatalogDigests: true } : {}),
       ...(options.providerStatusDeltas === true ? { providerStatusDeltas: true } : {}),
@@ -580,7 +568,6 @@ export const make = Effect.fn("RpcSessionFactory.make")(function* (
           Effect.sync(() => {
             let wireProviders: ReadonlyArray<ServerProvider> = [];
             let wireSettings: ServerConfig["settings"] | undefined;
-            let wireUsageLimitSources: ReadonlyArray<UsageLimitSourceSnapshot> | undefined;
             let needsFullFallback = false;
             const resolved = protocolClient[WS_METHODS.subscribeServerConfig](
               withWireSubscriptionDefaults(requestInput),
@@ -601,10 +588,6 @@ export const make = Effect.fn("RpcSessionFactory.make")(function* (
                 }
                 if (expanded.type === "providerStatuses") {
                   wireProviders = expanded.payload.providers;
-                  return expanded;
-                }
-                if (expanded.type === "usageLimitSourcesUpdated") {
-                  wireUsageLimitSources = expanded.payload.sources;
                   return expanded;
                 }
                 if (expanded.type === "providerStatusDeltas") {
@@ -637,27 +620,6 @@ export const make = Effect.fn("RpcSessionFactory.make")(function* (
                       return null;
                     }
                     wireProviders = applyServerProviderCheckStamps(wireProviders, providerStamps);
-                  }
-                  const sourceStamps = expanded.payload.usageLimitSources;
-                  if (sourceStamps !== undefined && sourceStamps.length > 0) {
-                    const knownSources =
-                      wireUsageLimitSources === undefined
-                        ? null
-                        : new Set(wireUsageLimitSources.map((source) => source.id));
-                    if (
-                      canFallbackToFull &&
-                      (knownSources === null ||
-                        sourceStamps.some((stamp) => !knownSources.has(stamp.id)))
-                    ) {
-                      needsFullFallback = true;
-                      return null;
-                    }
-                    if (wireUsageLimitSources !== undefined) {
-                      wireUsageLimitSources = applyUsageLimitSourceCheckStamps(
-                        wireUsageLimitSources,
-                        sourceStamps,
-                      );
-                    }
                   }
                   return expanded;
                 }
@@ -708,18 +670,6 @@ export const make = Effect.fn("RpcSessionFactory.make")(function* (
               }),
               themesEvent:
                 event.type === "environmentThemesUpdated" ? event : previous?.themesEvent,
-              sourcesEvent:
-                event.type === "usageLimitSourcesUpdated"
-                  ? event
-                  : event.type === "checkStampsUpdated" &&
-                      event.payload.usageLimitSources !== undefined &&
-                      previous?.sourcesEvent !== undefined
-                    ? {
-                        version: 1 as const,
-                        type: "usageLimitSourcesUpdated" as const,
-                        payload: { sources: projection.value.config.usageLimitSources ?? [] },
-                      }
-                    : previous?.sourcesEvent,
               pressureEvent: event.type === "hostPressureUpdated" ? event : previous?.pressureEvent,
             } satisfies ServerConfigReplayState;
             return [

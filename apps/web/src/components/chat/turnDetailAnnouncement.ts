@@ -197,8 +197,10 @@ export interface TurnDetailMemory {
   readonly tailId: string | null;
 }
 
+import { getAppBaseName } from "../../hooks/useAppBranding";
+
 /** The heading every agent message has in the timeline. */
-const MESSAGE_AUTHOR = "T3 Code";
+const getMessageAuthor = () => getAppBaseName();
 
 /**
  * Decides which of the turn's messages and steps a screen reader hears next.
@@ -238,7 +240,7 @@ export function nextTurnDetailAnnouncement(
           : m(msg`${{ text: markdownPlainText(cut) }} More in the thread.`);
       })
       .filter((text) => text !== "")
-      .map((text) => `${MESSAGE_AUTHOR}: ${text}`),
+      .map((text) => `${getMessageAuthor()}: ${text}`),
     activity:
       next.level === "everything" && memory.activity !== previous.activity ? memory.activity : null,
   };

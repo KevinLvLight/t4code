@@ -18,6 +18,7 @@ import { msg, T, useGT, useMessages, Var, type Msg } from "gt-react";
 import { type ReactNode, useEffect, useState } from "react";
 
 import { m, type MessageResolver } from "../../i18n/messages";
+import { useAppBaseName } from "~/hooks/useAppBranding";
 
 import { PrimaryEnvironmentHttpClient } from "~/environments/primary/httpClient";
 import { runPrimaryHttp } from "~/lib/runtime";
@@ -351,8 +352,8 @@ export function McpConsent({
             />
             <p className="text-xs text-muted-foreground">
               <T>
-                Get one from Use T3 Code in another app (MCP), Settings → Sharing & access, or{" "}
-                <code>t3 auth pairing create</code> on this machine.
+                Get one from Use <Var>{useAppBaseName()}</Var> in another app (MCP), Settings →
+                Sharing & access, or <code>t3 auth pairing create</code> on this machine.
               </T>
             </p>
           </div>

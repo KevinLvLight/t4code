@@ -10,7 +10,6 @@ import {
   type ServerConfigStreamEvent as ServerConfigStreamEventType,
   ServerProvider,
   WS_METHODS,
-  UsageLimitSourceId,
   compactProviderModelCapabilities,
   diffServerSettingsWire,
   encodeSparseServerSettings,
@@ -201,13 +200,6 @@ const THEME_SERVER_CONFIG: ServerConfigType = {
   },
 };
 const ENCODED_THEME_SERVER_CONFIG = encodeServerConfig(THEME_SERVER_CONFIG);
-const SOURCE_SERVER_CONFIG: ServerConfigType = {
-  ...THEME_SERVER_CONFIG,
-  environment: {
-    ...THEME_SERVER_CONFIG.environment,
-    capabilities: { ...THEME_SERVER_CONFIG.environment.capabilities, usageLimitSources: true },
-  },
-};
 const PROVIDER = Schema.decodeSync(ServerProvider)({
   instanceId: "codex",
   driver: "codex",
@@ -220,21 +212,6 @@ const PROVIDER = Schema.decodeSync(ServerProvider)({
   models: [{ slug: "gpt", name: "GPT", isCustom: false, capabilities: null }],
   slashCommands: [{ name: "compact" }],
 });
-const SOURCE_EVENT: ServerConfigStreamEventType = {
-  version: 1,
-  type: "usageLimitSourcesUpdated",
-  payload: {
-    sources: [
-      {
-        id: UsageLimitSourceId.make("proxy"),
-        kind: "cliproxy",
-        label: "Proxy",
-        checkedAt: "2026-09-04T00:00:00Z",
-        accounts: [],
-      },
-    ],
-  },
-};
 
 const makeFactory = Effect.fn("TestRpcSessionFactory.make")(function* (
   options: RpcSession.RpcSessionOptions = {},
@@ -604,75 +581,6 @@ describe("RpcSessionFactory", () => {
     }),
   );
 
-  it.effect.each([
-    { usageLimitSources: true },
-    { environmentThemes: true, usageLimitSources: true },
-  ])("replays usage sources and removal with %j", (options) =>
-    Effect.gen(function* () {
-      const { factory, sockets } = yield* makeFactory(options);
-      const session = yield* factory.connect(PREPARED);
-      const ready = yield* Effect.forkChild(session.ready);
-      const socket = yield* awaitSocket(sockets);
-      socket.open();
-      yield* completeInitialConfig(socket, encodeServerConfig(SOURCE_SERVER_CONFIG), options);
-      yield* Fiber.join(ready);
-      const observed = yield* Queue.unbounded<ServerConfigStreamEventType>();
-      yield* session.subscribeServerConfig().pipe(
-        Stream.runForEach((event) => Queue.offer(observed, event)),
-        Effect.forkChild,
-      );
-      expect((yield* Queue.take(observed)).type).toBe("snapshot");
-      const themes: ServerConfigStreamEventType[] = options.environmentThemes
-        ? [{ version: 1, type: "environmentThemesUpdated", payload: { themes: [] } }]
-        : [];
-      for (const event of themes) {
-        yield* publishConfigEvents(socket, [event]);
-        expect(yield* Queue.take(observed)).toEqual(event);
-      }
-      const events: ServerConfigStreamEventType[] = [
-        SOURCE_EVENT,
-        { version: 1, type: "usageLimitSourcesUpdated", payload: { sources: [] } },
-        SOURCE_EVENT,
-      ];
-      for (const event of events) {
-        yield* publishConfigEvents(socket, [event]);
-        expect(yield* Queue.take(observed)).toEqual(event);
-        const started = yield* Deferred.make<void>();
-        const replay = yield* session.subscribeServerConfig(options).pipe(
-          Stream.tap(() => Deferred.succeed(started, undefined)),
-          Stream.takeUntil((item) => item.type === "keybindingsUpdated"),
-          Stream.runCollect,
-          Effect.forkChild,
-        );
-        yield* Deferred.await(started);
-        const marker: ServerConfigStreamEventType = {
-          version: 1,
-          type: "keybindingsUpdated",
-          payload: { keybindings: [], issues: [] },
-        };
-        yield* publishConfigEvents(socket, [marker]);
-        expect(yield* Queue.take(observed)).toEqual(marker);
-        const replayed = Array.from(yield* Fiber.join(replay));
-        expect(replayed.slice(1)).toEqual([...themes, event, marker]);
-        let projection = applyServerConfigProjection(Option.none(), {
-          version: 1,
-          type: "snapshot",
-          config: SOURCE_SERVER_CONFIG,
-        });
-        projection = applyServerConfigProjection(projection, SOURCE_EVENT);
-        for (const item of replayed) projection = applyServerConfigProjection(projection, item);
-        expect(Option.getOrThrow(projection).config.usageLimitSources).toEqual(
-          event.type === "usageLimitSourcesUpdated" && event.payload.sources.length > 0
-            ? event.payload.sources
-            : undefined,
-        );
-      }
-      expect(socket.sent.map((message) => decodeJson(message)).filter(isRpcRequest)).toHaveLength(
-        1,
-      );
-    }),
-  );
-
   it.effect("closes the session when the server interrupts the config stream", () =>
     Effect.gen(function* () {
       const { factory, sockets } = yield* makeFactory();
@@ -878,7 +786,7 @@ describe("RpcSessionFactory", () => {
       expect(error).toMatchObject({
         reason: "configuration",
         message:
-          "This address now runs a different T3 Code install (environment-2, not environment-1). Remove this connection and add it again.",
+          "This address now runs a different T4 Code install (environment-2, not environment-1). Remove this connection and add it again.",
       });
       expect((yield* Fiber.join(configFiber))._tag).toBe("RpcClientError");
       expect((yield* Fiber.join(customConfigFiber))._tag).toBe("RpcClientError");
@@ -1813,32 +1721,21 @@ describe("RpcSessionFactory", () => {
   );
 
   it.effect(
-    "requests checkStampDeltas and replays checkStampsUpdated into late snapshots and usageLimitSources",
+    "requests checkStampDeltas and replays checkStampsUpdated into late snapshots",
     () =>
       Effect.gen(function* () {
         const { factory, sockets } = yield* makeFactory({
-          usageLimitSources: true,
           providerStatusDeltas: true,
         });
         const session = yield* factory.connect(PREPARED);
         const readyFiber = yield* Effect.forkChild(session.ready);
         const socket = yield* awaitSocket(sockets);
         socket.open();
-        const initialProvider = {
-          ...PROVIDER,
-          usageLimits: {
-            checkedAt: "2026-04-10T00:00:00.000Z",
-            windows: [
-              { id: "session", kind: "session" as const, label: "Session", usedPercent: 10 },
-            ],
-          },
-        };
         const initialConfig = encodeServerConfig({
-          ...SOURCE_SERVER_CONFIG,
-          providers: [initialProvider],
+          ...THEME_SERVER_CONFIG,
+          providers: [PROVIDER],
         });
         yield* completeInitialConfig(socket, initialConfig, {
-          usageLimitSources: true,
           providerStatusDeltas: true,
           workspaceSnapshotsOnDemand: true,
           discoveryDeltas: true,
@@ -1846,30 +1743,6 @@ describe("RpcSessionFactory", () => {
         });
         yield* Fiber.join(readyFiber);
 
-        const initialSources: ServerConfigStreamEventType = {
-          version: 1,
-          type: "usageLimitSourcesUpdated",
-          payload: {
-            sources: [
-              {
-                id: UsageLimitSourceId.make("proxy"),
-                kind: "cliproxy",
-                label: "Proxy",
-                checkedAt: "2026-04-10T00:00:00.000Z",
-                accounts: [
-                  {
-                    id: "acc-1",
-                    driver: PROVIDER.driver,
-                    usageLimits: {
-                      checkedAt: "2026-04-10T00:00:00.000Z",
-                      windows: [{ id: "weekly", kind: "weekly", label: "Weekly", usedPercent: 25 }],
-                    },
-                  },
-                ],
-              },
-            ],
-          },
-        };
         const stampEvent: ServerConfigStreamEventType = {
           version: 1,
           type: "checkStampsUpdated",
@@ -1878,14 +1751,6 @@ describe("RpcSessionFactory", () => {
               {
                 instanceId: PROVIDER.instanceId,
                 checkedAt: "2026-04-10T00:05:00.000Z",
-                usageLimitsCheckedAt: "2026-04-10T00:05:00.000Z",
-              },
-            ],
-            usageLimitSources: [
-              {
-                id: UsageLimitSourceId.make("proxy"),
-                checkedAt: "2026-04-10T00:05:00.000Z",
-                accounts: [{ index: 0, id: "acc-1", checkedAt: "2026-04-10T00:05:00.000Z" }],
               },
             ],
           },
@@ -1894,28 +1759,26 @@ describe("RpcSessionFactory", () => {
         const started = yield* Deferred.make<void>();
         const liveEvents = yield* session
           .subscribeServerConfig({
-            usageLimitSources: true,
             providerStatusDeltas: true,
           })
           .pipe(
             Stream.tap(() => Deferred.succeed(started, undefined)),
-            Stream.take(3),
+            Stream.take(2),
             Stream.runCollect,
             Effect.forkChild,
           );
         yield* Deferred.await(started);
 
-        yield* publishConfigEvents(socket, [initialSources, stampEvent]);
+        yield* publishConfigEvents(socket, [stampEvent]);
         const collected = Array.from(yield* Fiber.join(liveEvents));
-        expect(collected[2]).toEqual(stampEvent);
+        expect(collected[1]).toEqual(stampEvent);
 
         const replayed = Array.from(
           yield* session
             .subscribeServerConfig({
-              usageLimitSources: true,
               providerStatusDeltas: true,
             })
-            .pipe(Stream.take(2), Stream.runCollect),
+            .pipe(Stream.take(1), Stream.runCollect),
         );
         expect(replayed[0]).toMatchObject({
           type: "snapshot",
@@ -1924,24 +1787,6 @@ describe("RpcSessionFactory", () => {
               {
                 instanceId: "codex",
                 checkedAt: "2026-04-10T00:05:00.000Z",
-                usageLimits: { checkedAt: "2026-04-10T00:05:00.000Z" },
-              },
-            ],
-          },
-        });
-        expect(replayed[1]).toMatchObject({
-          type: "usageLimitSourcesUpdated",
-          payload: {
-            sources: [
-              {
-                id: "proxy",
-                checkedAt: "2026-04-10T00:05:00.000Z",
-                accounts: [
-                  {
-                    id: "acc-1",
-                    usageLimits: { checkedAt: "2026-04-10T00:05:00.000Z" },
-                  },
-                ],
               },
             ],
           },
@@ -1953,16 +1798,15 @@ describe("RpcSessionFactory", () => {
     "preserves explicit false opt-outs for discoveryDeltas and checkStampDeltas and replays legacy events",
     () =>
       Effect.gen(function* () {
-        const { factory, sockets } = yield* makeFactory({ usageLimitSources: true });
+        const { factory, sockets } = yield* makeFactory({});
         const session = yield* factory.connect(PREPARED);
         const readyFiber = yield* Effect.forkChild(session.ready);
         const socket = yield* awaitSocket(sockets);
         socket.open();
         yield* completeInitialConfig(
           socket,
-          encodeServerConfig({ ...SOURCE_SERVER_CONFIG, providers: [PROVIDER] }),
+          encodeServerConfig({ ...THEME_SERVER_CONFIG, providers: [PROVIDER] }),
           {
-            usageLimitSources: true,
             workspaceSnapshotsOnDemand: true,
             discoveryDeltas: true,
             checkStampDeltas: true,
@@ -2017,28 +1861,13 @@ describe("RpcSessionFactory", () => {
           expect(Array.from(yield* Fiber.join(subscriber))).toHaveLength(1);
         }
 
-        // Legacy full snapshot, providerStatuses, and usageLimitSourcesUpdated events still replay cleanly.
+        // Legacy full snapshot and providerStatuses events still replay cleanly.
         const updatedProvider = { ...PROVIDER, checkedAt: "2026-04-10T00:05:00.000Z" };
-        const updatedSourceEvent: ServerConfigStreamEventType = {
-          version: 1,
-          type: "usageLimitSourcesUpdated",
-          payload: {
-            sources: [
-              {
-                id: UsageLimitSourceId.make("proxy"),
-                kind: "cliproxy",
-                label: "Proxy",
-                checkedAt: "2026-04-10T00:05:00.000Z",
-                accounts: [],
-              },
-            ],
-          },
-        };
         const legacySnapshot: ServerConfigStreamEventType = {
           version: 1,
           type: "snapshot",
           config: {
-            ...SOURCE_SERVER_CONFIG,
+            ...THEME_SERVER_CONFIG,
             providers: [PROVIDER],
             availableEditors: ["zed"],
           },
@@ -2046,7 +1875,7 @@ describe("RpcSessionFactory", () => {
         const started = yield* Deferred.make<void>();
         const liveEvents = yield* session.subscribeServerConfig().pipe(
           Stream.tap(() => Deferred.succeed(started, undefined)),
-          Stream.take(4),
+          Stream.take(3),
           Stream.runCollect,
           Effect.forkChild,
         );
@@ -2055,17 +1884,15 @@ describe("RpcSessionFactory", () => {
         yield* publishConfigEvents(socket, [
           legacySnapshot,
           { version: 1, type: "providerStatuses", payload: { providers: [updatedProvider] } },
-          updatedSourceEvent,
         ]);
         expect(Array.from(yield* Fiber.join(liveEvents)).map((event) => event.type)).toEqual([
           "snapshot",
           "snapshot",
           "providerStatuses",
-          "usageLimitSourcesUpdated",
         ]);
 
         const replayed = Array.from(
-          yield* session.subscribeServerConfig().pipe(Stream.take(2), Stream.runCollect),
+          yield* session.subscribeServerConfig().pipe(Stream.take(1), Stream.runCollect),
         );
         expect(replayed[0]).toMatchObject({
           type: "snapshot",
@@ -2074,7 +1901,6 @@ describe("RpcSessionFactory", () => {
             providers: [{ instanceId: "codex", checkedAt: "2026-04-10T00:05:00.000Z" }],
           },
         });
-        expect(replayed[1]).toEqual(updatedSourceEvent);
       }),
   );
 
@@ -2106,7 +1932,7 @@ describe("RpcSessionFactory", () => {
               {
                 version: 1,
                 type: "snapshot",
-                config: encodeServerConfig({ ...SOURCE_SERVER_CONFIG, providers: [] }),
+                config: encodeServerConfig({ ...THEME_SERVER_CONFIG, providers: [] }),
               },
             ],
           }),
@@ -2198,7 +2024,7 @@ describe("RpcSessionFactory", () => {
               {
                 version: 1,
                 type: "snapshot",
-                config: encodeServerConfig({ ...SOURCE_SERVER_CONFIG, providers: [PROVIDER] }),
+                config: encodeServerConfig({ ...THEME_SERVER_CONFIG, providers: [PROVIDER] }),
               },
             ],
           }),

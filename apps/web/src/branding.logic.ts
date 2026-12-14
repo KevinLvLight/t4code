@@ -1,5 +1,13 @@
 const NIGHTLY_SERVER_VERSION_PATTERN = /^[^-+]+-(?:nightly|preview)\.\d{8}\.\d+$/;
 
+export function resolveCustomAppBaseName(
+  customAppName: string | null | undefined,
+  fallbackBaseName: string,
+): string {
+  const trimmed = customAppName?.trim();
+  return trimmed && trimmed.length > 0 ? trimmed : fallbackBaseName;
+}
+
 export function formatAppDisplayName(input: {
   readonly baseName: string;
   readonly stageLabel: string;

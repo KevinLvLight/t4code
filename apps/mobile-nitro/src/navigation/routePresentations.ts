@@ -43,9 +43,8 @@ const presentations: Partial<Record<keyof TabStackRoutes | keyof SettingsRoutes,
   GitConfirm: { presentation: "formSheet", sheetDetents: [0.55, 0.7] },
   ConnectOnboarding: sheet(0.6),
   McpApp: modal,
-  // apps/mobile's immersive full-width routes: the browser and device viewers draw their own bar.
+  // apps/mobile's immersive full-width routes: the browser viewer draws its own bar.
   ThreadBrowserPreview: modal,
-  ThreadDevicePreview: modal,
   ThreadLocalPreview: modal,
   // apps/mobile previews images in QuickLook, a full-screen modal.
   ImagePreview: modal,

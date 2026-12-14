@@ -399,6 +399,21 @@ export function ViewedImagesTimelineRow({
   );
 }
 
+const fallbackCollapsedEntries = new WeakMap<
+  import("./timelineRowContext").WorkGroupViewState,
+  Set<string>
+>();
+
+function getCollapsedEntries(viewState: import("./timelineRowContext").WorkGroupViewState): Set<string> {
+  if (viewState.collapsedEntries) return viewState.collapsedEntries;
+  let set = fallbackCollapsedEntries.get(viewState);
+  if (!set) {
+    set = new Set();
+    fallbackCollapsedEntries.set(viewState, set);
+  }
+  return set;
+}
+
 function WorkEntryLogRow(props: WorkEntryRowProps) {
   const { workEntry, workspaceRoot, displayLabel, groupAnchorKey } = props;
   const ctx = use(TimelineRowCtx);
@@ -421,20 +436,38 @@ function WorkEntryLogRow(props: WorkEntryRowProps) {
       ? notificationChildThreadId(workEntry.projectedItem.item.source)
       : undefined;
   const groupView = use(WorkGroupViewCtx);
-  const expandedEntries =
-    groupView?.state.expandedEntries ?? ctx.workGroupViewState.expandedEntries;
-  const [expanded, setExpanded] = useState(() => expandedEntries.has(workEntry.id));
+  const viewState = groupView?.state ?? ctx.workGroupViewState;
+  const expandedEntries = viewState.expandedEntries;
+  const collapsedEntries = getCollapsedEntries(viewState);
+  const [, setToggleRevision] = useState(0);
+  const isReasoning = workEntry.itemType === "reasoning";
+  const hasReasoningDetail =
+    isReasoning &&
+    Boolean(
+      workEntry.detail?.trim() ||
+      (workEntry.projectedItem?.item.type === "reasoning" &&
+        workEntry.projectedItem.item.textOmitted === true),
+    );
+  const expanded = expandedEntries.has(workEntry.id)
+    ? true
+    : collapsedEntries.has(workEntry.id)
+      ? false
+      : ctx.autoExpandThinking === true && hasReasoningDetail;
   const syncLayout = useSyncLayout();
   const toggleExpanded = () => {
     const next = !expanded;
     if (groupView) groupView.onToggleEntry();
     else if (groupAnchorKey !== undefined) ctx.onToggleWorkEntry(groupAnchorKey);
-    if (next) expandedEntries.add(workEntry.id);
-    else expandedEntries.delete(workEntry.id);
-    setExpanded(next);
+    if (next) {
+      expandedEntries.add(workEntry.id);
+      collapsedEntries.delete(workEntry.id);
+    } else {
+      expandedEntries.delete(workEntry.id);
+      collapsedEntries.add(workEntry.id);
+    }
+    setToggleRevision((n) => n + 1);
     syncLayout();
   };
-  const isReasoning = workEntry.itemType === "reasoning";
   const questionHeading = workEntry.questionAnswer
     ? getQuestionTextPreview(workEntry.questionAnswer)
     : "";

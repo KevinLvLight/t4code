@@ -174,7 +174,6 @@ const normalizeServerSettings = (
 
 export interface SettingsClient {
   readonly secretReferences: boolean;
-  readonly httpUsageLimitSources?: boolean;
 }
 
 export function redactServerSettingsForClient(
@@ -196,14 +195,6 @@ export function redactServerSettingsForClient(
     ...shaped,
     observability: mapObservabilityUrls(shaped.observability, redactConfiguredUrl),
     secretProviders: withoutUnknownSecretProviderConfigs(shaped),
-    // Older clients decode only "cliproxy" sources and reject the whole settings payload otherwise.
-    usageLimitSources: client.httpUsageLimitSources
-      ? shaped.usageLimitSources
-      : Object.fromEntries(
-          Object.entries(shaped.usageLimitSources).filter(
-            ([, source]) => source.kind === "cliproxy",
-          ),
-        ),
   });
 }
 
@@ -650,7 +641,6 @@ function decodeSettingsFile(
         {
           ...managed.defaults,
           continueThreadsAfterServerUpdate: false,
-          usageHistoryRetentionDays: "unlimited",
           requireConnectDeviceApproval: true,
           enablePreviewTunnel: false,
           enableAgentBrowserAccess: false,
@@ -703,42 +693,22 @@ function migrateLegacySourceControlSettings(
   return { settings: { ...settings, sourceControlHosts }, secretMoves };
 }
 
-const HISTORY_RESTORED_DRIVERS: ReadonlySet<ProviderDriverKind> = new Set(
-  ["cursor", "opencode"].map((driver) => ProviderDriverKind.make(driver)),
-);
+const SUPPORTED_LEGACY_DRIVERS = new Set<string>(["codex", "claudeAgent", "pi"]);
 
 function migrateLegacyProviderSettings(
   settings: ServerSettings,
   legacyProviders: Readonly<Record<string, unknown>>,
-  providerHistory: ReadonlyArray<{
+  _providerHistory: ReadonlyArray<{
     readonly providerName: string;
     readonly providerInstanceId: string | null;
   }>,
 ): ServerSettings {
-  const usedProviders = new Set<string>(providerHistory.map(({ providerName }) => providerName));
-  const usedProviderInstances = new Set<string>(
-    providerHistory.map(
-      ({ providerName, providerInstanceId }) => providerInstanceId ?? providerName,
-    ),
-  );
+  const providerInstances: Record<ProviderInstanceId, ProviderInstanceConfig> = {
+    ...(settings.providerInstances as Record<ProviderInstanceId, ProviderInstanceConfig>),
+  };
 
-  const providerInstances: Record<ProviderInstanceId, ProviderInstanceConfig> = {};
-  for (const [instanceId, instance] of Object.entries(settings.providerInstances) as Array<
-    [ProviderInstanceId, ProviderInstanceConfig]
-  >) {
-    providerInstances[instanceId] =
-      instance.enabled === undefined &&
-      HISTORY_RESTORED_DRIVERS.has(instance.driver) &&
-      usedProviderInstances.has(instanceId)
-        ? { ...instance, enabled: true }
-        : instance;
-  }
-
-  const legacyEntries = new Map(Object.entries(legacyProviders));
-  for (const driver of HISTORY_RESTORED_DRIVERS) {
-    if (!legacyEntries.has(driver)) legacyEntries.set(driver, {});
-  }
-  for (const [kind, blob] of legacyEntries) {
+  for (const [kind, blob] of Object.entries(legacyProviders)) {
+    if (!SUPPORTED_LEGACY_DRIVERS.has(kind)) continue;
     if (!isProviderDriverKind(kind) || blob === null || typeof blob !== "object") continue;
     if (Array.isArray(blob)) continue;
     const driver = kind;
@@ -757,10 +727,7 @@ function migrateLegacyProviderSettings(
       continue;
     }
 
-    const explicitEnabled = typeof rawEnabled === "boolean" ? rawEnabled : undefined;
-    const enabled =
-      explicitEnabled ??
-      (HISTORY_RESTORED_DRIVERS.has(driver) && usedProviders.has(driver) ? true : undefined);
+    const enabled = typeof rawEnabled === "boolean" ? rawEnabled : undefined;
     const driverDefault = resolveProviderInstanceEnabled({ driver, config: {} });
     if (Object.keys(config).length === 0 && (enabled === undefined || enabled === driverDefault)) {
       continue;

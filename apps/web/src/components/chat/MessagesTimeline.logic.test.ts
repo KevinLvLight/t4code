@@ -3825,3 +3825,129 @@ describe("deferredTurn anchors under toolCallVisibility", () => {
     },
   );
 });
+
+describe("autoExpandThinking", () => {
+  const run1 = RunId.make("run-auto-expand-thinking");
+  const reasoningEntry = (toolLifecycleStatus: "inProgress" | "completed"): TimelineEntry => ({
+    id: "work-reasoning-1",
+    kind: "work",
+    createdAt: "2026-10-09T10:00:01.000Z",
+    entry: {
+      id: "work-reasoning-1",
+      createdAt: "2026-10-09T10:00:01.000Z",
+      label: toolLifecycleStatus === "inProgress" ? "Thinking" : "Thought",
+      detail: "Checking the implementation plan before editing.",
+      tone: "thinking",
+      itemType: "reasoning",
+      toolLifecycleStatus,
+      runId: run1,
+    },
+  });
+
+  it("auto-expands live and settled work groups containing reasoning when enabled and respects manual collapse", () => {
+    const liveDefault = deriveMessagesTimelineRows({
+      timelineEntries: [reasoningEntry("inProgress")],
+      latestRun: {
+        runId: run1,
+        status: "running",
+        startedAt: "2026-10-09T10:00:00.000Z",
+        completedAt: null,
+      },
+      runningRunId: run1,
+      isWorking: true,
+      turnDiffSummaries: [],
+      supportsConversationRollback: false,
+      autoExpandThinking: false,
+    });
+    const liveDefaultRow = liveDefault.find((row) => row.kind === "work-live");
+    expect(liveDefaultRow?.kind === "work-live" ? liveDefaultRow.expanded : null).toBe(false);
+
+    const liveExpanded = deriveMessagesTimelineRows({
+      timelineEntries: [reasoningEntry("inProgress")],
+      latestRun: {
+        runId: run1,
+        status: "running",
+        startedAt: "2026-10-09T10:00:00.000Z",
+        completedAt: null,
+      },
+      runningRunId: run1,
+      isWorking: true,
+      turnDiffSummaries: [],
+      supportsConversationRollback: false,
+      autoExpandThinking: true,
+    });
+    const liveExpandedRow = liveExpanded.find((row) => row.kind === "work-live");
+    expect(liveExpandedRow?.kind === "work-live" ? liveExpandedRow.expanded : null).toBe(true);
+    expect(liveExpanded.some((row) => row.kind === "work" && row.isExpandedToolGroup)).toBe(true);
+
+    const toolEntry: TimelineEntry = {
+      id: "work-tool-1",
+      kind: "work",
+      createdAt: "2026-10-09T10:00:02.000Z",
+      entry: {
+        id: "work-tool-1",
+        createdAt: "2026-10-09T10:00:02.000Z",
+        label: "Ran ls",
+        tone: "tool",
+        itemType: "command_execution",
+        command: "ls",
+        toolLifecycleStatus: "completed",
+        runId: run1,
+      },
+    };
+    const assistantReply: TimelineEntry = {
+      id: "msg-assistant-1",
+      kind: "message",
+      createdAt: "2026-10-09T10:00:04.000Z",
+      message: {
+        id: MessageId.make("msg-assistant-1"),
+        role: "assistant",
+        text: "Done.",
+        createdAt: "2026-10-09T10:00:04.000Z",
+        updatedAt: "2026-10-09T10:00:04.000Z",
+        streaming: false,
+        runId: run1,
+      },
+    };
+    const settledExpanded = deriveMessagesTimelineRows({
+      timelineEntries: [reasoningEntry("completed"), toolEntry, assistantReply],
+      latestRun: {
+        runId: run1,
+        status: "completed",
+        startedAt: "2026-10-09T10:00:00.000Z",
+        completedAt: "2026-10-09T10:00:05.000Z",
+      },
+      expandedRunIds: new Set([run1]),
+      isWorking: false,
+      turnDiffSummaries: [],
+      supportsConversationRollback: false,
+      autoExpandThinking: true,
+    });
+    const settledExpandedToggle = settledExpanded.find((row) => row.kind === "work-toggle");
+    expect(
+      settledExpandedToggle?.kind === "work-toggle" ? settledExpandedToggle.expanded : null,
+    ).toBe(true);
+
+    const settledCollapsed = deriveMessagesTimelineRows({
+      timelineEntries: [reasoningEntry("completed"), toolEntry, assistantReply],
+      latestRun: {
+        runId: run1,
+        status: "completed",
+        startedAt: "2026-10-09T10:00:00.000Z",
+        completedAt: "2026-10-09T10:00:05.000Z",
+      },
+      expandedRunIds: new Set([run1]),
+      isWorking: false,
+      turnDiffSummaries: [],
+      supportsConversationRollback: false,
+      autoExpandThinking: true,
+      collapsedWorkGroupIds: new Set(["work-group:work-reasoning-1"]),
+    });
+    const settledToggle = settledCollapsed.find((row) => row.kind === "work-toggle");
+    expect(settledToggle?.kind === "work-toggle" ? settledToggle.expanded : null).toBe(false);
+    expect(settledCollapsed.some((row) => row.kind === "work" && row.isExpandedToolGroup)).toBe(
+      false,
+    );
+  });
+});
+

@@ -1,26 +1,16 @@
 import {
-  AntigravitySettings,
   ClaudeSettings,
   CloudSpeechCredentials,
   CodexSettings,
-  EasDeviceHostConfig,
   type ProviderInstanceConfig,
   type ProviderInstanceId,
   type ServerSettings,
   type SettingsSecretValue,
-  SimlockDeviceHostConfig,
   TextGeneratorConfig,
-  UsageLimitSourceConfig,
-  type UsageLimitSourceId,
   isSecretReference,
   secretSettingsFields,
 } from "@t3tools/contracts";
 import * as Predicate from "effect/Predicate";
-import { acpRegistryClient } from "@t3tools/provider-acp-registry/client";
-import { cursorClient } from "@t3tools/provider-cursor/client";
-import { kiroClient } from "@t3tools/provider-kiro/client";
-import { museClient } from "@t3tools/provider-muse/client";
-import { openCodeClient } from "@t3tools/provider-opencode/client";
 import { piClient } from "@t3tools/provider-pi/client";
 import {
   readSecretFieldValues,
@@ -34,17 +24,13 @@ export const SECRET_REDACTED = "\u2022\u2022\u2022\u2022\u2022\u2022";
 const providerSecretFields = new Map([
   ["codex", secretSettingsFields(CodexSettings)],
   ["claudeAgent", secretSettingsFields(ClaudeSettings)],
-  ["antigravity", secretSettingsFields(AntigravitySettings)],
-  ...[cursorClient, kiroClient, museClient, openCodeClient, piClient, acpRegistryClient].map(
+  ...[piClient].map(
     (definition) =>
       [definition.driverKind, secretSettingsFields(definition.settingsSchema)] as const,
   ),
 ]);
-const usageLimitSecretFields = secretSettingsFields(UsageLimitSourceConfig);
 const textGeneratorSecretFields = secretSettingsFields(TextGeneratorConfig);
 const voiceSecretFields = secretSettingsFields(CloudSpeechCredentials);
-const easDeviceHostSecretFields = secretSettingsFields(EasDeviceHostConfig);
-const simlockDeviceHostSecretFields = secretSettingsFields(SimlockDeviceHostConfig);
 const encode = (value: string) => Buffer.from(value, "utf8").toString("base64url");
 
 export interface SettingsSecret {
@@ -190,21 +176,6 @@ function mapSecretFieldGroups(
     ]),
   ) as ServerSettings["sourceControlHosts"];
 
-  const usageLimitSources = Object.fromEntries(
-    Object.entries(settings.usageLimitSources).map(([id, source]) => [
-      id,
-      mapFields(
-        source,
-        usageLimitSecretFields,
-        (field, serverHost) =>
-          `usage-limit-source-${encode(id)}` +
-          (field === "managementKey" && serverHost === null
-            ? ""
-            : `-${encode(field)}${serverHost === null ? "" : `-${encode(serverHost)}`}`),
-      ),
-    ]),
-  ) as ServerSettings["usageLimitSources"];
-
   const textGenerators = Object.fromEntries(
     Object.entries(settings.textGenerators).map(([id, generator]) => [
       id,
@@ -218,29 +189,6 @@ function mapSecretFieldGroups(
     ]),
   ) as ServerSettings["textGenerators"];
 
-  const easDeviceHosts = settings.easDeviceHosts.map(
-    (host) =>
-      mapFields(
-        host,
-        easDeviceHostSecretFields,
-        (field, serverHost) =>
-          `device-host-${encode(host.id)}-${encode(field)}` +
-          (serverHost === null ? "" : `-${encode(serverHost)}`),
-      ) as EasDeviceHostConfig,
-  );
-
-  // Its own prefix: an Expo and a Simlock host may share an id.
-  const simlockDeviceHosts = settings.simlockDeviceHosts.map(
-    (host) =>
-      mapFields(
-        host,
-        simlockDeviceHostSecretFields,
-        (field, serverHost) =>
-          `simlock-device-host-${encode(host.id)}-${encode(field)}` +
-          (serverHost === null ? "" : `-${encode(serverHost)}`),
-      ) as SimlockDeviceHostConfig,
-  );
-
   return {
     ...settings,
     cloudSpeechCredentials: mapFields(
@@ -250,10 +198,7 @@ function mapSecretFieldGroups(
     ) as ServerSettings["cloudSpeechCredentials"],
     providerInstances,
     sourceControlHosts,
-    usageLimitSources,
     textGenerators,
-    easDeviceHosts,
-    simlockDeviceHosts,
   };
 }
 
@@ -296,9 +241,7 @@ const destination = (url: unknown) => {
 };
 
 /** Per provider driver, the config field holding a secret and the one naming where it is sent. */
-const providerSecretDestinations = new Map<string, readonly [secret: string, url: string]>([
-  [openCodeClient.driverKind, ["serverPassword", "serverUrl"]],
-]);
+const providerSecretDestinations = new Map<string, readonly [secret: string, url: string]>();
 
 /**
  * `next` with a kept secret cleared when the address it is sent to changed: a saved secret goes
@@ -328,7 +271,6 @@ export function withoutRedirectedSecrets(
       ? { ...entry, [secret]: "" }
       : entry;
   };
-  const simlockHosts = new Map(current.simlockDeviceHosts.map((host) => [host.id, host]));
   return {
     ...next,
     providerInstances: Object.fromEntries(
@@ -346,25 +288,11 @@ export function withoutRedirectedSecrets(
         ];
       }),
     ) as ServerSettings["providerInstances"],
-    usageLimitSources: Object.fromEntries(
-      Object.entries(next.usageLimitSources).map(([id, source]) => [
-        id,
-        rebound(
-          source,
-          current.usageLimitSources[id as UsageLimitSourceId],
-          "managementKey",
-          "url",
-        ),
-      ]),
-    ) as ServerSettings["usageLimitSources"],
     textGenerators: Object.fromEntries(
       Object.entries(next.textGenerators).map(([id, generator]) => [
         id,
         rebound(generator, current.textGenerators[id as ProviderInstanceId], "apiKey", "baseUrl"),
       ]),
     ) as ServerSettings["textGenerators"],
-    simlockDeviceHosts: next.simlockDeviceHosts.map((host) =>
-      rebound(host, simlockHosts.get(host.id), "agentToken", "gatewayUrl"),
-    ),
   };
 }

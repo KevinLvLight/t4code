@@ -5,6 +5,7 @@ import type { BROWSER_IMPORT_FAILURE_COPY, BrowserImportSource } from "@t3tools/
 import { ArrowDownIcon, ArrowRightIcon, CheckIcon, HardDriveIcon } from "lucide-react";
 import { useRef, useState } from "react";
 import { msg, T, useGT, useMessages, Var, plural, part } from "gt-react";
+import { useAppBaseName } from "../../hooks/useAppBranding";
 import type { MessageResolver } from "~/i18n/messages";
 
 import { cn, randomUUID } from "~/lib/utils";
@@ -266,6 +267,7 @@ function FullDiskAccessStep({
   readonly stillRequired: boolean;
 }) {
   const gt = useGT();
+  const appName = useAppBaseName();
   const [opening, setOpening] = useState(false);
   const [openingError, setOpeningError] = useState<string | null>(null);
   const permission = usePermissionStatus(async () => ({ fullDiskAccess: await onCheck() }), {
@@ -285,12 +287,13 @@ function FullDiskAccessStep({
       <DialogHeader>
         <DialogTitle>
           <T>
-            Let T3 Code read <Var>{source.name}</Var>&rsquo;s cookies
+            Let <Var>{appName}</Var> read <Var>{source.name}</Var>&rsquo;s cookies
           </T>
         </DialogTitle>
         <DialogDescription>
           <T>
-            To import cookies from <Var>{source.name}</Var>, T3 Code needs Full Disk Access. Turn it
+            To import cookies from <Var>{source.name}</Var>, <Var>{appName}</Var> needs Full Disk
+            Access. Turn it
             on in System Settings, then come back to finish the import. You can revoke it again once
             the import is done.
           </T>
@@ -323,8 +326,8 @@ function FullDiskAccessStep({
         {!permission.isReady(["fullDiskAccess"]) ? (
           <p className="mt-3 text-xs text-muted-foreground">
             {stillRequired
-              ? gt`Access is still required. Quit and reopen T3 Code if you just allowed it, then retry the import.`
-              : gt`If access doesn't update after you allow it, quit and reopen T3 Code, then retry the import.`}
+              ? gt`Access is still required. Quit and reopen ${{ appName }} if you just allowed it, then retry the import.`
+              : gt`If access doesn't update after you allow it, quit and reopen ${{ appName }}, then retry the import.`}
           </p>
         ) : null}
       </DialogPanel>

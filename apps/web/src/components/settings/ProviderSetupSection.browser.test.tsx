@@ -80,11 +80,11 @@ vi.mock(import("../../localApi"), async (original) => ({
 
 import { ProviderSetupSection } from "./ProviderSetupSection";
 
-const environmentId = EnvironmentId.make("remote-google");
-const instanceId = ProviderInstanceId.make("antigravity_work");
+const environmentId = EnvironmentId.make("remote-device");
+const instanceId = ProviderInstanceId.make("claudeAgent_work");
 const provider: ServerProvider = {
   instanceId,
-  driver: ProviderDriverKind.make("antigravity"),
+  driver: ProviderDriverKind.make("claudeAgent"),
   installed: true,
   enabled: true,
   version: "test-version",
@@ -120,14 +120,14 @@ function section(options: SectionOptions = {}) {
   return (
     <ProviderSetupSection
       environmentId={environmentId}
-      environmentLabel="Remote Google device"
+      environmentLabel="Remote device"
       instanceId={instanceId}
       provider={options.provider ?? provider}
       binaryPath={options.binaryPath}
       enabled={options.enabled ?? true}
       readOnly={options.readOnly ?? false}
       onEnable={vi.fn()}
-      displayName="Antigravity"
+      displayName="Claude Code"
       managedRuntime
     />
   );
@@ -158,7 +158,7 @@ function resetSetup() {
   vi.clearAllMocks();
   setup.auth = authState();
   setup.installation = {
-    driver: ProviderDriverKind.make("antigravity"),
+    driver: ProviderDriverKind.make("claudeAgent"),
     operationId: null,
     phase: "idle",
     downloadedBytes: 0,

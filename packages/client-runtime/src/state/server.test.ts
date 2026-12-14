@@ -2,15 +2,12 @@ import {
   EnvironmentId,
   ServerSelfUpdateError,
   ProviderInstanceId,
-  UsageDay,
   type ServerConfig,
   type ServerConfigStreamEvent,
   type ServerLifecycleLegacyThreadMigrationPayload,
   type ServerLifecycleStreamEvent,
   type ServerLifecycleWelcomePayload,
   type ServerSelfUpdateOutcome,
-  type UsageSummary,
-  type UsageSummaryInput,
   WS_METHODS,
 } from "@t3tools/contracts";
 import { describe, expect, it } from "@effect/vitest";
@@ -51,7 +48,6 @@ import {
   createServerEnvironmentAtoms,
   diagnosticsHistorySinceTimestamp,
   type FetchedMachineCatalog,
-  hydrateUsageSummary,
   makeEnvironmentServerWelcomeState,
   makeEnvironmentServerConfigState,
   mergeIncrementalDiagnosticsBuckets,
@@ -412,7 +408,7 @@ const makeConfigPersistenceHarness = Effect.fn("test.makeConfigPersistenceHarnes
     clear: () => Effect.void,
   });
   const state = yield* makeEnvironmentServerConfigState(
-    { environmentThemes: true, usageLimitSources: true },
+    { environmentThemes: true },
     machineCatalogs,
   ).pipe(
     Effect.provideService(EnvironmentSupervisor.EnvironmentSupervisor, supervisor),
@@ -797,11 +793,11 @@ describe("server state projection", () => {
       ]),
     ).toBe(fetched);
 
-    // Health checks and usage updates leave the snapshot in place.
+    // Health checks leave the snapshot in place.
     expect(
       withFetchedWorkspaceSnapshots(
         configWith(true, [
-          { ...provider(claude), checkedAt: "2026-10-25T00:09:00.000Z", usageLimits: {} },
+          { ...provider(claude), checkedAt: "2026-10-25T00:09:00.000Z" },
         ] as unknown as ServerConfig["providers"]),
         fetched,
       ).providers[0]?.workspaceSnapshots,
@@ -1812,274 +1808,6 @@ describe("resource telemetry history", () => {
       },
     );
     expect(merged).toBeNull();
-  });
-});
-
-describe("usage summary revision deduplication", () => {
-  it.effect(
-    "passes ifRevision across provisional, plain, and awaitRefresh reads and hydrates cached buckets",
-    () =>
-      Effect.scoped(
-        Effect.gen(function* () {
-          const requests: UsageSummaryInput[] = [];
-          const bucket = {
-            day: UsageDay.make("2026-08-01"),
-            provider: "claude" as const,
-            model: "claude-fable-5",
-            totals: {
-              uncachedInputTokens: 10,
-              cachedInputTokens: 0,
-              cacheCreationTokens: 0,
-              outputTokens: 5,
-              reasoningTokens: 0,
-            },
-            costUsd: 0.01,
-            cacheSavingsUsd: 0,
-            costSource: "modelPriced" as const,
-            records: 1,
-            unpricedRecords: 0,
-            sessions: 1,
-          };
-          const baseSource = {
-            fingerprint: {
-              hostId: "host-1",
-              provider: "claude" as const,
-              resolvedHomePath: "/home/user/.claude",
-              volumeId: "1:1",
-            },
-            status: "ok" as const,
-            scannedFiles: 1,
-            skippedFiles: 0,
-            malformedRecords: 0,
-            distinctSessions: 1,
-            message: null,
-          };
-          const baseSummary: UsageSummary = {
-            contractVersion: 6,
-            readAt: "2026-08-01T10:00:00.000Z",
-            timeZone: "UTC",
-            sinceDay: UsageDay.make("2026-08-01"),
-            untilDay: UsageDay.make("2026-08-01"),
-            buckets: [bucket],
-            sources: [{ ...baseSource, refreshing: true }],
-            pricing: {
-              status: "fresh",
-              source: "litellm",
-              fetchedAt: "2026-08-01T09:00:00.000Z",
-              knownModels: 1,
-            },
-            scanDurationMs: 12,
-            revision: "rev-1",
-          };
-          const client = {
-            [WS_METHODS.serverRefreshUsageRates]: () => Effect.succeed(baseSummary.pricing),
-            [WS_METHODS.serverGetUsageSummary]: (input: UsageSummaryInput) =>
-              Effect.sync((): UsageSummary => {
-                requests.push(input);
-                if (input.provisional === true) {
-                  return baseSummary;
-                }
-                if (input.awaitRefresh === true) {
-                  return {
-                    ...baseSummary,
-                    readAt: "2026-08-01T10:00:02.000Z",
-                    buckets: [],
-                    sources: [baseSource],
-                    notModified: true,
-                  };
-                }
-                if (requests.length === 2) {
-                  return {
-                    ...baseSummary,
-                    readAt: "2026-08-01T10:00:01.000Z",
-                    buckets: [],
-                    notModified: true,
-                  };
-                }
-                if (requests.length === 4) {
-                  // Warm refresh with changed usage returns new buckets and new revision.
-                  return {
-                    ...baseSummary,
-                    readAt: "2026-08-01T10:05:00.000Z",
-                    buckets: [{ ...bucket, records: 2 }],
-                    sources: [baseSource],
-                    revision: "rev-2",
-                  };
-                }
-                // Forced fresh scan with unchanged buckets still benefits from ifRevision hydration.
-                return {
-                  ...baseSummary,
-                  readAt: "2026-08-01T10:06:00.000Z",
-                  buckets: [],
-                  sources: [baseSource],
-                  revision: "rev-2",
-                  notModified: true,
-                };
-              }),
-          } as unknown as WsRpcProtocolClient;
-          const supervisor = EnvironmentSupervisor.EnvironmentSupervisor.of({
-            target: TARGET,
-            state: yield* SubscriptionRef.make<SupervisorConnectionState>({
-              ...AVAILABLE_CONNECTION_STATE,
-              phase: "connected",
-            }),
-            session: yield* SubscriptionRef.make(Option.some(session(client))),
-            prepared: yield* SubscriptionRef.make(Option.none<PreparedConnection>()),
-            connect: Effect.void,
-            disconnect: Effect.void,
-            retryNow: Effect.void,
-          });
-          const environments = EnvironmentRegistry.EnvironmentRegistry.of({
-            run: (_id, effect) =>
-              Effect.provideService(
-                effect,
-                EnvironmentSupervisor.EnvironmentSupervisor,
-                supervisor,
-              ),
-            followStream: (_id, stream) =>
-              Stream.provideService(
-                stream,
-                EnvironmentSupervisor.EnvironmentSupervisor,
-                supervisor,
-              ),
-          } as EnvironmentRegistry.EnvironmentRegistry["Service"]);
-          const runtime = Atom.runtime(
-            Layer.merge(
-              Layer.succeed(EnvironmentRegistry.EnvironmentRegistry, environments),
-              Layer.succeed(Persistence.EnvironmentCacheStore, {
-                loadServerConfig: () => Effect.succeedNone,
-              } as unknown as Persistence.EnvironmentCacheStore["Service"]),
-            ),
-          );
-          const atoms = createServerEnvironmentAtoms(runtime, {
-            initialConfigValueAtom: () => Atom.make(CONFIG),
-          });
-          const registry = yield* Effect.acquireRelease(Effect.sync(AtomRegistry.make), (value) =>
-            Effect.sync(() => value.dispose()),
-          );
-          const queryInput: UsageSummaryInput = {
-            timeZone: "UTC",
-            sinceDay: UsageDay.make("2026-08-01"),
-            untilDay: UsageDay.make("2026-08-01"),
-          };
-          const query = atoms.usageSummary({
-            environmentId: TARGET.environmentId,
-            input: queryInput,
-          });
-          const unmount = registry.mount(query);
-          const settled = yield* AtomRegistry.getResult(registry, query, {
-            suspendOnWaiting: true,
-          });
-          expect(requests).toEqual([
-            { ...queryInput, provisional: true },
-            { ...queryInput, maxStaleMs: 60_000, ifRevision: "rev-1" },
-            { ...queryInput, awaitRefresh: true, maxStaleMs: 60_000, ifRevision: "rev-1" },
-          ]);
-          expect(settled.revision).toBe("rev-1");
-          expect(settled.notModified).toBeUndefined();
-          expect(settled.buckets).toEqual([bucket]);
-          expect(settled.sources[0]?.refreshing).toBeUndefined();
-
-          registry.refresh(query);
-          const refreshed = yield* AtomRegistry.getResult(registry, query, {
-            suspendOnWaiting: true,
-          });
-          expect(requests[3]).toEqual({
-            ...queryInput,
-            maxStaleMs: 60_000,
-            ifRevision: "rev-1",
-          });
-          expect(refreshed.revision).toBe("rev-2");
-          expect(refreshed.buckets).toEqual([{ ...bucket, records: 2 }]);
-
-          // Explicit refresh via refreshUsageRates omits maxStaleMs while keeping ifRevision hydration.
-          yield* Effect.promise(() =>
-            runAtomCommand(registry, atoms.refreshUsageRates, {
-              environmentId: TARGET.environmentId,
-              input: {},
-            }),
-          );
-          registry.refresh(query);
-          const forced = yield* AtomRegistry.getResult(registry, query, {
-            suspendOnWaiting: true,
-          });
-          expect(requests[4]).toEqual({
-            ...queryInput,
-            ifRevision: "rev-2",
-          });
-          expect(forced.revision).toBe("rev-2");
-          expect(forced.notModified).toBeUndefined();
-          expect(forced.buckets).toEqual([{ ...bucket, records: 2 }]);
-          unmount();
-        }),
-      ),
-  );
-
-  it("hydrateUsageSummary reuses cached buckets only when notModified matches base.revision", () => {
-    const bucket = {
-      day: UsageDay.make("2026-08-01"),
-      provider: "claude" as const,
-      model: "claude-fable-5",
-      totals: {
-        uncachedInputTokens: 10,
-        cachedInputTokens: 0,
-        cacheCreationTokens: 0,
-        outputTokens: 5,
-        reasoningTokens: 0,
-      },
-      costUsd: 0.01,
-      cacheSavingsUsd: 0,
-      costSource: "modelPriced" as const,
-      records: 1,
-      unpricedRecords: 0,
-      sessions: 1,
-    };
-    const base: UsageSummary = {
-      contractVersion: 6,
-      readAt: "2026-08-01T10:00:00.000Z",
-      timeZone: "UTC",
-      sinceDay: UsageDay.make("2026-08-01"),
-      untilDay: UsageDay.make("2026-08-01"),
-      buckets: [bucket],
-      sources: [],
-      pricing: {
-        status: "fresh",
-        source: "litellm",
-        fetchedAt: "2026-08-01T09:00:00.000Z",
-        knownModels: 1,
-      },
-      scanDurationMs: 10,
-      revision: "rev-2",
-    };
-
-    // Matching revision hydrates cached buckets and strips notModified.
-    const matched = hydrateUsageSummary(
-      { ...base, buckets: [], revision: "rev-2", notModified: true },
-      base,
-    );
-    expect(matched.buckets).toEqual([bucket]);
-    expect(matched.notModified).toBeUndefined();
-
-    // Mismatched revision must NOT attach base's buckets from a different revision.
-    const mismatchedReply: UsageSummary = {
-      ...base,
-      buckets: [],
-      revision: "rev-1",
-      notModified: true,
-    };
-    expect(hydrateUsageSummary(mismatchedReply, base)).toBe(mismatchedReply);
-
-    // Null base or missing revision returns the reply unchanged.
-    expect(hydrateUsageSummary(mismatchedReply, null)).toBe(mismatchedReply);
-    const { revision: _ignoredRevision, ...baseWithoutRevision } = base;
-    const missingRevisionReply: UsageSummary = {
-      ...baseWithoutRevision,
-      buckets: [],
-      notModified: true,
-    };
-    expect(hydrateUsageSummary(missingRevisionReply, baseWithoutRevision)).toBe(
-      missingRevisionReply,
-    );
   });
 });
 

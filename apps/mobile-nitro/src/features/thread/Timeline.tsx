@@ -216,8 +216,6 @@ function summarySymbol(kind: ToolGroupSummaryKind): string {
       return "bubble.left";
     case "command":
       return "terminal";
-    case "device":
-      return "iphone";
     case "browser":
     case "search":
       return "globe";

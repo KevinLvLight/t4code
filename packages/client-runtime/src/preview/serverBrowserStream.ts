@@ -1,5 +1,5 @@
 // @effect-diagnostics globalTimers:off globalFetch:off - This browser and WebView transport runs without an Effect runtime.
-import { type DeviceHubAccess, withDeviceHubQuery } from "../device/hubAccess.ts";
+import { type StreamHubAccess, withStreamHubQuery } from "./streamAccess.ts";
 import {
   PREVIEW_STREAM_HOST_SETUP_CLOSE_CODE,
   PREVIEW_STREAM_UNAVAILABLE_CLOSE_CODE,
@@ -130,7 +130,7 @@ const previewStreamUploadUrl = (
   target: Pick<PreviewStreamTarget, "access" | "threadId" | "tabId">,
   chooser: string,
 ): string =>
-  withDeviceHubQuery(
+  withStreamHubQuery(
     `${target.access.httpBase}/upload?${new URLSearchParams({
       threadId: target.threadId,
       tabId: target.tabId,
@@ -157,7 +157,7 @@ export const previewStreamDownloadUrl = (
   target: Pick<PreviewStreamTarget, "access" | "threadId" | "tabId">,
   id: string,
 ): string =>
-  withDeviceHubQuery(
+  withStreamHubQuery(
     `${target.access.httpBase}/download?${new URLSearchParams({
       threadId: target.threadId,
       tabId: target.tabId,
@@ -212,7 +212,7 @@ export const previewStreamModifiers = (event: {
   (event.shiftKey ? 8 : 0);
 
 export interface PreviewStreamTarget {
-  readonly access: DeviceHubAccess;
+  readonly access: StreamHubAccess;
   readonly threadId: string;
   readonly tabId: string;
   /** Viewer backing-store size in device px. The server never sends larger frames. */
@@ -268,7 +268,7 @@ export function createPreviewStreamClient(
     });
     if (target.interactive === false) query.set("interactive", "false");
     if (paused) query.set("paused", "true");
-    return withDeviceHubQuery(`${target.access.wsBase}/ws?${query.toString()}`, target.access);
+    return withStreamHubQuery(`${target.access.wsBase}/ws?${query.toString()}`, target.access);
   };
   let stopped = false;
   let socket: WebSocket | null = null;

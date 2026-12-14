@@ -28,6 +28,7 @@ import { Button } from "../ui/button";
 import { Dialog, DialogHeader, DialogPanel, DialogPopup, DialogTitle } from "../ui/dialog";
 import { ThemeSearchSection } from "./ThemeSearchSection";
 import { msg, T, useGT } from "gt-react";
+import { useAppBaseName } from "../../hooks/useAppBranding";
 import { m } from "../../i18n/messages";
 
 /**
@@ -231,6 +232,7 @@ function ThemeImportBody({
   onClose: () => void;
 }) {
   const gt = useGT();
+  const appName = useAppBaseName();
   const { signal } = session;
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [json, setJson] = useState("");
@@ -557,7 +559,7 @@ function ThemeImportBody({
                   <T>Theme file</T>
                 </p>
                 <p className="truncate text-xs text-muted-foreground">
-                  {fileName ?? gt`Drop T3 Code or VS Code .json files`}
+                  {fileName ?? gt`Drop ${{ appName }} or VS Code .json files`}
                 </p>
               </div>
               {chooseButton()}

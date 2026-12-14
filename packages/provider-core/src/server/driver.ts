@@ -1,10 +1,5 @@
 // Context tags are runtime singletons; drivers need multiple instances.
 import type {
-  ProviderConsumeResetCreditOutcome,
-  AcpRegistryListSessionsResult,
-  AcpRegistryListProvidersResult,
-  AcpRegistryOperationError,
-  AcpRegistrySetProviderInput,
   ProviderDriverKind,
   ResolvedProviderInstanceEnvironment,
   ProviderInstanceId,
@@ -22,7 +17,6 @@ import type { ProviderAuthController } from "./auth.ts";
 import type { ProviderDriverError } from "./errors.ts";
 import type { ManagedServerProvider } from "./snapshot.ts";
 import type { ProviderTextGeneration } from "./textGeneration.ts";
-import type { ProviderUsageReader } from "./usage.ts";
 
 export interface ProviderDriverMetadata {
   readonly displayName: string;
@@ -70,35 +64,9 @@ export interface ProviderInstance {
   readonly beforeUpdate?: Effect.Effect<void>;
   /** Moves a long-lived service onto a newly updated binary before its version is read back. */
   readonly afterUpdate?: Effect.Effect<void, ProviderDriverError>;
-  readonly consumeResetCredit?: (
-    creditId: string | undefined,
-  ) => Effect.Effect<ProviderConsumeResetCreditOutcome, ProviderDriverError>;
   readonly orchestrationAdapter: ProviderAdapter.ProviderAdapterV2["Service"];
   readonly textGeneration: ProviderTextGeneration;
   readonly auth?: ProviderAuthController;
-  readonly acpSessionManagement?: {
-    readonly listSessions: (input: {
-      readonly cwd: string;
-      readonly cursor?: string;
-    }) => Effect.Effect<AcpRegistryListSessionsResult, AcpRegistryOperationError>;
-    readonly logout: (cwd: string) => Effect.Effect<void, AcpRegistryOperationError>;
-    readonly deleteSession: (input: {
-      readonly cwd: string;
-      readonly sessionId: string;
-    }) => Effect.Effect<void, AcpRegistryOperationError>;
-    readonly listProviders: (
-      cwd: string,
-    ) => Effect.Effect<AcpRegistryListProvidersResult, AcpRegistryOperationError>;
-    readonly setProvider: (
-      input: Omit<AcpRegistrySetProviderInput, "instanceId" | "projectId"> & {
-        readonly cwd: string;
-      },
-    ) => Effect.Effect<void, AcpRegistryOperationError>;
-    readonly disableProvider: (input: {
-      readonly cwd: string;
-      readonly providerId: string;
-    }) => Effect.Effect<void, AcpRegistryOperationError>;
-  };
 }
 
 export interface ProviderContinuationIdentity {
@@ -122,16 +90,11 @@ export interface ProviderDriverCreateInput<Config> {
   readonly accentColor?: string | undefined;
   readonly environment: ResolvedProviderInstanceEnvironment;
   readonly enabled: boolean;
-  /**
-   * Whether the user lets T3 read this provider's usage files and sign-in. Absent means not
-   * allowed. Read it on each probe: it changes without recreating the instance.
-   */
-  readonly usageAccess?: Effect.Effect<boolean>;
   readonly config: Config;
 }
 
 /** create calls with different instanceId/config must share no mutable state. */
-export interface ProviderDriver<Config, R = never, UsageR = never> {
+export interface ProviderDriver<Config, R = never> {
   readonly driverKind: ProviderDriverKind;
   readonly metadata: ProviderDriverMetadata;
   // Codec keeps DecodingServices = never; Schema would widen it through AnyProviderDriver.
@@ -141,10 +104,6 @@ export interface ProviderDriver<Config, R = never, UsageR = never> {
   readonly create: (
     input: ProviderDriverCreateInput<Config>,
   ) => Effect.Effect<ProviderInstance, ProviderDriverError, R | Scope.Scope>;
-  readonly usage?: ProviderUsageReader<Config, UsageR>;
 }
 
-export type AnyProviderDriver<R = never, UsageR = unknown> = ProviderDriver<any, R, UsageR>;
-
-export type ProviderUsageReaderEnv<Driver> =
-  Driver extends ProviderDriver<any, any, infer UsageR> ? UsageR : never;
+export type AnyProviderDriver<R = never> = ProviderDriver<any, R>;

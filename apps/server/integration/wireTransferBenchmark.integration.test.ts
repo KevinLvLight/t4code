@@ -5,8 +5,6 @@ import * as NodeHttpPlatform from "@effect/platform-node/NodeHttpPlatform";
 import * as NodeHttpServer from "@effect/platform-node/NodeHttpServer";
 import * as NodeServices from "@effect/platform-node/NodeServices";
 import { assert, it } from "@effect/vitest";
-import * as AcpRegistryRuntimeCoordinator from "@t3tools/provider-acp-registry/server/AcpRegistryRuntimeCoordinator";
-import * as AcpRegistrySupport from "@t3tools/provider-acp-registry/server/AcpRegistrySupport";
 import * as ProviderLatestVersions from "@t3tools/provider-core/server/ProviderLatestVersions";
 import * as SecretResolver from "@t3tools/secret-provider-core/server/SecretResolver";
 import {
@@ -104,7 +102,6 @@ import * as CheckpointDiffQuery from "../src/checkpointing/CheckpointDiffQuery.t
 import * as NpmRelease from "../src/cloud/npmRelease.ts";
 import * as ServerSelfUpdate from "../src/cloud/selfUpdate.ts";
 import * as ServerConfigModule from "../src/config.ts";
-import * as DeviceService from "../src/device/DeviceService.ts";
 import * as ProcessDiagnostics from "../src/diagnostics/ProcessDiagnostics.ts";
 import * as ProcessResourceMonitor from "../src/diagnostics/ProcessResourceMonitor.ts";
 import * as TraceDiagnostics from "../src/diagnostics/TraceDiagnostics.ts";
@@ -164,8 +161,6 @@ import * as ProjectSetupScriptRunner from "../src/project/ProjectSetupScriptRunn
 import * as RepositoryIdentityResolver from "../src/project/RepositoryIdentityResolver.ts";
 import * as ThreadWorkspaceService from "../src/project/ThreadWorkspaceService.ts";
 import * as WorktreeSetupTracker from "../src/project/WorktreeSetupTracker.ts";
-import * as AcpRegistrySessions from "../src/provider/AcpRegistrySessions.ts";
-import * as AntigravityInstallation from "../src/provider/AntigravityInstallation.ts";
 import * as CodexInstallation from "../src/provider/CodexInstallation.ts";
 import * as DocumentText from "../src/provider/DocumentText.ts";
 import * as ModelManifest from "../src/provider/ModelManifest.ts";
@@ -199,8 +194,6 @@ import * as AnalyticsService from "../src/telemetry/AnalyticsService.ts";
 import * as TerminalManager from "../src/terminal/Manager.ts";
 import * as TextGenerators from "../src/textGeneration/TextGenerators.ts";
 import * as TriageService from "../src/triage/TriageService.ts";
-import * as UsageLimitSources from "../src/usage/UsageLimitSources.ts";
-import * as UsageService from "../src/usage/UsageService.ts";
 import * as VcsAutomaticFetchInterval from "../src/vcs/VcsAutomaticFetchInterval.ts";
 import * as VcsProcess from "../src/vcs/VcsProcess.ts";
 import * as VcsProvisioningService from "../src/vcs/VcsProvisioningService.ts";
@@ -305,9 +298,7 @@ const CLIENT_SERVER_CONFIG_OPT_INS = {
   sparseSettings: true,
   settingsDefaultsDigest: SERVER_SETTINGS_DEFAULTS_DIGEST,
   environmentThemes: true,
-  usageLimitSources: true,
   hostPressure: true,
-  usageLimitsCommand: true,
   workspaceSnapshotsOnDemand: true,
   providerCatalogsOnDemand: true,
   providerCatalogDigests: true,
@@ -1316,23 +1307,15 @@ const runModeBenchmark = Effect.fn("wireBench.runModeBenchmark")(function* (
         Layer.mock(TriageService.TriageService)({}),
         Layer.mock(TextGenerators.TextGenerators)({}),
         Layer.mock(ProjectFaviconResolver.ProjectFaviconResolver)({}),
-        Layer.mock(AcpRegistryRuntimeCoordinator.AcpRegistryRuntimeCoordinator)({}),
-        Layer.mock(AcpRegistrySupport.AcpRegistryCatalog)({}),
-        Layer.mock(AcpRegistrySessions.AcpRegistrySessions)({}),
         Layer.mock(AgentSessionImporter.AgentSessionImporter)({}),
         Layer.mock(AgentSessionScanner.AgentSessionScanner)({}),
         Layer.mock(AnalyticsService.AnalyticsService)({
           record: () => Effect.succeed(false),
           recordOwners: () => Effect.void,
         }),
-        Layer.mock(AntigravityInstallation.AntigravityInstallation)({
-          managedDirectory: "/unused",
-          supported: true,
-        }),
         Layer.mock(CheckpointDiffQuery.CheckpointDiffQuery)({}),
         Layer.mock(NativeChildWorkQuery.NativeChildWorkQuery)({}),
         Layer.mock(CodexInstallation.CodexInstallation)({ managedDirectory: "/unused" }),
-        Layer.mock(DeviceService.DeviceService)({}),
         Layer.mock(EnvironmentTheme.EnvironmentThemeService)({ streamChanges: Stream.never }),
         Layer.mock(HostResources.HostResources)({ pressure: Stream.never }),
         Layer.mock(McpAppRequests.McpAppRequests)({}),
@@ -1395,7 +1378,6 @@ const runModeBenchmark = Effect.fn("wireBench.runModeBenchmark")(function* (
         Layer.mock(DatabaseStorage.DatabaseStorage)({}),
         Layer.mock(ThreadLaunchService.ThreadLaunchService)({}),
         Layer.mock(ThreadSearch.ThreadSearch)({}),
-        Layer.mock(UsageService.UsageService)({}),
         Layer.mock(VcsProvisioningService.VcsProvisioningService)({}),
         Layer.mock(WorkspaceEntries.WorkspaceEntries)({
           list: () =>
@@ -1450,10 +1432,6 @@ const runModeBenchmark = Effect.fn("wireBench.runModeBenchmark")(function* (
         Layer.mock(ProviderRegistry.ProviderRegistry)({
           getProviders: Effect.succeed(initialProviders),
           streamChanges: Stream.fromQueue(providerChanges),
-        }),
-        Layer.mock(UsageLimitSources.UsageLimitSources)({
-          current: Effect.succeed([]),
-          streamChanges: Stream.make([]),
         }),
         Layer.mock(ExternalLauncher.ExternalLauncher)({
           resolveAvailableEditors: () =>
@@ -1727,13 +1705,7 @@ const runModeBenchmark = Effect.fn("wireBench.runModeBenchmark")(function* (
       ): event is Extract<ServerConfigStreamEvent, { type: "compactSnapshot" }> =>
         event.type === "compactSnapshot";
 
-      let sawConfigSnapshot = false;
-      let sawUsageSources = false;
-      yield* collectUntil(configQueue, (event) => {
-        if (isCompactSnapshotEvent(event)) sawConfigSnapshot = true;
-        if (event.type === "usageLimitSourcesUpdated") sawUsageSources = true;
-        return sawConfigSnapshot && sawUsageSources;
-      });
+      yield* collectUntil(configQueue, isCompactSnapshotEvent);
       yield* wsConfig.recorder.awaitFlushed;
       const afterConfigColdOpen = wsConfig.recorder.totals();
       scenarios.push(

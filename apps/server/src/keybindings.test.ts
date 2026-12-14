@@ -213,6 +213,35 @@ it.layer(NodeServices.layer)("keybindings", (it) => {
     }).pipe(Effect.provide(layerKeybindings())),
   );
 
+  it.effect("silently ignores and cleans up removed legacy usage.* keybinding entries", () =>
+    Effect.gen(function* () {
+      const fs = yield* FileSystem.FileSystem;
+      const { keybindingsConfigPath } = yield* ServerConfig.ServerConfig;
+      yield* fs.writeFileString(
+        keybindingsConfigPath,
+        JSON.stringify([
+          { key: "mod+j", command: "terminal.toggle" },
+          { key: "mod+u", command: "usage.open", when: "!terminalFocus" },
+          { key: "c", command: "usage.cost", when: "usagePageOpen" },
+          { key: "mod+shift+1", command: "usage.period.day", when: "usagePageOpen" },
+        ]),
+      );
+
+      const keybindings = yield* Keybindings.Keybindings;
+      const beforeSync = yield* keybindings.loadConfigState;
+      assert.deepEqual(beforeSync.issues, []);
+
+      yield* keybindings.syncDefaultKeybindingsOnStartup;
+
+      const afterSync = yield* keybindings.loadConfigState;
+      assert.deepEqual(afterSync.issues, []);
+
+      const persisted = yield* readKeybindingsConfig(keybindingsConfigPath);
+      assert.isFalse(persisted.some((entry) => String(entry.command).startsWith("usage.")));
+      assert.isTrue(persisted.some((entry) => entry.command === "terminal.toggle"));
+    }).pipe(Effect.provide(layerKeybindings())),
+  );
+
   it.effect(
     "upserts missing default keybindings on startup without overriding existing command rules",
     () =>

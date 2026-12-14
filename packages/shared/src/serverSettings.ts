@@ -61,15 +61,9 @@ export function isModelSelectionProviderEnabled(
   return isUnconfiguredDefaultInstanceEnabled(selection.instanceId);
 }
 
-const TEXT_GENERATION_FALLBACK_DRIVERS = [
-  "codex",
-  "claudeAgent",
-  "cursor",
-  "muse",
-  "pi",
-  "opencode",
-  "antigravity",
-].map((driver) => ProviderDriverKind.make(driver));
+const TEXT_GENERATION_FALLBACK_DRIVERS = ["codex", "claudeAgent", "pi"].map((driver) =>
+  ProviderDriverKind.make(driver),
+);
 
 /** Configured instances come after every default instance, so they only win when no default qualifies. */
 export function fallbackTextGenerationModelSelection(
@@ -402,12 +396,9 @@ export function applyServerSettingsPatch(
     backgroundActivity,
     worktreeCleanup: worktreeCleanupPatch,
     // Merged per entry below; its `null` removals must not reach deepMerge.
-    usageLimitSources: usageLimitSourcesPatch,
     textGenerators: textGeneratorsPatch,
     secretProviders: secretProvidersPatch,
     sourceControlHosts: sourceControlHostsPatch,
-    usagePriceOverrides: usagePriceOverridesPatch,
-    usageModelAliases: usageModelAliasesPatch,
     mcpServers: mcpServersPatch,
     // Entry replacement: deepMerge would keep keys the client meant to clear.
     projectSettingsOverrides: projectSettingsOverridesPatch,
@@ -614,14 +605,6 @@ export function applyServerSettingsPatch(
     ...(patch.defaultProjectScripts !== undefined
       ? { defaultProjectScripts: patch.defaultProjectScripts }
       : {}),
-    ...(usageLimitSourcesPatch !== undefined
-      ? {
-          usageLimitSources: mergeSettingsEntries(
-            current.usageLimitSources,
-            usageLimitSourcesPatch,
-          ),
-        }
-      : {}),
     ...(textGeneratorsPatch !== undefined
       ? {
           textGenerators: mergeSettingsEntries(
@@ -640,22 +623,6 @@ export function applyServerSettingsPatch(
       : {}),
     ...(secretProvidersPatch !== undefined
       ? { secretProviders: mergeSettingsEntries(current.secretProviders, secretProvidersPatch) }
-      : {}),
-    ...(usagePriceOverridesPatch !== undefined
-      ? {
-          usagePriceOverrides: mergeSettingsEntries(
-            current.usagePriceOverrides,
-            usagePriceOverridesPatch,
-          ),
-        }
-      : {}),
-    ...(usageModelAliasesPatch !== undefined
-      ? {
-          usageModelAliases: mergeSettingsEntries(
-            current.usageModelAliases,
-            usageModelAliasesPatch,
-          ),
-        }
       : {}),
     // Each server is replaced whole: deepMerge would mix a stdio and an http
     // transport, or keep a variable the client removed.

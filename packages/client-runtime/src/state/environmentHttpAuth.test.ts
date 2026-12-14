@@ -46,7 +46,7 @@ import {
 import * as ManagedRelay from "../relay/managedRelay.ts";
 import { type RemoteEnvironmentRequestError } from "../rpc/http.ts";
 import * as RpcHttp from "../rpc/http.ts";
-import { resolveDeviceHubAccess } from "./deviceHubAccess.ts";
+import { resolveStreamHubAccess } from "./mediaAccess.ts";
 import * as PullRequestDiffLoader from "./pullRequestDiffHttp.ts";
 import { fetchEnvironmentSessionState, sessionDeniesScope } from "./session.ts";
 import { fetchEnvironmentShellSnapshot } from "./shellSnapshotHttp.ts";
@@ -651,7 +651,7 @@ describe("authenticated environment HTTP requests", () => {
             ? Response.json({ message: "Not Found" }, { status: 404 })
             : Response.json({ ticket: "bare-ticket", expiresAt: "2026-05-01T12:05:00.000Z" }),
         );
-        const access = yield* resolveDeviceHubAccess({
+        const access = yield* resolveStreamHubAccess({
           prepared: { ...PREPARED, httpAuthorization: authorization },
           hubBasePath: "/api/preview-stream",
         }).pipe(

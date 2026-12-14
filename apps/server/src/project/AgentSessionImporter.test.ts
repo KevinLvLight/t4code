@@ -15,7 +15,6 @@ import {
   type OrchestrationV2ProviderThread,
 } from "@t3tools/contracts";
 import * as IdAllocator from "@t3tools/provider-core/server/IdAllocator";
-import * as AcpRegistryRuntimeCoordinator from "@t3tools/provider-acp-registry/server/AcpRegistryRuntimeCoordinator";
 import * as ProviderAdapter from "@t3tools/provider-core/server/ProviderAdapter";
 import * as Context from "effect/Context";
 import * as DateTime from "effect/DateTime";
@@ -720,82 +719,6 @@ it.effect(
     }).pipe(Effect.scoped, Effect.provide(persistence)),
 );
 
-it.effect("releases the ACP import lock when a native session never answers", () =>
-  Effect.gen(function* () {
-    const projections = yield* ProjectionStore.ProjectionStoreV2;
-    const coordinator = yield* AcpRegistryRuntimeCoordinator.AcpRegistryRuntimeCoordinator;
-    const threadId = yield* seedOwner(candidate(CODEX_MODEL_SELECTION, "native-history-hang"));
-    const opened = yield* Deferred.make<void>();
-    let closed = false;
-    // An agent that only resumes sessions and never answers its first session/resume.
-    const adapter = {
-      openSession: () =>
-        Effect.suspend(() => {
-          if (!closed) {
-            return Effect.addFinalizer(() =>
-              Effect.sync(() => {
-                closed = true;
-              }),
-            ).pipe(
-              Effect.andThen(Deferred.succeed(opened, undefined)),
-              Effect.andThen(Effect.never),
-            );
-          }
-          return Effect.succeed({
-            readThreadSnapshot: ({ providerThread }) =>
-              Effect.succeed({
-                providerThread,
-                providerTurns: [],
-                runtimeRequests: [],
-                messages: [
-                  {
-                    createdBy: "user",
-                    creationSource: "provider",
-                    id: MessageId.make("replayed:hang"),
-                    threadId,
-                    runId: null,
-                    nodeId: null,
-                    role: "user",
-                    text: "Fix the build",
-                    attachments: [],
-                    streaming: false,
-                    createdAt: now,
-                    updatedAt: now,
-                  },
-                ],
-              }),
-          } as Pick<ProviderAdapter.ProviderAdapterV2SessionRuntime, "readThreadSnapshot">);
-        }),
-    } as unknown as ProviderAdapter.ProviderAdapterV2["Service"];
-    const importer = yield* makeImporter([], Effect.void, () => Effect.succeed(adapter));
-    const importHistory = coordinator.withSessionMutation(
-      importer.importNativeHistory({ threadId, workspaceRoot: "/workspace/project" }),
-    );
-
-    const importing = yield* importHistory.pipe(Effect.flip, Effect.forkChild);
-    yield* Deferred.await(opened);
-    // Any other ACP import or delete waits for the same lock.
-    const next = yield* coordinator
-      .withSessionMutation(Effect.succeed("next"))
-      .pipe(Effect.forkChild);
-    yield* TestClock.adjust("2 minutes");
-
-    expect((yield* Fiber.join(importing))._tag).toBe("TimeoutError");
-    expect(closed).toBe(true);
-    expect(yield* Fiber.join(next)).toBe("next");
-    expect(
-      (yield* projections.getThreadRecords(threadId, [])).thread.historyOrigin,
-    ).toBeUndefined();
-    expect(yield* importHistory).toBe(1);
-    expect((yield* projections.getThreadRecords(threadId, [])).thread.historyOrigin).toBe(
-      "v1_import",
-    );
-  }).pipe(
-    Effect.scoped,
-    Effect.provide(Layer.merge(persistence, AcpRegistryRuntimeCoordinator.layer)),
-  ),
-);
-
 /**
  * Runs a thread command that read the thread before the history load ended and
  * writes once the importer is about to commit, as an unserialized write would.
@@ -932,4 +855,334 @@ it.effect("imports under a policy ceiling in the project's default, kept under t
       "auto-accept-edits",
     );
   }).pipe(Effect.scoped, Effect.provide(persistence)),
+);
+
+it.effect("importSingleSession bootstraps a brand-new project with valid commandId/projectId/title", () =>
+  Effect.gen(function* () {
+    const brandNewRoot = "/tmp/brand-new-lazy-import-project";
+    const source = {
+      ...candidate(CODEX_MODEL_SELECTION, "lazy-new"),
+      projectPath: brandNewRoot,
+    };
+    const bootstrapped: Array<unknown> = [];
+    const importer = yield* Effect.gen(function* () {
+      return yield* AgentSessionImporter.AgentSessionImporter;
+    }).pipe(
+      Effect.provide(
+        AgentSessionImporter.layer.pipe(
+          Layer.provide(
+            Layer.mergeAll(
+              Layer.succeed(EventSink.EventSinkV2, yield* EventSink.EventSinkV2),
+              ServerSettings.layerTest(),
+              Layer.succeed(IdAllocator.IdAllocatorV2, yield* IdAllocator.IdAllocatorV2),
+              Layer.succeed(
+                ProjectionMaintenance.ProjectionMaintenanceV2,
+                yield* ProjectionMaintenance.ProjectionMaintenanceV2,
+              ),
+              Layer.succeed(
+                ProviderSessionRuntime.ProviderSessionRuntimeRepository,
+                yield* ProviderSessionRuntime.ProviderSessionRuntimeRepository,
+              ),
+              Layer.mock(AgentSessionScanner.AgentSessionScanner)({
+                recentThreads: () =>
+                  Stream.succeed({
+                    _tag: "Importable",
+                    thread: source.thread,
+                    source: source.source,
+                    worktree: null,
+                  } as const),
+              }),
+              Layer.mock(ProjectService.ProjectService)({
+                bootstrap: (input: ProjectService.ProjectBootstrapInput) =>
+                  Effect.sync(() => {
+                    bootstrapped.push(input);
+                    expect(input.commandId).toBeTruthy();
+                    expect(input.projectId).toBeTruthy();
+                    expect(input.title).toBe("brand-new-lazy-import-project");
+                    return {
+                      created: true,
+                      project: {
+                        id: input.projectId,
+                        title: input.title,
+                        workspaceRoot: input.workspaceRoot,
+                        defaultModelSelection: null,
+                        scripts: [],
+                        trackedFolders: [],
+                        createdAt: timestamp,
+                        updatedAt: timestamp,
+                        deletedAt: null,
+                      },
+                    };
+                  }),
+              }),
+              Layer.mock(ProviderAdapterRegistry.ProviderAdapterRegistryV2)({
+                get: () => Effect.die("unused"),
+              }),
+              Layer.mock(ThreadCommandExecutor.ThreadCommandExecutor)({
+                withLock: (_threadId, effect) => effect,
+              }),
+              Layer.mock(Orchestrator.OrchestratorV2)({
+                getThreadRecords: () => Effect.fail("not-found" as never),
+              }),
+            ),
+          ),
+        ),
+      ),
+    );
+
+    const res = yield* importer.importSingleSession({
+      projectPath: brandNewRoot,
+      worktreePath: null,
+      branch: null,
+      provider: source.thread.source,
+      providerInstanceId: source.thread.providerInstanceId,
+      providerSessionId: source.thread.providerSessionId,
+    });
+    expect(res.alreadyExisted).toBe(false);
+    expect(bootstrapped).toHaveLength(1);
+  }).pipe(Effect.scoped, Effect.provide(persistence)),
+);
+
+it.effect(
+  "deleteWorkspaceSessions deletes matching worktree or project threads newest-first and passes native targets to scanner",
+  () =>
+    Effect.gen(function* () {
+      const projections = yield* ProjectionStore.ProjectionStoreV2;
+      const sink = yield* EventSink.EventSinkV2;
+      const ids = yield* IdAllocator.IdAllocatorV2;
+      const runtimes = yield* ProviderSessionRuntime.ProviderSessionRuntimeRepository;
+
+      const mainThreadId = ThreadId.make("ws-del-main-1");
+      const wtOldThreadId = ThreadId.make("ws-del-wt-old");
+      const wtNewThreadId = ThreadId.make("ws-del-wt-new");
+      const mainNativeId = "11111111-1111-4111-8111-111111111111";
+      const wtOldNativeId = "22222222-2222-4222-8222-222222222222";
+      const wtNewNativeId = "33333333-3333-4333-8333-333333333333";
+
+      const seedWorktreeThread = Effect.fn(function* (opts: {
+        readonly threadId: ThreadId;
+        readonly nativeId: string;
+        readonly worktreePath: string | null;
+        readonly createdAt: DateTime.Utc;
+        readonly archived?: boolean;
+      }) {
+        const driver = ProviderDriverKind.make("claudeAgent");
+        const instanceId = ProviderInstanceId.make("claudeAgent");
+        const providerThread: OrchestrationV2ProviderThread = {
+          id: ids.derive.providerThread({
+            driver,
+            providerInstanceId: instanceId,
+            nativeThreadId: opts.nativeId,
+          }),
+          driver,
+          providerInstanceId: instanceId,
+          providerSessionId: null,
+          appThreadId: opts.threadId,
+          ownerNodeId: null,
+          nativeThreadRef: { driver, nativeId: opts.nativeId, strength: "strong" },
+          nativeConversationHeadRef: null,
+          status: "idle",
+          firstRunOrdinal: 1,
+          lastRunOrdinal: 1,
+          handoffIds: [],
+          forkedFrom: null,
+          pendingBackgroundTasks: [],
+          createdAt: opts.createdAt,
+          updatedAt: opts.createdAt,
+        };
+        const thread: OrchestrationV2AppThread = {
+          createdBy: "user",
+          creationSource: "web",
+          id: opts.threadId,
+          projectId,
+          title: opts.threadId,
+          providerInstanceId: instanceId,
+          modelSelection: { instanceId, model: "claude-sonnet-4-5" },
+          runtimeMode: "full-access",
+          interactionMode: "default",
+          branch: opts.worktreePath ? "feat/wt" : null,
+          worktreePath: opts.worktreePath,
+          linkedPullRequest: null,
+          branchPullRequest: null,
+          activeProviderThreadId: providerThread.id,
+          lineage: { parentThreadId: null, relationshipToParent: null, rootThreadId: opts.threadId },
+          forkedFrom: null,
+          createdAt: opts.createdAt,
+          updatedAt: opts.createdAt,
+          archivedAt: opts.archived ? opts.createdAt : null,
+          settledOverride: null,
+          settledAt: null,
+          unsettledAt: null,
+          snoozedUntil: null,
+          snoozedAt: null,
+          pinnedAt: null,
+          pinOrderKey: null,
+          activeOrderKey: null,
+          lastVisitedAt: null,
+          deletedAt: null,
+        };
+        yield* sink.write({
+          events: [
+            {
+              id: EventId.make(`${opts.threadId}:created`),
+              type: "thread.created",
+              threadId: opts.threadId,
+              occurredAt: opts.createdAt,
+              payload: thread,
+            },
+            {
+              id: EventId.make(`${opts.threadId}:provider`),
+              type: "provider-thread.updated",
+              threadId: opts.threadId,
+              occurredAt: opts.createdAt,
+              payload: providerThread,
+            },
+          ],
+        });
+      });
+
+      yield* seedWorktreeThread({
+        threadId: mainThreadId,
+        nativeId: mainNativeId,
+        worktreePath: null,
+        createdAt: DateTime.makeUnsafe("2026-09-01T08:00:00.000Z"),
+      });
+      yield* seedWorktreeThread({
+        threadId: wtOldThreadId,
+        nativeId: wtOldNativeId,
+        worktreePath: "/workspace/project/.claude/worktrees/feat-wt",
+        createdAt: DateTime.makeUnsafe("2026-09-01T09:00:00.000Z"),
+        archived: true,
+      });
+      yield* seedWorktreeThread({
+        threadId: wtNewThreadId,
+        nativeId: wtNewNativeId,
+        worktreePath: "/workspace/project/.claude/worktrees/feat-wt",
+        createdAt: DateTime.makeUnsafe("2026-09-01T10:00:00.000Z"),
+      });
+
+      const dispatchedDeletes: Array<ThreadId> = [];
+      const scannerCalls: Array<
+        Parameters<AgentSessionScanner.AgentSessionScanner["Service"]["deleteWorkspaceNativeSessions"]>[0]
+      > = [];
+      const deletedSet = new Set<ThreadId>();
+
+      const context = yield* Layer.build(
+        AgentSessionImporter.layer.pipe(
+          Layer.provide(
+            Layer.mergeAll(
+              Layer.succeed(EventSink.EventSinkV2, yield* EventSink.EventSinkV2),
+              ServerSettings.layerTest(),
+              Layer.succeed(IdAllocator.IdAllocatorV2, ids),
+              Layer.succeed(
+                ProjectionMaintenance.ProjectionMaintenanceV2,
+                yield* ProjectionMaintenance.ProjectionMaintenanceV2,
+              ),
+              Layer.succeed(ProviderSessionRuntime.ProviderSessionRuntimeRepository, runtimes),
+              Layer.mock(AgentSessionScanner.AgentSessionScanner)({
+                deleteWorkspaceNativeSessions: (input) =>
+                  Effect.sync(() => {
+                    scannerCalls.push(input);
+                    return { deletedFiles: input.extraNativeTargets?.length ?? 0 };
+                  }),
+              }),
+              Layer.mock(ProjectService.ProjectService)({
+                listShells: () =>
+                  Effect.succeed([
+                    {
+                      id: projectId,
+                      title: "Project",
+                      workspaceRoot: "/workspace/project",
+                      defaultModelSelection: null,
+                      scripts: [],
+                      createdAt: timestamp,
+                      updatedAt: timestamp,
+                    },
+                  ]),
+              }),
+              Layer.mock(ProviderAdapterRegistry.ProviderAdapterRegistryV2)({}),
+              Layer.succeed(ThreadCommandExecutor.ThreadCommandExecutor, yield* ThreadCommandExecutor.make),
+              Layer.mock(Orchestrator.OrchestratorV2)({
+                getShellSnapshot: (() =>
+                  Effect.succeed({
+                    threads: [
+                      ...(deletedSet.has(mainThreadId)
+                        ? []
+                        : [
+                            {
+                              id: mainThreadId,
+                              projectId,
+                              worktreePath: null,
+                              createdAt: DateTime.makeUnsafe("2026-09-01T08:00:00.000Z"),
+                            },
+                          ]),
+                      ...(deletedSet.has(wtNewThreadId)
+                        ? []
+                        : [
+                            {
+                              id: wtNewThreadId,
+                              projectId,
+                              worktreePath: "/workspace/project/.claude/worktrees/feat-wt",
+                              createdAt: DateTime.makeUnsafe("2026-09-01T10:00:00.000Z"),
+                            },
+                          ]),
+                    ],
+                    archivedThreads: deletedSet.has(wtOldThreadId)
+                      ? []
+                      : [
+                          {
+                            id: wtOldThreadId,
+                            projectId,
+                            worktreePath: "/workspace/project/.claude/worktrees/feat-wt",
+                            createdAt: DateTime.makeUnsafe("2026-09-01T09:00:00.000Z"),
+                          },
+                        ],
+                  })) as never,
+                getThreadRecords: (threadId, fields) =>
+                  projections
+                    .getThreadRecords(threadId, fields)
+                    .pipe(
+                      Effect.map((records) =>
+                        deletedSet.has(threadId)
+                          ? { ...records, thread: { ...records.thread, deletedAt: now } }
+                          : records,
+                      ),
+                      Effect.mapError(
+                        (cause) => new Orchestrator.OrchestratorProjectionError({ threadId, cause }),
+                      ),
+                    ),
+                dispatch: ((command: { readonly type: string; readonly threadId?: ThreadId }) =>
+                  Effect.sync(() => {
+                    if (command.type === "thread.delete" && command.threadId) {
+                      dispatchedDeletes.push(command.threadId);
+                      deletedSet.add(command.threadId);
+                    }
+                    return { sequence: dispatchedDeletes.length, storedEvents: [] };
+                  })) as never,
+              }),
+            ),
+          ),
+        ),
+      );
+      const importer = Context.get(context, AgentSessionImporter.AgentSessionImporter);
+
+      const wtResult = yield* importer.deleteWorkspaceSessions({
+        projectPath: "/workspace/project" as never,
+        worktreePath: "/workspace/project/.claude/worktrees/feat-wt" as never,
+        isMainWorktree: false,
+      });
+      expect(wtResult.deletedThreadIds).toEqual([wtNewThreadId, wtOldThreadId]);
+      expect(wtResult.deletedThreads).toBe(2);
+      expect(dispatchedDeletes).toEqual([wtNewThreadId, wtOldThreadId]);
+      expect(scannerCalls[0]?.extraNativeTargets?.map((t) => t.providerSessionId)).toEqual([
+        wtNewNativeId,
+        wtOldNativeId,
+      ]);
+
+      const projResult = yield* importer.deleteWorkspaceSessions({
+        projectPath: "/workspace/project" as never,
+      });
+      expect(projResult.deletedThreadIds).toEqual([mainThreadId]);
+      expect(dispatchedDeletes).toEqual([wtNewThreadId, wtOldThreadId, mainThreadId]);
+    }).pipe(Effect.scoped, Effect.provide(persistence)),
 );

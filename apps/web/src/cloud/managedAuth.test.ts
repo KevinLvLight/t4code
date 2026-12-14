@@ -8,7 +8,7 @@ import {
   deactivateManagedRelayAuthentication,
 } from "./managedAuth";
 
-vi.mock("@clerk/react", () => ({
+vi.mock("./localClerkStub", () => ({
   useClerk: vi.fn(),
 }));
 

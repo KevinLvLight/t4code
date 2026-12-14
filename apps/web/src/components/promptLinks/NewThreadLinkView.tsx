@@ -29,6 +29,7 @@ import { useAtomValue } from "@effect/atom-react";
 import { useLocation, useNavigate } from "@tanstack/react-router";
 import { Atom } from "effect/reactivity";
 import { T, useGT } from "gt-react";
+import { useAppBaseName } from "~/hooks/useAppBranding";
 import { type ReactNode, useEffect, useEffectEvent, useRef, useState } from "react";
 
 import { useComposerDraftStore } from "~/composerDraftStore";
@@ -109,6 +110,7 @@ const NO_PULL_REQUEST_THREAD_LOOKUP = Atom.make(null);
 export function NewThreadLinkView({ link }: { readonly link: NewThreadLink }) {
   const locationKey = useLocation({ select: (location) => location.state.__TSR_key ?? "" });
   const gt = useGT();
+  const appName = useAppBaseName();
   const navigate = useNavigate();
   const ready = useAtomValue(allReachableShellsLiveAtom);
   const projects = useProjects();
@@ -147,7 +149,7 @@ export function NewThreadLinkView({ link }: { readonly link: NewThreadLink }) {
       replace: true,
     }).catch(() => null);
     if (opened === null) {
-      setState({ status: "failed", message: gt`T3 Code could not open a new thread.` });
+      setState({ status: "failed", message: gt`${{ appName }} could not open a new thread.` });
       return;
     }
     setState({ status: "opened" });
@@ -222,7 +224,7 @@ export function NewThreadLinkView({ link }: { readonly link: NewThreadLink }) {
     if (environmentId === null || serverConfig === null || newProjectsRoot === null) {
       setState({
         status: "failed",
-        message: gt`This machine cannot clone from a link. Update T3 Code on it, or clone the repository from the command palette.`,
+        message: gt`This machine cannot clone from a link. Update ${{ appName }} on it, or clone the repository from the command palette.`,
       });
       return;
     }

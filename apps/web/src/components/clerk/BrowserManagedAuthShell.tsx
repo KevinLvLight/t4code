@@ -1,20 +1,13 @@
-import { ClerkProvider } from "@clerk/react";
 import type { ReactNode } from "react";
 
-import { ManagedRelayAuthProvider } from "../../cloud/managedAuth";
-import { clerkAppearance } from "./clerkAppearance";
-
-/** Lazy-load Clerk so cloudless local mode never downloads it. */
-export default function BrowserManagedAuthShell({
-  publishableKey,
+export function BrowserManagedAuthShell({
   children,
 }: {
-  readonly publishableKey: string;
   readonly children: ReactNode;
+  readonly publishableKey?: string;
 }) {
-  return (
-    <ClerkProvider appearance={clerkAppearance} publishableKey={publishableKey}>
-      <ManagedRelayAuthProvider>{children}</ManagedRelayAuthProvider>
-    </ClerkProvider>
-  );
+  return <>{children}</>;
 }
+
+export default BrowserManagedAuthShell;
+

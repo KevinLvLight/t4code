@@ -30,8 +30,6 @@ const workspaceFiles = [
   "apps/mobile-nitro/Modules/T3Terminal/package.json",
   "apps/mobile-nitro/Modules/T3UIKit/package.json",
   "apps/mobile-nitro/Modules/T3Voice/package.json",
-  "apps/docs/package.json",
-  "apps/marketing/package.json",
   "infra/relay/package.json",
   "oxlint-plugin-t3code/package.json",
   "packages/audio-cpp/package.json",
@@ -44,12 +42,6 @@ const workspaceFiles = [
   "packages/provider-testing/package.json",
   "packages/provider-pi/package.json",
   "packages/provider-acp/package.json",
-  "packages/provider-acp-registry/package.json",
-  "packages/provider-cursor/package.json",
-  "packages/provider-fx/package.json",
-  "packages/provider-kiro/package.json",
-  "packages/provider-muse/package.json",
-  "packages/provider-opencode/package.json",
   "packages/issue-tracker-jira/package.json",
   "packages/issue-tracker-linear/package.json",
   "packages/secret-provider-core/package.json",
@@ -233,12 +225,6 @@ function assertMissing(path: string, message: string): void {
 const tempRoot = NodeFS.mkdtempSync(NodePath.join(NodeOS.tmpdir(), "t3-release-smoke-"));
 
 try {
-  NodeChildProcess.execFileSync(
-    process.execPath,
-    ["--test", NodePath.resolve(repoRoot, ".github/scripts/relay-state-output.test.cjs")],
-    { stdio: "inherit" },
-  );
-
   copyWorkspaceManifestFixture(tempRoot);
 
   NodeChildProcess.execFileSync(

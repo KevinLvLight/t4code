@@ -2,6 +2,7 @@ import { type EnvironmentContextRecord, resolveEnvironmentMachineKind } from "@t
 
 import { useGT } from "gt-react";
 
+import { useAppBaseName } from "~/hooks/useAppBranding";
 import { useEnvironment } from "~/state/environments";
 import { ContextChip, ContextChipLabel } from "./ContextChip";
 import { EnvironmentMachineIcon } from "./EnvironmentMachineIcon";
@@ -16,6 +17,7 @@ export function EnvironmentContextChip(props: {
   copyMarkdown?: string;
 }) {
   const gt = useGT();
+  const appName = useAppBaseName();
   const environment = useEnvironment(props.record.environmentId);
   const label = environment?.label.trim() || props.record.label;
   return (
@@ -33,7 +35,7 @@ export function EnvironmentContextChip(props: {
           <ContextChipLabel>{label}</ContextChipLabel>
         </ContextChip>
       }
-      label={environment ? gt`T3 Code environment` : gt`Machine not in this app`}
+      label={environment ? gt`${{ appName }} environment` : gt`Machine not in this app`}
     />
   );
 }

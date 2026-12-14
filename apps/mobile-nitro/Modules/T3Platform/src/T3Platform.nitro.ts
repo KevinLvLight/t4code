@@ -182,7 +182,7 @@ export declare class T3Platform extends HybridObject {
 
   /**
    * Streams accelerometer samples in g (gravity included) at ~20 Hz while set; stops the sensor
-   * immediately when cleared (`undefined`). Used for shake detection in DevicePreview.
+   * immediately when cleared (`undefined`).
    */
   setAccelerometerListener(
     listener: ((x: number, y: number, z: number, timestampMs: number) => void) | undefined,

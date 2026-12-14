@@ -320,33 +320,6 @@ describe("extractKeybindingOverrides", () => {
         .map((rule) => rule.command),
     ).toEqual(["script.build.run", "navigation.back"]);
 
-    const reorderedUsageDay = mergeWithDefaultKeybindings(
-      compileResolvedKeybindingsConfig([
-        { key: "mod+shift+!", command: "sidebar.toggle" },
-        { key: "mod+shift+1", command: "usage.period.day", when: "usagePageOpen" },
-      ]),
-    );
-    const extractedUsageDay = extractKeybindingOverrides(reorderedUsageDay);
-    expect(extractedUsageDay).toBe(reorderedUsageDay);
-    const mergedUsageDay = mergeWithDefaultKeybindings(extractedUsageDay);
-    expect(mergedUsageDay).toEqual(reorderedUsageDay);
-
-    const shiftedDigitOneEvent = {
-      key: "!",
-      code: "Digit1",
-      metaKey: true,
-      ctrlKey: false,
-      shiftKey: true,
-      altKey: false,
-    };
-    expect(
-      mergedUsageDay
-        .filter((rule) =>
-          matchesKeybindingShortcut(shiftedDigitOneEvent, rule.shortcut, "MacIntel"),
-        )
-        .map((rule) => rule.command),
-    ).toEqual(["sidebar.toggle", "usage.period.day"]);
-
     // Standard overrides without re-declaring defaults after them still compact cleanly.
     const standardScriptOverride = mergeWithDefaultKeybindings(
       compileResolvedKeybindingsConfig([{ key: "mod+ü", command: "script.build.run" }]),

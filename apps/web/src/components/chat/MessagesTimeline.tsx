@@ -71,7 +71,7 @@ import {
 } from "@legendapp/list/react";
 import { type PendingApproval, type TimelineEntry } from "../../session-logic";
 import type { CodexArtifactTemplate } from "@t3tools/shared/codexArtifactTemplates";
-import { type ChatFileAttachment, type TurnDiffSummary } from "../../types";
+import { type ChatFileAttachment, type ChatMessage, type TurnDiffSummary } from "../../types";
 import {
   ArrowRightIcon,
   BotIcon,
@@ -112,6 +112,12 @@ import {
 import { type ThreadFindMatch } from "./threadFind";
 import { useThreadFindNavigation } from "./useThreadFindNavigation";
 import { TooltipProvider, TooltipScrollDismissArea } from "../ui/tooltip";
+import {
+  clearPendingForkPointScroll,
+  peekPendingForkPointScroll,
+  SCROLL_TO_FORK_POINT_EVENT,
+  type ForkPointScrollTarget,
+} from "./forkPointScroll";
 import { WorktreeSetupCard } from "./WorktreeSetupCard";
 import { useOpenPrLink } from "~/lib/openPullRequestLink";
 import { useMediaQuery } from "~/hooks/useMediaQuery";
@@ -176,6 +182,7 @@ function timelineListStateFor(identity: string): {
     workGroupViewState: rememberedPosition?.disclosures?.workGroupState ?? {
       scrollPositions: new Map(),
       expandedEntries: new Set(),
+      collapsedEntries: new Set(),
     },
   };
 }
@@ -327,6 +334,7 @@ interface MessagesTimelineProps {
     readonly sourceThreadId: ThreadId;
     readonly runId: RunId;
   }) => Promise<void>;
+  onForkFromMessage?: (message: ChatMessage) => Promise<void>;
   supportsConversationRollback: boolean;
   threadStartCheckpointAvailable?: boolean;
   availableRevertTurnCounts?: ReadonlyMap<RunId | null, number> | undefined;
@@ -441,6 +449,7 @@ const ConversationTimeline = memo(function ConversationTimeline({
   parentThreadLink = null,
   workflowOpening = null,
   onForkFromRun,
+  onForkFromMessage,
   supportsConversationRollback,
   threadStartCheckpointAvailable = false,
   availableRevertTurnCounts,
@@ -497,6 +506,9 @@ const ConversationTimeline = memo(function ConversationTimeline({
   const [expandedWorkGroupIds, setExpandedWorkGroupIds] = useState<ReadonlySet<string>>(
     () => listState.rememberedPosition?.disclosures?.workGroups ?? new Set(),
   );
+  const [collapsedWorkGroupIds, setCollapsedWorkGroupIds] = useState<ReadonlySet<string>>(
+    () => new Set(),
+  );
   const [expandedAttemptIds, setExpandedAttemptIds] = useState<ReadonlySet<RunAttemptId>>(
     () => listState.rememberedPosition?.disclosures?.attempts ?? new Set(),
   );
@@ -514,6 +526,7 @@ const ConversationTimeline = memo(function ConversationTimeline({
   const [fullscreenAppRowId, setFullscreenAppRowId] = useState<string | null>(null);
   let paintedExpandedRunIds = expandedRunIds;
   let paintedExpandedWorkGroupIds = expandedWorkGroupIds;
+  let paintedCollapsedWorkGroupIds = collapsedWorkGroupIds;
   let paintedExpandedAttemptIds = expandedAttemptIds;
   const identityChanged = listState.identity !== listIdentityKey;
   const { rememberedPosition, workGroupViewState } = identityChanged
@@ -534,9 +547,11 @@ const ConversationTimeline = memo(function ConversationTimeline({
     setFullscreenAppRowId(null);
     paintedExpandedRunIds = rememberedPosition?.disclosures?.runs ?? new Set();
     paintedExpandedWorkGroupIds = rememberedPosition?.disclosures?.workGroups ?? new Set();
+    paintedCollapsedWorkGroupIds = new Set();
     paintedExpandedAttemptIds = rememberedPosition?.disclosures?.attempts ?? new Set();
     setExpandedRunIds(paintedExpandedRunIds);
     setExpandedWorkGroupIds(paintedExpandedWorkGroupIds);
+    setCollapsedWorkGroupIds(paintedCollapsedWorkGroupIds);
     setExpandedAttemptIds(paintedExpandedAttemptIds);
   }
   const citationThreadRef = parseScopedThreadKey(routeThreadKey);
@@ -565,14 +580,24 @@ const ConversationTimeline = memo(function ConversationTimeline({
       return next;
     });
   };
-  const onToggleWorkGroup = (groupId: string, anchorKey: string) => {
+  const onToggleWorkGroup = (groupId: string, anchorKey: string, currentlyExpanded?: boolean) => {
     preserveDisclosurePosition(anchorKey, true);
+    const shouldCollapse = currentlyExpanded ?? expandedWorkGroupIds.has(groupId);
     setExpandedWorkGroupIds((existing) => {
       const next = new Set(existing);
-      if (next.has(groupId)) {
+      if (shouldCollapse) {
         next.delete(groupId);
       } else {
         next.add(groupId);
+      }
+      return next;
+    });
+    setCollapsedWorkGroupIds((existing) => {
+      const next = new Set(existing);
+      if (shouldCollapse) {
+        next.add(groupId);
+      } else {
+        next.delete(groupId);
       }
       return next;
     });
@@ -628,6 +653,7 @@ const ConversationTimeline = memo(function ConversationTimeline({
   }
 
   const preferredToolCallVisibility = useClientSettings((settings) => settings.toolCallVisibility);
+  const autoExpandThinking = useClientSettings((settings) => settings.autoExpandThinking);
   const screenReaderAnnouncements = useClientSettings(
     (settings) => settings.screenReaderAnnouncements,
   );
@@ -739,6 +765,8 @@ const ConversationTimeline = memo(function ConversationTimeline({
     expandedRunIds: visibleExpandedRunIds,
     expandedAttemptIds: visibleExpandedAttemptIds,
     expandedWorkGroupIds: paintedExpandedWorkGroupIds,
+    collapsedWorkGroupIds: paintedCollapsedWorkGroupIds,
+    autoExpandThinking,
     isWorking,
     runlessWorkActive,
     activeTurnStartedAt,
@@ -1356,6 +1384,7 @@ const ConversationTimeline = memo(function ConversationTimeline({
     turnItemSource,
     workflowOpening,
     onForkFromRun,
+    onForkFromMessage,
     onToggleTurnFold,
     onToggleAttemptFold,
     onToggleWorkGroup,
@@ -1366,6 +1395,7 @@ const ConversationTimeline = memo(function ConversationTimeline({
     onWorktreeSetupWorkLocally: onWorktreeSetupWorkLocally ?? null,
     onOpenWorktreeSetupTerminal: onOpenWorktreeSetupTerminal ?? null,
     workGroupViewState,
+    autoExpandThinking,
   };
   const compactionAwaitingRow =
     isCompacting &&
@@ -1381,6 +1411,53 @@ const ConversationTimeline = memo(function ConversationTimeline({
     latestRun?.startedAt != null
       ? worktreeSetup
       : null;
+  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- subscribes to fork-point jump events and scrolls LegendList
+  useEffect(() => {
+    const tryScroll = (target: ForkPointScrollTarget | null) => {
+      if (!target) return;
+      if (target.threadId && citationThreadRef?.threadId !== target.threadId) return;
+      if (timelineEntries.length === 0 || !listRef.current) return;
+      const normalizedNeedle = target.summary
+        ? target.summary.replace(/\.\.\.$/, "").replace(/\s+/g, " ").trim().slice(0, 60)
+        : "";
+      let matchedIndex = -1;
+      for (let i = timelineEntries.length - 1; i >= 0; i -= 1) {
+        const entry = timelineEntries[i];
+        if (!entry || entry.kind !== "message") continue;
+        if (
+          target.timestamp &&
+          (entry.message.updatedAt === target.timestamp || entry.message.createdAt === target.timestamp)
+        ) {
+          matchedIndex = i;
+          break;
+        }
+        if (normalizedNeedle.length >= 4) {
+          const msgText = (entry.message.text ?? "").replace(/\s+/g, " ").trim();
+          if (msgText.includes(normalizedNeedle)) {
+            matchedIndex = i;
+            break;
+          }
+        }
+      }
+      if (matchedIndex >= 0) {
+        clearPendingForkPointScroll();
+        window.requestAnimationFrame(() => {
+          void listRef.current?.scrollToIndex({
+            index: matchedIndex,
+            animated: true,
+            viewPosition: 0.3,
+          });
+        });
+      }
+    };
+    tryScroll(peekPendingForkPointScroll());
+    const onEvent = (event: Event) => {
+      tryScroll((event as CustomEvent<ForkPointScrollTarget>).detail ?? peekPendingForkPointScroll());
+    };
+    window.addEventListener(SCROLL_TO_FORK_POINT_EVENT, onEvent);
+    return () => window.removeEventListener(SCROLL_TO_FORK_POINT_EVENT, onEvent);
+  }, [listRef, citationThreadRef?.threadId, timelineEntries]);
+
   const activityState: TimelineRowActivityState = {
     isWorking,
     isCompacting: compactionAwaitingRow,

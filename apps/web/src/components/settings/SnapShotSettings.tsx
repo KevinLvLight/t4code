@@ -13,6 +13,7 @@ import { settlePromise } from "@t3tools/client-runtime/state/runtime";
 import * as Cause from "effect/Cause";
 import { useContext, useRef, useState } from "react";
 import { T, useGT, useMessages } from "gt-react";
+import { useAppBaseName } from "../../hooks/useAppBranding";
 
 import { useClientSettings, updateClientSettings } from "../../hooks/useSettings";
 import { getDesktopSnapShotBridge } from "../../lib/desktopSnapShot";
@@ -85,6 +86,7 @@ export function SnapShotSettings() {
   const messages = useMessages();
   const setting = useSearchableSetting();
   const gt = useGT();
+  const appName = useAppBaseName();
   const settings = useClientSettings((current) => ({
     snapShotAnimations: current.snapShotAnimations,
     snapShotEnabled: current.snapShotEnabled,
@@ -268,7 +270,7 @@ export function SnapShotSettings() {
   const shortcutStatus = recording
     ? gt`Press your shortcut. Esc cancels.`
     : candidateConflict
-      ? gt`T3 Code already uses this for "${{ command: commandLabel(candidateConflict, messages) }}".`
+      ? gt`${{ appName }} already uses this for "${{ command: commandLabel(candidateConflict, messages) }}".`
       : shortcutCheck.status === "checking"
         ? gt`Checking shortcut…`
         : shortcutCheck.availability

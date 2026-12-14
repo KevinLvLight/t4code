@@ -3,6 +3,7 @@ import { useAtomValue } from "@effect/atom-react";
 import { useLocation, useNavigate } from "@tanstack/react-router";
 import { Atom } from "effect/reactivity";
 import { useGT } from "gt-react";
+import { useAppBaseName } from "../../hooks/useAppBranding";
 import { useEffect, useState } from "react";
 
 import {
@@ -190,6 +191,7 @@ function FirstRunRecovery({
 }) {
   const settingsReadFailed = reason === "settings";
   const gt = useGT();
+  const appName = useAppBaseName();
   return (
     <main className="flex h-dvh min-h-0 items-center justify-center bg-background px-6 text-foreground">
       <div className="flex max-w-sm flex-col items-center text-center">
@@ -199,7 +201,7 @@ function FirstRunRecovery({
         <p className="mt-2 text-sm text-muted-foreground">
           {settingsReadFailed
             ? gt`Your saved settings could not be loaded.`
-            : gt`T3 Code could not confirm this workspace.`}
+            : gt`${{ appName }} could not confirm this workspace.`}
         </p>
         <Button
           className="mt-5"

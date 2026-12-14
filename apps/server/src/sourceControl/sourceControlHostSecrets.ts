@@ -97,21 +97,6 @@ export const resolveSourceControlHostSecrets = Effect.fn("SourceControlHost.reso
   },
 );
 
-const collectUsageLimitSecretReferences = (
-  sources: ServerSettings["usageLimitSources"],
-): ReadonlyArray<SecretReference> =>
-  Object.values(sources).flatMap(({ managementKey }) =>
-    isSecretReference(managementKey) ? [managementKey] : [],
-  );
-
-const collectDeviceHostSecretReferences = (
-  settings: Pick<ServerSettings, "easDeviceHosts" | "simlockDeviceHosts">,
-): ReadonlyArray<SecretReference> =>
-  [
-    ...settings.easDeviceHosts.map(({ accessToken }) => accessToken),
-    ...settings.simlockDeviceHosts.map(({ agentToken }) => agentToken),
-  ].filter(isSecretReference);
-
 /** Settings that cannot be read clear every cached secret, so a refresh never keeps a stale one. */
 export const invalidateSettingsSecrets = Effect.fn("SettingsSecrets.invalidate")(function* <E>(
   resolver: SecretResolver.SecretResolver["Service"],
@@ -119,10 +104,7 @@ export const invalidateSettingsSecrets = Effect.fn("SettingsSecrets.invalidate")
     Pick<
       ServerSettings,
       | "sourceControlHosts"
-      | "usageLimitSources"
       | "textGenerators"
-      | "easDeviceHosts"
-      | "simlockDeviceHosts"
       | "cloudSpeechCredentials"
     >,
     E
@@ -131,11 +113,9 @@ export const invalidateSettingsSecrets = Effect.fn("SettingsSecrets.invalidate")
   const references = yield* settings.pipe(
     Effect.map((current) => [
       ...collectSourceControlHostSecretReferences(current.sourceControlHosts),
-      ...collectUsageLimitSecretReferences(current.usageLimitSources),
       ...Object.values(current.textGenerators).flatMap(({ apiKey }) =>
         isSecretReference(apiKey) ? [apiKey] : [],
       ),
-      ...collectDeviceHostSecretReferences(current),
       ...Object.values(current.cloudSpeechCredentials).filter(isSecretReference),
     ]),
     Effect.orElseSucceed(() => undefined),

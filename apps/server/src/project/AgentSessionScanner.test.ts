@@ -64,10 +64,16 @@ interface ScannerTestInput {
     readonly cwd: string;
     readonly sources: ReadonlyArray<AgentSessionImportSource>;
   };
+  readonly dismissedSessions?: ReadonlyArray<ProviderSessionRuntime.DismissedNativeSession>;
+  readonly nativeThreadOwners?: ReadonlyArray<ProviderSessionRuntime.NativeThreadOwner>;
   readonly processRunner?: Layer.Layer<ProcessRunner.ProcessRunner>;
 }
 
-const layerRuntimeRepository = (imported: ScannerTestInput["importedTranscripts"]) =>
+const layerRuntimeRepository = (
+  imported: ScannerTestInput["importedTranscripts"],
+  dismissed?: ScannerTestInput["dismissedSessions"],
+  nativeThreadOwners?: ScannerTestInput["nativeThreadOwners"],
+) =>
   Layer.mock(ProviderSessionRuntime.ProviderSessionRuntimeRepository)({
     list: () =>
       Effect.sync(() =>
@@ -85,6 +91,9 @@ const layerRuntimeRepository = (imported: ScannerTestInput["importedTranscripts"
           runtimePayload: { cwd: imported?.cwd, importedTranscripts: [source] },
         })),
       ),
+    listNativeThreadOwners: () => Effect.succeed(nativeThreadOwners ?? []),
+    listDismissedNativeSessions: () => Effect.succeed(dismissed ?? []),
+    undismissNativeSession: () => Effect.void,
   });
 
 const layerScannerTest = (input: ScannerTestInput) =>
@@ -128,7 +137,11 @@ const layerScannerTest = (input: ScannerTestInput) =>
           input.configBaseDir ?? { prefix: "t3code-scanner-config-" },
         ),
         layerProjectStore(input.importedWorkspaceRoots ?? []),
-        layerRuntimeRepository(input.importedTranscripts),
+        layerRuntimeRepository(
+          input.importedTranscripts,
+          input.dismissedSessions,
+          input.nativeThreadOwners,
+        ),
       ),
     ),
   );
@@ -760,6 +773,511 @@ it.layer(NodeServices.layer)("AgentSessionScanner", (it) => {
           },
         ]);
       }),
+    );
+
+    it.effect("lists workspace tree grouped by Project -> Worktree -> Session and respects dismissed sessions", () =>
+      Effect.gen(function* () {
+        const path = yield* Path.Path;
+        const fileSystem = yield* FileSystem.FileSystem;
+        const claudeHomePath = yield* makeTempDir("t3code-claude-tree-home-");
+        const codexHomePath = yield* makeTempDir("t3code-codex-tree-home-");
+        const repo = NodeFS.realpathSync(yield* makeTempDir("t3code-tree-repo-"));
+        const worktree = path.join(repo, ".claude", "worktrees", "feat-tree");
+
+        yield* Effect.sync(() => {
+          const git = (...args: string[]) =>
+            NodeChildProcess.execFileSync("git", ["-C", repo, ...args], { stdio: "ignore" });
+          git("init");
+          git("config", "user.email", "test@example.com");
+          git("config", "user.name", "Test");
+          git("commit", "--allow-empty", "-m", "init");
+          git("worktree", "add", "-b", "feat/tree", worktree);
+        });
+
+        const mainSessionId = "11111111-1111-4111-8111-111111111111";
+        const wtSessionId = "22222222-2222-4222-8222-222222222222";
+        const dismissedSessionId = "33333333-3333-4333-8333-333333333333";
+
+        const claudeProjectDir = path.join(claudeHomePath, "projects", "tree-proj");
+        yield* fileSystem.makeDirectory(claudeProjectDir, { recursive: true });
+        yield* fileSystem.writeFileString(
+          path.join(claudeProjectDir, `${mainSessionId}.jsonl`),
+          [
+            JSON.stringify({
+              type: "user",
+              sessionId: mainSessionId,
+              cwd: repo,
+              message: { content: "Main repo task" },
+            }),
+            JSON.stringify({
+              type: "assistant",
+              sessionId: mainSessionId,
+              cwd: repo,
+              message: { content: "Done in main" },
+            }),
+          ].join("\n"),
+        );
+        yield* fileSystem.writeFileString(
+          path.join(claudeProjectDir, `${wtSessionId}.jsonl`),
+          [
+            JSON.stringify({
+              type: "user",
+              sessionId: wtSessionId,
+              cwd: worktree,
+              message: { content: "Worktree task" },
+            }),
+            JSON.stringify({
+              type: "assistant",
+              sessionId: wtSessionId,
+              cwd: worktree,
+              message: { content: "Done in worktree" },
+            }),
+          ].join("\n"),
+        );
+        yield* fileSystem.writeFileString(
+          path.join(claudeProjectDir, `${dismissedSessionId}.jsonl`),
+          [
+            JSON.stringify({
+              type: "user",
+              sessionId: dismissedSessionId,
+              cwd: repo,
+              message: { content: "Hidden task" },
+            }),
+            JSON.stringify({
+              type: "assistant",
+              sessionId: dismissedSessionId,
+              cwd: repo,
+              message: { content: "Should stay hidden" },
+            }),
+          ].join("\n"),
+        );
+
+        const tree = yield* Effect.gen(function* () {
+          const scanner = yield* AgentSessionScanner.AgentSessionScanner;
+          return yield* scanner.listWorkspaceTree();
+        }).pipe(
+          Effect.provide(
+            layerScannerTest({
+              claudeHomePath,
+              codexHomePath,
+              dismissedSessions: [
+                {
+                  provider: "claudeAgent",
+                  providerInstanceId: ProviderInstanceId.make("claudeAgent"),
+                  providerSessionId: dismissedSessionId,
+                  dismissedAt: "2026-12-10T00:00:00.000Z",
+                },
+              ],
+            }),
+          ),
+        );
+        const project = tree.projects.find((p) => p.path === repo);
+        expect(project).toBeDefined();
+        expect(project!.worktrees).toHaveLength(2);
+        expect(project!.worktrees[0]!.isMain).toBe(true);
+        expect(project!.worktrees[0]!.sessions.map((s) => s.providerSessionId)).toEqual([
+          mainSessionId,
+        ]);
+        expect(project!.worktrees[1]!.isMain).toBe(false);
+        expect(project!.worktrees[1]!.branch).toBe("feat/tree");
+        expect(project!.worktrees[1]!.sessions.map((s) => s.providerSessionId)).toEqual([
+          wtSessionId,
+        ]);
+      }),
+    );
+
+    it.effect(
+      "populates importedThreadId in listWorkspaceTree for T3-created threads owned via nativeThreadOwners and deletes workspace native files cleanly",
+      () =>
+        Effect.gen(function* () {
+          const path = yield* Path.Path;
+          const fileSystem = yield* FileSystem.FileSystem;
+          const claudeHomePath = yield* makeTempDir("t3code-claude-owners-home-");
+          const codexHomePath = yield* makeTempDir("t3code-codex-owners-home-");
+          const repo = NodeFS.realpathSync(yield* makeTempDir("t3code-owners-repo-"));
+          const worktree = path.join(repo, ".claude", "worktrees", "feat-owned");
+
+          yield* Effect.sync(() => {
+            const git = (...args: string[]) =>
+              NodeChildProcess.execFileSync("git", ["-C", repo, ...args], { stdio: "ignore" });
+            git("init");
+            git("config", "user.email", "test@example.com");
+            git("config", "user.name", "Test");
+            git("commit", "--allow-empty", "-m", "init");
+            git("worktree", "add", "-b", "feat/owned", worktree);
+          });
+
+          const mainSessionId = "44444444-4444-4444-8444-444444444444";
+          const wtSessionId = "55555555-5555-4555-8555-555555555555";
+          const ownerThreadId = ThreadId.make("t3-native-owner-1");
+
+          const claudeProjectDir = path.join(claudeHomePath, "projects", "owners-proj");
+          const wtSubagentDir = path.join(claudeProjectDir, wtSessionId, "subagents");
+          yield* fileSystem.makeDirectory(wtSubagentDir, { recursive: true });
+          const mainFile = path.join(claudeProjectDir, `${mainSessionId}.jsonl`);
+          const wtFile = path.join(claudeProjectDir, `${wtSessionId}.jsonl`);
+          yield* fileSystem.writeFileString(
+            mainFile,
+            [
+              JSON.stringify({
+                type: "user",
+                sessionId: mainSessionId,
+                cwd: repo,
+                message: { content: "Main owned task" },
+              }),
+              JSON.stringify({
+                type: "assistant",
+                sessionId: mainSessionId,
+                cwd: repo,
+                message: { content: "Done main" },
+              }),
+            ].join("\n"),
+          );
+          yield* fileSystem.writeFileString(
+            wtFile,
+            [
+              JSON.stringify({
+                type: "user",
+                sessionId: wtSessionId,
+                cwd: worktree,
+                message: { content: "Worktree task" },
+              }),
+              JSON.stringify({
+                type: "assistant",
+                sessionId: wtSessionId,
+                cwd: worktree,
+                message: { content: "Done wt" },
+              }),
+            ].join("\n"),
+          );
+          yield* fileSystem.writeFileString(
+            path.join(wtSubagentDir, "agent-sub1.jsonl"),
+            JSON.stringify({
+              type: "user",
+              sessionId: wtSessionId,
+              agentId: "sub1",
+              message: { content: "Subagent work" },
+            }),
+          );
+
+          const result = yield* Effect.gen(function* () {
+            const scanner = yield* AgentSessionScanner.AgentSessionScanner;
+            const treeBefore = yield* scanner.listWorkspaceTree();
+            const deletedWt = yield* scanner.deleteWorkspaceNativeSessions({
+              projectPath: repo,
+              worktreePath: worktree,
+              isMainWorktree: false,
+            });
+            const wtFileExistsAfterWtDelete = yield* fileSystem.exists(wtFile);
+            const wtSubagentDirExistsAfterWtDelete = yield* fileSystem.exists(
+              path.join(claudeProjectDir, wtSessionId),
+            );
+            const mainFileExistsAfterWtDelete = yield* fileSystem.exists(mainFile);
+            const deletedProj = yield* scanner.deleteWorkspaceNativeSessions({
+              projectPath: repo,
+            });
+            const mainFileExistsAfterProjDelete = yield* fileSystem.exists(mainFile);
+            return {
+              treeBefore,
+              deletedWt,
+              wtFileExistsAfterWtDelete,
+              wtSubagentDirExistsAfterWtDelete,
+              mainFileExistsAfterWtDelete,
+              deletedProj,
+              mainFileExistsAfterProjDelete,
+            };
+          }).pipe(
+            Effect.provide(
+              layerScannerTest({
+                claudeHomePath,
+                codexHomePath,
+                nativeThreadOwners: [
+                  {
+                    threadId: ownerThreadId,
+                    driver: ProviderDriverKind.make("claudeAgent"),
+                    providerInstanceId: ProviderInstanceId.make("claudeAgent"),
+                    nativeId: mainSessionId,
+                  },
+                ],
+              }),
+            ),
+          );
+
+          const project = result.treeBefore.projects.find((p) => p.path === repo);
+          expect(project).toBeDefined();
+          expect(project!.worktrees[0]!.sessions[0]!.importedThreadId).toBe(ownerThreadId);
+          expect(project!.worktrees[1]!.sessions[0]!.importedThreadId).toBeNull();
+          expect(result.deletedWt.deletedFiles).toBe(1);
+          expect(result.wtFileExistsAfterWtDelete).toBe(false);
+          expect(result.wtSubagentDirExistsAfterWtDelete).toBe(false);
+          expect(result.mainFileExistsAfterWtDelete).toBe(true);
+          expect(result.deletedProj.deletedFiles).toBe(1);
+          expect(result.mainFileExistsAfterProjDelete).toBe(false);
+        }),
+    );
+
+    it.effect(
+      "extracts Codex session_meta id and user title when large preamble pushes assistant past summary window",
+      () =>
+        Effect.gen(function* () {
+          const path = yield* Path.Path;
+          const fileSystem = yield* FileSystem.FileSystem;
+          const claudeHomePath = yield* makeTempDir("t3code-claude-codex-summary-");
+          const codexHomePath = yield* makeTempDir("t3code-codex-summary-");
+          const workspace = yield* makeTempDir("t3code-codex-summary-ws-");
+          const sessionId = "01a26000-3a16-7d71-87b9-6a321ad09341";
+          const codexDayDir = path.join(codexHomePath, "sessions", "2026", "12", "10");
+          const codexFilePath = path.join(codexDayDir, `rollout-2026-12-10T20-49-17-${sessionId}.jsonl`);
+          yield* fileSystem.makeDirectory(codexDayDir, { recursive: true });
+          yield* fileSystem.writeFileString(
+            codexFilePath,
+            [
+              JSON.stringify({
+                type: "session_meta",
+                payload: { id: sessionId, cwd: workspace },
+              }),
+              // Large developer/tools records pushing the assistant reply past SUMMARY_READ_BYTES
+              JSON.stringify({
+                type: "response_item",
+                payload: {
+                  type: "message",
+                  role: "developer",
+                  content: [{ type: "input_text", text: "X".repeat(140 * 1024) }],
+                },
+              }),
+              JSON.stringify({
+                type: "response_item",
+                payload: {
+                  type: "message",
+                  role: "user",
+                  content: [{ type: "input_text", text: "Fix Codex lazy session restore" }],
+                },
+              }),
+              JSON.stringify({
+                type: "response_item",
+                payload: {
+                  type: "message",
+                  role: "assistant",
+                  content: [{ type: "output_text", text: "Sure, looking into it." }],
+                },
+              }),
+            ].join("\n"),
+          );
+          const codexFileStat = yield* fileSystem.stat(codexFilePath);
+          yield* TestClock.setTime(
+            Option.getOrElse(
+              Option.map(codexFileStat.mtime, (date) => date.getTime()),
+              () => 0,
+            ) + 60_000,
+          );
+
+          const result = yield* Effect.gen(function* () {
+            const scanner = yield* AgentSessionScanner.AgentSessionScanner;
+            const tree = yield* scanner.listWorkspaceTree();
+            const outcomes = yield* Stream.runCollect(
+              scanner.recentThreads(workspace, [], {
+                includeOlder: true,
+                targetSessionId: sessionId,
+              }),
+            );
+            return { tree, outcomes: Array.from(outcomes) };
+          }).pipe(
+            Effect.provide(
+              layerScannerTest({
+                claudeHomePath,
+                codexHomePath,
+              }),
+            ),
+          );
+
+          const project = result.tree.projects.find((p) => p.path === workspace);
+          expect(project).toBeDefined();
+          const session = project!.worktrees[0]!.sessions[0]!;
+          expect(session.providerSessionId).toBe(sessionId);
+          expect(session.title).toBe("Fix Codex lazy session restore");
+          expect(result.outcomes.map((o) => o._tag)).toEqual(["Importable"]);
+        }),
+    );
+
+    it.effect(
+      "resolves Claude fork lineage, spawned vs inherited subagents, and deduplicated title history",
+      () =>
+        Effect.gen(function* () {
+          const path = yield* Path.Path;
+          const fileSystem = yield* FileSystem.FileSystem;
+          const claudeHomePath = yield* makeTempDir("t3code-claude-lineage-");
+          const codexHomePath = yield* makeTempDir("t3code-codex-lineage-");
+          const workspace = yield* makeTempDir("t3code-lineage-ws-");
+          const parentId = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa";
+          const childId = "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb";
+          const grandchildId = "cccccccc-cccc-4ccc-8ccc-cccccccccccc";
+          const projDir = path.join(claudeHomePath, "projects", "lineage-proj");
+          const subDir = path.join(projDir, childId, "subagents");
+          yield* fileSystem.makeDirectory(subDir, { recursive: true });
+
+          yield* fileSystem.writeFileString(
+            path.join(projDir, `${parentId}.jsonl`),
+            [
+              JSON.stringify({
+                type: "user",
+                sessionId: parentId,
+                cwd: workspace,
+                message: { role: "user", content: "Build initial app" },
+              }),
+              JSON.stringify({
+                type: "assistant",
+                sessionId: parentId,
+                cwd: workspace,
+                message: { role: "assistant", content: [{ type: "text", text: "Done." }] },
+              }),
+            ].join("\n"),
+          );
+
+          yield* fileSystem.writeFileString(
+            path.join(projDir, `${childId}.jsonl`),
+            [
+              JSON.stringify({
+                type: "user",
+                sessionId: parentId,
+                cwd: workspace,
+                message: { role: "user", content: "Build initial app" },
+              }),
+              JSON.stringify({
+                type: "ai-title",
+                sessionId: childId,
+                aiTitle: "Initial App",
+              }),
+              JSON.stringify({
+                type: "custom-title",
+                sessionId: childId,
+                customTitle: "App Fork",
+              }),
+              JSON.stringify({
+                type: "custom-title",
+                sessionId: childId,
+                customTitle: "App Fork",
+              }),
+              JSON.stringify({
+                type: "user",
+                sessionId: childId,
+                cwd: workspace,
+                message: { role: "user", content: "Add dark mode" },
+              }),
+              JSON.stringify({
+                type: "assistant",
+                sessionId: childId,
+                cwd: workspace,
+                message: { role: "assistant", content: [{ type: "text", text: "Added." }] },
+              }),
+            ].join("\n"),
+          );
+
+          yield* fileSystem.writeFileString(
+            path.join(projDir, `${grandchildId}.jsonl`),
+            [
+              JSON.stringify({
+                type: "user",
+                sessionId: parentId,
+                cwd: workspace,
+                message: { role: "user", content: "Build initial app" },
+              }),
+              JSON.stringify({
+                type: "user",
+                sessionId: childId,
+                cwd: workspace,
+                message: { role: "user", content: "Add dark mode" },
+              }),
+              JSON.stringify({
+                type: "user",
+                sessionId: grandchildId,
+                cwd: workspace,
+                message: { role: "user", content: "Tune contrast" },
+              }),
+            ].join("\n"),
+          );
+
+          // Inherited subagent (records parentId as sessionId)
+          yield* fileSystem.writeFileString(
+            path.join(subDir, "agent-inherited1.jsonl"),
+            JSON.stringify({
+              type: "user",
+              sessionId: parentId,
+              agentId: "inherited1",
+              slug: "old-helper",
+              message: { role: "user", content: "Parent research" },
+            }),
+          );
+          // Spawned subagent (records childId as sessionId)
+          yield* fileSystem.writeFileString(
+            path.join(subDir, "agent-spawned1.jsonl"),
+            [
+              JSON.stringify({
+                type: "user",
+                sessionId: childId,
+                agentId: "spawned1",
+                slug: "fresh-helper",
+                message: { role: "user", content: "Check CSS variables" },
+              }),
+              JSON.stringify({
+                type: "assistant",
+                sessionId: childId,
+                agentId: "spawned1",
+                message: { role: "assistant", content: [{ type: "text", text: "All good." }] },
+              }),
+            ].join("\n"),
+          );
+
+          const { lineage, rootLineage, leafLineage } = yield* Effect.gen(function* () {
+            const scanner = yield* AgentSessionScanner.AgentSessionScanner;
+            const lineage = yield* scanner.getSessionLineage({
+              provider: "claudeAgent",
+              providerInstanceId: ProviderInstanceId.make("claudeAgent"),
+              providerSessionId: childId as never,
+            });
+            const rootLineage = yield* scanner.getSessionLineage({
+              provider: "claudeAgent",
+              providerInstanceId: ProviderInstanceId.make("claudeAgent"),
+              providerSessionId: parentId as never,
+            });
+            const leafLineage = yield* scanner.getSessionLineage({
+              provider: "claudeAgent",
+              providerInstanceId: ProviderInstanceId.make("claudeAgent"),
+              providerSessionId: grandchildId as never,
+            });
+            return { lineage, rootLineage, leafLineage };
+          }).pipe(
+            Effect.provide(
+              layerScannerTest({
+                claudeHomePath,
+                codexHomePath,
+              }),
+            ),
+          );
+
+          expect(lineage.current?.providerSessionId).toBe(childId);
+          expect(lineage.parent?.providerSessionId).toBe(parentId);
+          expect(lineage.ancestors.map((n) => n.providerSessionId)).toEqual([parentId]);
+          expect(lineage.descendants.map((n) => [n.providerSessionId, n.depth])).toEqual([
+            [grandchildId, 1],
+          ]);
+          expect(rootLineage.descendants.map((n) => [n.providerSessionId, n.depth])).toEqual([
+            [childId, 1],
+            [grandchildId, 2],
+          ]);
+          expect(leafLineage.ancestors.map((n) => n.providerSessionId)).toEqual([
+            parentId,
+            childId,
+          ]);
+          expect(lineage.subagents.map((s) => [s.agentId, s.inheritedFromParent])).toEqual([
+            ["spawned1", false],
+            ["inherited1", true],
+          ]);
+          expect(lineage.titleHistory.map((t) => [t.source, t.title])).toEqual([
+            ["first_prompt", "Build initial app"],
+            ["ai_title", "Initial App"],
+            ["custom_title", "App Fork"],
+          ]);
+        }),
     );
 
     it.effect("imports a checkout's sessions from the linked worktrees the scan counts", () =>

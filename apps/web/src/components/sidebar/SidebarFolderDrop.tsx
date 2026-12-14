@@ -7,6 +7,7 @@ import { FolderPlusIcon } from "lucide-react";
 import { useGT } from "gt-react";
 import { useState, type DragEvent, type ReactNode } from "react";
 
+import { useAppBaseName } from "../../hooks/useAppBranding";
 import { useOpenLocalWorkspace } from "../../hooks/useOpenLocalWorkspace";
 import { randomUUID } from "../../lib/utils";
 import { resolveLocalFilePath } from "../chat/folderDrop";
@@ -33,6 +34,7 @@ function isFileDrag(event: DragEvent) {
  */
 export function SidebarFolderDrop(props: { children: ReactNode }) {
   const gt = useGT();
+  const appName = useAppBaseName();
   const [isActive, setIsActive] = useState(false);
   const openLocalWorkspace = useOpenLocalWorkspace();
   const bridge = window.desktopBridge;
@@ -78,7 +80,8 @@ export function SidebarFolderDrop(props: { children: ReactNode }) {
         stackedThreadToast({
           type: "error",
           title: gt`Could not add "${{ name: folder.name }}"`,
-          description: response?.message ?? gt`T3 Code could not read the folder's path.`,
+          description:
+            response?.message ?? gt`${{ appName }} could not read the folder's path.`,
         }),
       );
     }

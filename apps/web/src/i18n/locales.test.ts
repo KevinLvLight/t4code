@@ -4,8 +4,10 @@ import { resolveWebLocaleSelection } from "./locales";
 
 describe("resolveWebLocaleSelection", () => {
   it.each([
+    ["system", ["zh-CN", "en-GB"], "zh", undefined],
     ["system", ["zh-TW", "en-GB"], "en", undefined],
-    ["de", ["en-US"], "de", "de"],
+    ["zh", ["en-US"], "zh", "zh"],
+    ["de", ["en-US"], "en", undefined],
   ] as const)("%s with browser languages %j", (language, browserLocales, catalog, formatting) => {
     expect(resolveWebLocaleSelection(language, browserLocales)).toEqual({
       catalogLocale: catalog,
@@ -14,18 +16,18 @@ describe("resolveWebLocaleSelection", () => {
   });
 
   it("system follows the desktop OS languages over the pinned browser list", () => {
-    const pinned = ["en-US", "fr-FR", "fr"];
-    expect(resolveWebLocaleSelection("system", pinned, ["fr-FR", "fr"])).toEqual({
-      catalogLocale: "fr",
+    const pinned = ["en-US", "zh-CN", "zh"];
+    expect(resolveWebLocaleSelection("system", pinned, ["zh-CN", "zh"])).toEqual({
+      catalogLocale: "zh",
       formattingLocale: undefined,
     });
     expect(resolveWebLocaleSelection("system", pinned, [])).toEqual({
       catalogLocale: "en",
       formattingLocale: undefined,
     });
-    expect(resolveWebLocaleSelection("de", pinned, ["fr-FR"])).toEqual({
-      catalogLocale: "de",
-      formattingLocale: "de",
+    expect(resolveWebLocaleSelection("zh", pinned, ["en-US"])).toEqual({
+      catalogLocale: "zh",
+      formattingLocale: "zh",
     });
   });
 });

@@ -3,8 +3,8 @@ import { type ToolActivityIcon } from "@t3tools/contracts";
 import { toolActivityFaviconUrl } from "@t3tools/shared/favicon";
 import { getProjectFaviconCacheKey } from "@t3tools/shared/projectFavicon";
 import { use, useState } from "react";
-import { T3Wordmark } from "../T3Wordmark";
 import {
+  AppWindowIcon,
   BotIcon,
   BrainIcon,
   CheckIcon,
@@ -14,7 +14,6 @@ import {
   ListTodoIcon,
   MessageCircleIcon,
   SearchIcon,
-  SmartphoneIcon,
   SquarePenIcon,
   TerminalIcon,
   HammerIcon,
@@ -42,7 +41,6 @@ export type WorkEntryIconName =
   | "circle-alert"
   | "computer"
   | "code"
-  | "device"
   | "eye"
   | "globe"
   | "hammer"
@@ -243,10 +241,8 @@ function WorkEntryIcon({ name, className }: { name: WorkEntryIconName; className
       return <BrowserAppIcon className={className} />;
     case "code":
       return <Code2Icon className={className} aria-hidden />;
-    case "device":
-      return <SmartphoneIcon className={className} aria-hidden />;
     case "t3-code":
-      return <T3Wordmark className={className} aria-hidden />;
+      return <AppWindowIcon className={className} aria-hidden />;
     case "check":
       return <CheckIcon className={className} aria-hidden />;
     case "list-todo":

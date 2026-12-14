@@ -24,7 +24,8 @@ import {
   useState,
 } from "react";
 import { flushSync } from "react-dom";
-import { T, useGT, useMessages } from "gt-react";
+import { T, useGT, useMessages, Var } from "gt-react";
+import { useAppBaseName } from "../../hooks/useAppBranding";
 import {
   AuthOrchestrationOperateScope,
   AuthSettingsWriteScope,
@@ -258,6 +259,7 @@ function UnknownWhenVariableWarning({
   focusable?: boolean;
 }) {
   const gt = useGT();
+  const appName = useAppBaseName();
   if (identifiers.length === 0) return null;
   const label =
     identifiers.length === 1
@@ -267,8 +269,8 @@ function UnknownWhenVariableWarning({
   return (
     <WarningTooltipIcon label={label} focusable={focusable} className="size-4.5">
       <T>
-        T3 Code does not recognize this condition yet. It can still be saved, but it may not match
-        unless the runtime provides it.
+        <Var>{appName}</Var> does not recognize this condition yet. It can still be saved, but it
+        may not match unless the runtime provides it.
       </T>
     </WarningTooltipIcon>
   );

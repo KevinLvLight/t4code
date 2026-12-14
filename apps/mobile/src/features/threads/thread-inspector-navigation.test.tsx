@@ -192,7 +192,11 @@ it.each([{ confirmFrom: "parent", routes: ["Home", "Thread"] }])(
   "returns from a Git confirmation to the $confirmFrom thread without replacing another",
   ({ confirmFrom, routes }) => {
     using screen = setup(false);
-    const inspector = { type: "device", ...screen.source } as const;
+    const inspector = {
+      type: "localPreview",
+      ...screen.source,
+      url: "http://localhost:3000",
+    } as const;
     screen.open(inspector);
     const thread = { ...screen.source, threadId: confirmFrom };
     if (confirmFrom !== "parent") screen.dispatch(StackActions.push("ThreadReview", thread));

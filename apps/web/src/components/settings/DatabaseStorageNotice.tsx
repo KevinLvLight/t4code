@@ -15,6 +15,7 @@ import { msg, T, useGT, Var } from "gt-react";
 import { type ReactNode, useState } from "react";
 
 import { useCopyToClipboard } from "../../hooks/useCopyToClipboard";
+import { useAppBaseName } from "../../hooks/useAppBranding";
 import { useLocalStorage } from "../../hooks/useLocalStorage";
 import { formatFixed } from "../../lib/formatBytes";
 import { environmentAtomList, environmentIdsKey } from "../../state/environmentAtomList";
@@ -142,6 +143,7 @@ function ReclaimRow({
   readonly dismiss: ReactNode;
 }) {
   const gt = useGT();
+  const appName = useAppBaseName();
   const reclaim = useAtomCommand(serverEnvironment.reclaimDatabaseSpace);
   const [confirming, setConfirming] = useState(false);
   const [requested, setRequested] = useState(false);
@@ -157,7 +159,7 @@ function ReclaimRow({
       toastManager.add({
         type: "success",
         title: gt`Reclaiming ${{ amount }} on ${{ environment: label }}`,
-        description: gt`T3 Code there restarts and is back in about ${{ minutes }} min.`,
+        description: gt`${{ appName }} there restarts and is back in about ${{ minutes }} min.`,
       });
       return;
     }
@@ -178,7 +180,7 @@ function ReclaimRow({
       title={gt`${{ amount }} on ${{ environment: label }}`}
       description={
         status.reclaimFailure === undefined
-          ? gt`Restarts T3 Code there. It will be offline for about ${{ minutes }} min.`
+          ? gt`Restarts ${{ appName }} there. It will be offline for about ${{ minutes }} min.`
           : gt`The last attempt failed: ${{ reason: status.reclaimFailure }}`
       }
       control={
@@ -202,7 +204,8 @@ function ReclaimRow({
                 </AlertDialogTitle>
                 <AlertDialogDescription>
                   <T>
-                    T3 Code on <Var>{label}</Var> stops, rebuilds its database, and starts again. It
+                    <Var>{appName}</Var> on <Var>{label}</Var> stops, rebuilds its database, and
+                    starts again. It
                     will be offline for about <Var>{minutes}</Var> min. Running agents stop when it
                     restarts.
                   </T>
