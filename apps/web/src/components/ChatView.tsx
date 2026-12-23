@@ -1,3 +1,4 @@
+import { useRequestAmbientScene } from "../ambient/ambientScene";
 import { m } from "../i18n/messages";
 import { thrownErrorMessage } from "@t3tools/client-runtime/errors";
 import { useGT, useMessages, plural, part as gtPart } from "gt-react";
@@ -1877,6 +1878,7 @@ export default function ChatView(props: ChatViewProps) {
     backgroundSubmissionPending,
     hasWorktreeSetupCard: worktreeSetup !== null,
   });
+  useRequestAmbientScene(embedded ? null : isDraftHeroState ? "full" : "quiet");
   const {
     transitionGroupRef: draftHeroTransitionGroupRef,
     composerAnchorRef: draftHeroComposerAnchorRef,
@@ -2227,10 +2229,7 @@ export default function ChatView(props: ChatViewProps) {
     AuthPreviewOperateScope,
   );
   const shownPreviewMiniPlayer =
-    activeThreadRef &&
-    activePreviewMiniPlayer &&
-    previewMiniPlayerVisible &&
-    canOperatePreview
+    activeThreadRef && activePreviewMiniPlayer && previewMiniPlayerVisible && canOperatePreview
       ? activePreviewMiniPlayer
       : null;
   const canvasPreview = useThreadPreviewCanvasSource(activeThreadRef, shownPreviewMiniPlayer);
@@ -3243,7 +3242,11 @@ export default function ChatView(props: ChatViewProps) {
     nativeSessionIdentity?.provider === "claudeAgent" &&
     Boolean(activeProject?.workspaceRoot ?? activeThread?.worktreePath);
   const onForkFromMessageStable = useStableCallback(async (message: ChatMessage) => {
-    if (!activeThread || !nativeSessionIdentity || nativeSessionIdentity.provider !== "claudeAgent") {
+    if (
+      !activeThread ||
+      !nativeSessionIdentity ||
+      nativeSessionIdentity.provider !== "claudeAgent"
+    ) {
       return;
     }
     const projectPath = activeProject?.workspaceRoot ?? activeThread.worktreePath;
@@ -3839,6 +3842,7 @@ export default function ChatView(props: ChatViewProps) {
   const content = (
     <div
       ref={setWorkspaceLayoutElement}
+      data-ambient-surface=""
       className="relative flex min-h-0 min-w-0 flex-1 overflow-hidden bg-background"
     >
       {rightPanelControlsAtRoot && !embedded ? panelLayoutControls : null}
@@ -3861,6 +3865,7 @@ export default function ChatView(props: ChatViewProps) {
           <header
             ref={threadPanelPopoverAnchorRef}
             data-chat-header
+            data-ambient-surface=""
             className={cn(
               "relative bg-background [[data-panel-animations=true]_&]:motion-safe:transition-[padding-left] [[data-panel-animations=true]_&]:motion-safe:duration-(--panel-animation-duration) [[data-panel-animations=true]_&]:motion-safe:ease-out",
               isElectron
@@ -3950,6 +3955,7 @@ export default function ChatView(props: ChatViewProps) {
             />
             <div
               {...conversationArea}
+              data-ambient-surface=""
               className="relative flex min-h-0 flex-1 flex-col bg-background"
             >
               <WorkspaceMutationIdContext value={workspaceMutationId}>
@@ -4108,6 +4114,7 @@ export default function ChatView(props: ChatViewProps) {
                   {isDraftHeroState ? (
                     <div className="absolute inset-x-0 bottom-full">
                       <div
+                        data-ambient-shade=""
                         className="pb-4 group-has-data-[composer-shoulder-tab]/composer-stack:pb-0"
                         style={
                           forceExpandedMobileComposer
