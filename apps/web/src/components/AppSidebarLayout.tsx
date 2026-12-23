@@ -10,6 +10,7 @@ import {
 } from "react";
 import { useLocation, useMatches, useRouter, type AnyRouter } from "@tanstack/react-router";
 
+import { AmbientBackdrop } from "../ambient/AmbientBackdrop";
 import { moveWorkspaceFocus, workspaceAreaProps } from "../lib/workspaceFocus";
 import { isCommandPaletteOpen } from "../commandPaletteBus";
 import { isElectron } from "../env";
@@ -481,6 +482,7 @@ export function AppSidebarLayout({
         storageKey="chat_thread_sidebar_open"
         style={sidebarProviderStyle}
       >
+        <AmbientBackdrop />
         {showSidebar ? (
           <>
             <SidebarBrandWidthProbe isElectron={isElectron} onWidthChange={setBrandWidth} />

@@ -8,6 +8,7 @@ import {
   isKnownThemePreference,
   resolveThemeAppearance,
   T3_CHAT_THEME,
+  ABYSS_THEME,
   EMBER_THEME,
   GROVE_THEME,
   IRIS_THEME,
@@ -222,4 +223,23 @@ describe("index.html boot script", () => {
       }
     }
   });
+
+  it.each(["light", "dark", "system"])(
+    "boots the dark-only Abyss theme dark in %s mode",
+    (mode) => {
+      const boot = runBootScript({
+        storage: {
+          [THEME_STORAGE_KEY]: ABYSS_THEME.id,
+          [THEME_APPEARANCE_MODE_STORAGE_KEY]: mode,
+        },
+        prefersDark: false,
+      });
+      expect(boot.themeId).toBe(ABYSS_THEME.id);
+      expect(boot.isDark).toBe(true);
+      expect(boot.bootVariables["--boot-background"]).toBe(ABYSS_THEME.colors.canvas);
+      expect(boot.bootVariables["--boot-foreground"]).toBe(ABYSS_THEME.colors.text);
+      expect(boot.bootVariables["--boot-accent"]).toBe(ABYSS_THEME.colors.accent);
+      expect(boot.metaContent).toBe(ABYSS_THEME.colors.chrome);
+    },
+  );
 });

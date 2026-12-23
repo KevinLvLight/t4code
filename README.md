@@ -29,12 +29,12 @@
 
 ## 下载安装
 
-前往 [GitHub Releases](https://github.com/KevinLvLight/t4code/releases) 下载对应平台的安装包（当前最新版本 `v0.1.15`）：
+前往 [GitHub Releases](https://github.com/KevinLvLight/t4code/releases) 下载对应平台的安装包（当前最新版本 `v0.1.16`）：
 
 | 平台    | 架构                    | 安装包                                                  |
 | ------- | ----------------------- | ------------------------------------------------------- |
-| macOS   | Apple Silicon (`arm64`) | `T4-Code-0.1.15-arm64.dmg` / `T4-Code-0.1.15-arm64.zip` |
-| Windows | `x64`                   | `T4-Code-0.1.15-x64.exe`                                |
+| macOS   | Apple Silicon (`arm64`) | `T4-Code-0.1.16-arm64.dmg` / `T4-Code-0.1.16-arm64.zip` |
+| Windows | `x64`                   | `T4-Code-0.1.16-x64.exe`                                |
 
 ---
 

@@ -1494,6 +1494,61 @@ html[data-theme-id]:not([data-theme-id=""]) {
   --terminal-selection-background: var(--app-theme-terminal-selection-background);
 }
 
+/* The Abyss theme's moving backdrop shows through the page surfaces that ask for it. */
+html[data-ambient-scene]
+  :is(
+    [data-slot="sidebar-inset"],
+    [data-ambient-surface],
+    [data-right-panel-surface-content] [data-surface-subheader]
+  ) {
+  background-color: transparent;
+  background-image: none;
+}
+/* File lists and diffs hold too much small text for dimming by line, so one tint covers them. */
+html[data-ambient-scene] [data-right-panel-surface-content]:has([data-ambient-surface="dense"]) {
+  background-color: color-mix(in srgb, var(--app-theme-canvas) 76%, transparent);
+}
+/* Glass over moving characters needs more body to keep typed text calm. */
+html[data-ambient-scene] [data-slot="composer-shell"] {
+  --glass-opacity: 93%;
+}
+.deep-sea-backdrop {
+  opacity: 0;
+  transition: opacity 600ms ease;
+}
+html[data-ambient-scene] .deep-sea-backdrop {
+  opacity: 1;
+}
+html[data-ambient-scene="quiet"] .deep-sea-backdrop {
+  opacity: 0.68;
+}
+.deep-sea-horizon {
+  position: absolute;
+  inset: auto -25% 0;
+  height: 62vh;
+  background:
+    radial-gradient(24% 56% at 16% 104%, rgb(46 104 255 / 55%), transparent 100%),
+    radial-gradient(22% 44% at 36% 106%, rgb(56 190 255 / 42%), transparent 100%),
+    radial-gradient(22% 50% at 55% 106%, rgb(146 92 246 / 46%), transparent 100%),
+    radial-gradient(20% 42% at 72% 106%, rgb(255 92 120 / 38%), transparent 100%),
+    radial-gradient(20% 44% at 88% 106%, rgb(255 178 48 / 32%), transparent 100%),
+    linear-gradient(transparent, rgb(22 34 78 / 45%));
+  animation: deep-sea-horizon 26s ease-in-out infinite alternate;
+}
+@keyframes deep-sea-horizon {
+  from {
+    transform: translateX(-9%);
+  }
+  to {
+    transform: translateX(9%);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .deep-sea-horizon {
+    animation: none;
+  }
+}
+
 /* Theme-token dependency probes are restored synchronously, before paint. Keep
    transitions from observing the temporary sentinel color in between. */
 html[data-theme-token-probe],
